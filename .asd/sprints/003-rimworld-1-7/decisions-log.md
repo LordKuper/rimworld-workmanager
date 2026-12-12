@@ -1,20 +1,39 @@
 ---
 responsibility:
-  owns: approved decisions for this sprint
-  excludes: durable decisions, state, review notes
-  delegates_to: docs/**, state.json, reviews/
+  owns: approved decisions for THIS sprint
+  excludes: cross-sprint/durable decisions, sprint state, review notes
+  delegates_to: docs/** + adr fold targets (durable design decisions), CHANGELOG.md (releases), .asd/project/stubs.md (standing open defects), .asd/project/retro-backlog.md (retro row dispositions), state.json (state), reviews/ (verdicts)
 ---
 
 # Decisions Log
 
+Per-sprint, append-only. Never edited or removed. Created at `scope`, rotated at phase entry (`.asd/rules/artifact-layout.md` "Decisions log"), archived with the sprint.
+
+## Entry format
+
+```markdown
+## YYYY-MM-DD — <one-line summary>
+
+- **Decision**: <what was decided> (≤3 sentences)
+- **Rationale**: <why> (≤3 sentences)
+- **Affected docs**: <links> (unrestricted)
+```
+
+A no-op skip, other zero-content decision, dispatch routing line or failed-dispatch reconstruction uses the one-line form instead:
+
+```markdown
+- YYYY-MM-DD — <phase> skipped: <reason>
+- YYYY-MM-DD — route <taskIds>: <tier>, dispatch HEAD <sha>[; risk <declaration>]
+- YYYY-MM-DD — reconstruction: landed <ids>; re-dispatched <ids>
+- YYYY-MM-DD — stall: <agent> <dispatch ids>
+- YYYY-MM-DD — cleanup checkpoint <sha>
+- YYYY-MM-DD — cleanup: removed <paths/symbols>; reverted <ids or none>; verified <build, lint, tests @sha>
+```
+
+## Durability rule
+
+A decision whose value must survive this sprint's archival is ALSO written into an existing persistent home — a `docs/` fold target, `CHANGELOG.md`, `.asd/project/stubs.md`, or `.asd/project/retro-backlog.md` (retro row dispositions). Never invent a new document type for this. This log records that the decision was made; the persistent home is what a later sprint can still read.
+
 ## Entries
 
-- 2026-12-12 — workflow choice: lite, explicitly selected by user.
-- 2026-12-12 — approach choice: use installed game references for the 1.7 project and preserve shipped 1.1–1.6 builds; user explicitly chose frozen legacy builds rather than rebuilding 1.6 from current source.
-- 2026-12-12 — issue intake: user chose to include project issues #21, #14, #11 and #10 in this sprint; acceptance criteria to be refined after investigation.
-- 2026-12-12 — missing stub registry: stubs-due failed ENOENT; git history contained no registry and no TODO(sprint-) or accepted-debt markers were found in Source or .asd/project. User authorized creating an empty registry from the template; these checks do not prove historical debts never existed.
-- 2026-12-12 — stub intake: recreated registry checked with `stubs-due`; no due entries.
-- 2026-12-12 — issue approach: user chose awake-aware dedicated coverage at the normal priority-update cadence, controlled by a setting defaulting off. Preserve existing behavior with the setting disabled.
-- 2026-12-13 — scope accepted by user: AC-1 through AC-10, each with 0 prior review iterations and 0 fix rounds. Issue dispositions: #21 include AC-7; #14 include AC-8; #11 include AC-9; #10 include AC-10. No open PRs, retrospective candidates or due stubs. Scope proceeds to audit.
-- 2026-12-13 — user explicitly authorized a sprint-specific exception to HTML mockup authoring: retain existing game controls and validate the changed settings in game. The missing design-system baseline and the orchestrator's initial mistaken non-UI classification were disclosed; config remains unchanged.
-- 2026-12-13 — audit accepted adaptively: source and tests scanned, gaps and verification risks recorded in audit.md; no unresolved criterion contradiction identified. The #10 artifact and #11 historical reproduction remain verification risks, not assumed resolved.
+<!-- entries appended below this line -->
