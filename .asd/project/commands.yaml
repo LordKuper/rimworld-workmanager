@@ -18,7 +18,7 @@ custom:
   # design.md tooling (set by /asd-init per OS — Windows).
   # Convention: linter is always invoked as `designmd-lint`. On Windows, run
   # `designmd-install` once per session before first `designmd-lint`/`-diff`/`-export`.
-  designmd-install: "npm install @google/design.md"
+  designmd-install: "npm install --no-save @google/design.md"
   designmd-lint: "node_modules\\.bin\\design.md.cmd lint design\\ux\\DESIGN.md"
   designmd-diff: "node_modules\\.bin\\design.md.cmd diff"
   designmd-export: "node_modules\\.bin\\design.md.cmd export --format json-tailwind design\\ux\\DESIGN.md"

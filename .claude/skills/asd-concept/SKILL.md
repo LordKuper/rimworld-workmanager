@@ -1,125 +1,115 @@
 ---
+# ASD generated. Edit .asd/skills/asd-concept/SKILL.md. source_digest=sha256:ec474cb4eb658ce7ac2c12a7b1e866a5951ba5dc2d4021bb9ee008de5ac1b200 content_digest=sha256:b997d81903bac9998450b82827095d2ac034db5370919734cc9163d49e1d096d asd_version=14.14.1 schema=1
 name: asd-concept
-description: "Forms or edits the project concept document via asd-ba, branching by silent detection into one of four flows (no idea / vague idea / clear vision / brownfield extraction) and converging through a per-section lock-in loop. Use when the user runs /asd-concept, when asd-init detects a missing concept.html and suggests this skill, or when the user asks to define, draft, refine, edit, rewrite, or reverse-engineer the project concept, vision, target users, or value proposition."
-metadata:
-  asd-role: artifact
-  version: "0.1"
-allowed-tools: "Read Glob Grep AskUserQuestion Task"
+description: "Forms or edits the project concept document inline, branching by silent detection into one of four flows (no idea / vague idea / clear vision / brownfield extraction) and converging through a per-section lock-in loop. Use when the user runs /asd-concept, when asd-init detects a missing concept.html and suggests this skill, or when the user asks to define, draft, refine, edit, rewrite, or reverse-engineer the project concept, vision, target users, or value proposition."
+allowed-tools: "Read Write Edit Glob Grep Bash AskUserQuestion Task"
 ---
+
+Operation mapping: see `.asd/rules/providers.md`.
 
 # ASD Concept
 
+## Purpose
+
+Create, edit or reverse-engineer `docs/product/concept.html`, authored by the main orchestrator itself.
+
 ## Preconditions
-- `.asd/project/config.yaml` exists (run `/asd-init` first)
-- No active sprint required (concept is a project-lifetime artefact)
 
-## Tool policy
-- Read — `.asd/project/config.yaml`, existing concept.html, candidate brownfield sources
-- Glob/Grep — silent scan for brownfield signals + candidate content
-- AskUserQuestion — variant choice (only when no silent signal), lens choice, section approvals, lock-in/revise loop
-- Task — dispatch `asd-ba` (author), `asd-pm` (decisions-log)
+```json
+{"requires": [".asd/project/config.yaml exists", "no active sprint required (concept is project-lifetime artefact)"], "else": "run /asd-init first"}
+```
 
-## Phase 1 — silent detection (NO asking)
+## Modes
+
+```json
+{"edit": "Phase 1 step 1", "fresh": "Phase 2 variant A|B|C", "reverse-engineered": "Phase 2 variant D"}
+```
+
+## Steps
+
+Build the orchestrator bundle first and read it: `node .asd/runtime.js context --role orchestrator --phase concept --out <scratch-dir>/orchestrator-concept.context.md` (`agent-protocol.md` "Dispatch payload").
+
+### Phase 1 — silent detection (NO asking)
 
 Scan in order:
-1. `design/product/concept.html` exists with non-empty content → mode = **edit**, skip to Edit-mode flow
-2. Brownfield signals: `README*`, `docs/**`, root `*.md`, any source files, recent git commits → flag as brownfield candidate (default variant D)
-3. Greenfield (no code, no docs) → flag as greenfield candidate (no default)
+1. `docs/product/concept.html` exists, non-empty → mode = **edit**, skip to Edit-mode flow
+2. Brownfield signals: `README*`, `docs/**`, root `*.md`, any source files, recent git commits → brownfield candidate (default variant D)
+3. Greenfield (no code, no docs) → greenfield candidate (no default)
 4. Continue to Phase 2
 
-## Phase 2 — variant choice (only if Phase 1 did not route to edit)
+### Phase 2 — variant choice (only if Phase 1 did not route to edit)
 
-AskUserQuestion with four options:
+Request user decision, four options (a brownfield candidate defaults D; the user may override):
 - **A** — No idea yet, want to explore
-- **B** — Have a vague idea, need shaping
+- **B** — Vague idea, need shaping
 - **C** — Clear vision, will describe
 - **D** — Work already started (brownfield), extract what exists
 
-Phase 1 brownfield candidates auto-suggest D as default; user may override.
+### Phase 3 — flow per variant
 
-## Phase 3 — flow per variant (each dispatches `asd-ba`)
+**A — divergent brainstorm**
+- Request user input, multi-field one-shot: Lens (Problem-first / User-first / Market-first / Tech-first / Capability-first), Horizon (weeks / months / 1-2 years / multi-year), Maturity (first product / shipped before / domain expert)
+- Delegate 3 distinct directions from the lens to `asd-researcher` in local mode; ask the user to pick or regenerate.
 
-**Variant A — divergent brainstorm**
-- AskUserQuestion with `tabs` form (multi-field one-shot):
-  - Lens: Problem-first / User-first / Market-first / Tech-first / Capability-first
-  - Horizon: weeks / months / 1-2 years / multi-year
-  - Maturity: first product / shipped before / domain expert
-- Dispatch `asd-ba` to generate 3 distinct concept directions anchored on chosen lens
-- AskUserQuestion (single-choice options): pick 1 of 3 / regenerate
-- Proceed to Phase 4
+**B — seeded brainstorm**
+- Delegate 3 directions from the user hint in local mode; ask the user to pick or regenerate.
 
-**Variant B — seeded brainstorm**
-- Skip lens question
-- Dispatch `asd-ba` with raw user hint; generate 3 directions
-- AskUserQuestion: pick 1 of 3 / regenerate
-- Proceed to Phase 4
+**C — clear vision**
+- Request user input: the concept in the user's own words; draft per `t_concept.html` (required sections first; optional offered per section)
 
-**Variant C — clear vision**
-- Dispatch `asd-ba` to ask user to describe in own words
-- BA drafts per `t_concept.html` (required sections first; optional offered per-section)
-- Proceed to Phase 4
+**D — brownfield extraction**
+- Scan the repo-search results; draft per template, each filled section tagged `source: <path:line>` or `source: inferred`
+- Frontmatter: `provenance: reverse-engineered`, `source: <primary origin>`
 
-**Variant D — brownfield extraction**
-- Dispatch `asd-ba` with payload: candidate paths (Glob results), template
-- BA scans, extracts draft per template; each filled section tagged `source: <path:line>` or `source: inferred`
-- Draft sets `provenance: reverse-engineered` and `source: <primary origin>` in frontmatter
-- Proceed to Phase 4
+### Phase 4 — convergence (universal across variants)
 
-## Phase 4 — convergence (universal across variants)
+- Create mode only (`docs/product/concept.html` absent): write a skeleton per `t_concept.html` with placeholder sections first. Edit mode enters the loop against the existing file.
+- Prepare, bind and check the page per `artifact-layout.md` "HTML shell wrapping" before showing it.
+- Per section, per `core.md` "Incremental writing": draft, translate to `language.docs`, write it to disk, post the path and a short delta summary in `language.chat` (never the body, `language-policy.md`).
+  - Apply `checkpoints.md`: lock in automatically only when adaptive authority/evidence covers this routine section; otherwise request **Lock in / Revise this section / Skip**.
+  - Revise: collect feedback, rewrite in place, re-post. Skip: remove the section (heading and placeholder) from the file.
+  - Next section per `t_concept.html` order (required first, then per-optional inclusion choice).
 
-Section-by-section discussion in `language.chat`:
-- BA presents current section content
-- AskUserQuestion (options form): **A) Lock in / B) Revise this section / C) Skip (optional sections only)** — labels and descriptions rendered in `language.chat` per `language-policy.md`
-- on B: collect feedback, BA revises, re-present, re-ask
-- repeat until A
-- proceed to next section per `t_concept.html` order (required first, then per-optional inclusion choice)
+### Phase 5 — final artifact-level gate
 
-## Phase 5 — final approval + write
-
-- BA shows full assembled concept summary
-- AskUserQuestion: **A) Approve and write / B) Revise specific section** (on B re-enter Phase 4 for chosen section) — labels and descriptions rendered in `language.chat`
-- on A: translate to `language.docs`, write `design/product/concept.html` per `t_concept.html`
+- The file already holds every locked-in section. Write-then-review-accept per `checkpoints.md`: post the path and a combined delta summary (never the body); `accept` advances, feedback revises in place (a feedback naming a section may re-enter Phase 4 for it)
 - emit COMPLETED
 
-## Phase 6 — handoff
+### Phase 6 — handoff
 
-- Dispatch `asd-pm` to append decisions-log entry ("concept formed" / "concept edited: <sections>" / "concept reverse-engineered from brownfield")
-- Print handoff suggestion in `language.chat`:
-  - if `design/architecture/stack.html` absent → "Next: run `/asd-stack` to define the tech stack"
-  - else → "Next: run `/asd-sprint` to start a sprint"
-- NO auto-dispatch
+- Print in `language.chat`: `docs/architecture/stack.html` absent → "Next: run `/asd-stack` to define the tech stack"; else "Next: run `/asd-sprint` to start a sprint". NO auto-dispatch
 
-## Edit mode (Phase 1 routed here)
+### Edit mode (Phase 1 routed here)
 
-- Show existing concept summary
-- AskUserQuestion: multi-select which sections to edit (per template) or add a new optional
-- per chosen section: enter Phase 4 lock-in loop
-- Phase 5 + 6 as usual
+- Show the existing concept summary; request user decision: multi-select sections to edit (per template) or add optional ones
+- Per chosen section enter Phase 4; Phases 5-6 as usual
 
-## AskUserQuestion form rules (encoded)
+## Rules
 
-- Multi-field one-shot (e.g. Lens + Horizon + Maturity) → use `tabs` field
-- Single-choice branching (A/B/C/D, lock-in/revise) → use `options` field
-- Never mix; mixing produces "Invalid tool parameters" error
+- Researcher dispatch and recovery: `design-principles.md` §11.
+- never: mix the multi-field and options request shapes in one request.
 
-## Artefacts produced
-- `design/product/concept.html` (created, edited, or reverse-engineered)
-- decisions-log entry
+## Delegates
 
-## Agents dispatched
-- `asd-ba` (author / scanner / refiner)
-- `asd-pm` (decisions-log)
-
-## Skills dispatched
-None.
-
-## Return contract (single line)
+```json
+{"agents": ["asd-researcher"], "skills": []}
 ```
-CONCEPT: <fresh|edit|reverse-engineered> | VARIANT: <A|B|C|D|edit> | STATUS: <complete|aborted> | NEXT: <suggested-skill-or-sprint>
+
+## Outputs
+
+```json
+["docs/product/concept.html (created, edited, or reverse-engineered)", "docs/ux/html-assets/ (prepared as needed)"]
+```
+
+## Return
+
+```
+SKILL: asd-concept | MODE: <fresh|edit|reverse-engineered> | VARIANT: <A|B|C|D|edit> | STATUS: <complete|aborted> | NEXT: <suggested-skill-or-sprint>
 ```
 
 ## References
+
 - `.asd/templates/t_concept.html` (required vs optional sections — SSoT)
-- `.asd/rules/core.md` (QODDA, Simplicity Default)
-- `.asd/rules/language-policy.md` (section approval flow, chat-vs-docs)
+- `.asd/rules/core.md` (QODDA, Simplicity Default, Incremental writing)
+- `.asd/rules/language-policy.md` (chat-vs-docs)
 - `.asd/rules/artifact-layout.md` (concept.html path, provenance)

@@ -1,0 +1,31 @@
+/*
+responsibility:
+  owns: default design tokens shared by ASD HTML artifacts
+  excludes: product design tokens, layout and component styles
+  delegates_to: DESIGN.md (product tokens), t_html-styles.css (styles)
+*/
+
+:root {
+  --fg: #1a1c1e; --bg: #fff; --muted: #5b6770; --accent: #0066cc;
+  --code-bg: #f4f6f8; --border: #d0d7de; --max: 1040px;
+  --card-bg: #fafbfc;
+  --ok: #1a7f37; --warn: #b35900; --danger: #cf222e; --info: #0969da; --neutral: #5b6770;
+  --ok-tint: rgba(31,136,61,0.07); --danger-tint: rgba(207,34,46,0.06);
+  --chip-must-bg: #ffebe9; --chip-must-fg: #cf222e;
+  --chip-should-bg: #fff5e1; --chip-should-fg: #9a6700;
+  --chip-may-bg: #ddf4ff; --chip-may-fg: #0969da;
+}
+
+/* asd:product:start */
+/* asd:product:end */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6e6e6; --bg: #0e1116; --muted: #9aa4ad; --code-bg: #161b22; --border: #30363d;
+    --card-bg: #161b22;
+    --accent: #58a6ff; --ok: #3fb950; --warn: #d29922; --danger: #f85149; --info: #79c0ff; --neutral: #8b949e;
+    --ok-tint: rgba(63,185,80,0.12); --danger-tint: rgba(248,81,73,0.10);
+    --chip-must-bg: #3b1416; --chip-must-fg: #ff7b72;
+    --chip-should-bg: #2d2410; --chip-should-fg: #e3b341;
+    --chip-may-bg: #0d2538; --chip-may-fg: #58a6ff;
+  }
+}

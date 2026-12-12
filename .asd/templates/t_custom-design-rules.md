@@ -7,6 +7,6 @@ responsibility:
 
 # Custom Design Rules
 
-Project rules that apply only to design artifacts (PRD, UX spec, ADR, C4). Read by `asd-ba`, `asd-ux-designer`, `asd-architect`, and design-review reviewers.
+Project rules applying only to design artifacts (PRD, UX spec, ADR, C4). Read by the main orchestrator and design-review reviewers.
 
 Put here: required ADR sections, forbidden architectural patterns, mandatory UX flows, design-system extensions, requirement-format constraints. ASD never overwrites this file.

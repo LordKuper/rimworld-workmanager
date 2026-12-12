@@ -1,8 +1,8 @@
 <!--
 responsibility:
-  owns: ux flows and ui mockups (sprint draft for full sprint scope, persistent for per-subsystem or project-wide ux)
-  excludes: requirements, accessibility (project-wide), design-system components and tokens
-  delegates_to: prd.html (requirements), accessibility.html (a11y), DESIGN.md (components and tokens)
+  owns: ux flows and ui mockup references (sprint draft for full sprint scope, persistent for per-subsystem or project-wide ux)
+  excludes: the mockup files (mockups/ folder), requirements, accessibility (project-wide), design-system components and tokens, new component proposals
+  delegates_to: prd.html (requirements), accessibility.html (a11y), DESIGN.md (components and tokens), design-md-delta.yaml (new component proposals)
 provenance: original          # original | reverse-engineered | migrated
 source: ""                    # optional path/URL when provenance != original
 -->
@@ -18,7 +18,7 @@ flowchart TD
 
 <section id="ui-mockups">
   <h2>UI mockups</h2>
-  <p class="lede">One article per implemented or modified screen. Each mockup uses tokens from DESIGN.md and renders an interactive preview of the actual interface.</p>
+  <p class="lede">One article per affected screen. Link available standalone mockups or remote frames. Omit links when no mockups exist.</p>
 
   <article class="mockup">
     <h3>{{screen name}}</h3>
@@ -26,10 +26,8 @@ flowchart TD
       <dt><b>Purpose</b></dt><dd>{{what user does here}}</dd>
       <dt><b>Entry from</b></dt><dd>{{flow step or upstream screen}}</dd>
       <dt><b>Exit to</b></dt><dd>{{next screen or terminal state}}</dd>
+      <dt><b>Mockup</b></dt><dd><a href="{{relative mockup path or stable remote URL}}">{{screen or state}}</a></dd>
     </dl>
-    <div class="mockup-preview">
-      <!-- inline html/css preview of the screen, built with DESIGN.md tokens -->
-    </div>
     <p><b>Notes</b>: {{states, edge cases, empty/loading/error}}</p>
   </article>
 </section>
@@ -42,19 +40,12 @@ flowchart TD
 </section>
 
 <section id="component-usage">
-  <h2>Component usage (optional)</h2>
+  <h2>Component usage (optional, off by default)</h2>
+  <p class="lede">Omit unless the mockups' token usage isn't self-evident from the linked mockups themselves.</p>
   <table>
     <thead><tr><th>Component</th><th>Where used</th></tr></thead>
     <tbody>
-      <tr><td><a href="../../design/ux/DESIGN.md">{{component}}</a></td><td>{{where used}}</td></tr>
+      <tr><td>{{component}}</td><td>{{where used}}</td></tr>
     </tbody>
   </table>
-</section>
-
-<section id="new-components">
-  <h2>New components (optional)</h2>
-  <p>Proposed additions to DESIGN.md (also captured in design-md-delta.yaml).</p>
-  <ul class="pillar-grid">
-    <li><strong>{{name}}</strong>{{purpose}}</li>
-  </ul>
 </section>

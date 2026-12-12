@@ -1,10 +1,12 @@
 # UX Principles
 
-Applied during design-phase (ux-spec authoring) and verified during design-review + impl-review by `asd-reviewer-ui`.
+Apply to UX-spec and mockup authoring. Verify under UI conformance with `asd-reviewer-quality` (Standard impl-review) or `asd-reviewer-combined` (Standard design-review, Lite impl-review).
 
 ## 1. Readability over Decoration
 
 Interface MAY be atmospheric, MUST NOT block user from reading critical data. Decor never reduce contrast, fragment panel shape, or obscure key state.
+
+Use accents, icons, motion and containers where they guide attention, group information or provide feedback. Prefer headings and spacing when they give the same structure. Keep visual choices consistent with the project design system.
 
 ## 2. Visual Hierarchy follow Importance
 
@@ -18,14 +20,13 @@ Most prominent ≠ most pretty. Most prominent = most decision-critical. Order:
 6. Current selection
 7. Reference info
 
+Show accurate status when it helps users interpret state, compare items or decide what to do. Tie status motion to real activity or feedback.
+
 ## 3. Progressive Disclosure
 
-Surface state first, then reason, then consequence, then action.
+For every alert, empty state or error, show state → reason → consequence → action.
 
-Bad: `Error`.
-Good: `Cache full. Old entries evicted. Increase limit in Settings → Storage`.
-
-Pattern: every alert/empty-state/error MUST answer four questions in order — what, why, what next, how to fix.
+Name actions, outcomes and relevant constraints in the user's terms. Remove redundant labels and implementation details unless they help users decide or act.
 
 ## 4. Cross-Theme Consistency
 
