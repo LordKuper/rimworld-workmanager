@@ -1,13 +1,13 @@
 {
   "sprint_id": "003-rimworld-1-7",
   "branch": "sprint/003-rimworld-1-7",
-  "phase": "audit",
+  "phase": "impl",
   "workflow": "lite",
   "documents": { "audit": true, "prd": true, "ux_spec": false, "design_system": false, "adr": true, "c4": false },
   "mockup_format": "none",
   "cleanup": true,
   "user_gates": "adaptive",
-  "gate_decisions": [{"gate":"workflow choice","decision_actor":"user","reason":"User explicitly chose Lite","evidence":"chat: start sprint lite","artifact_revision":"initial"},{"gate":"approach choice","decision_actor":"user","reason":"Preserve shipped legacy builds and migrate the active project","evidence":"chat: retain existing builds","artifact_revision":"research.md"},{"gate":"issue approach","decision_actor":"user","reason":"Normal update cadence and opt-in awake check","evidence":"chat: setting disabled by default","artifact_revision":"research.md"},{"gate":"scope","decision_actor":"user","reason":"User accepted the scope including four project issues","evidence":"chat: approved; new criteria review iterations 0, fix rounds 0","artifact_revision":"sprint.md"},{"gate":"mockup exception","decision_actor":"user","reason":"Use existing game controls and validate in game without an HTML mockup for this sprint","evidence":"chat: continue without mockup","artifact_revision":"sprint.md"},{"gate":"audit","decision_actor":"orchestrator","reason":"Adaptive audit gate: findings and remaining risks are documented; user authorized scope and mockup exception","evidence":"audit.md; source and test scans; due stubs empty","artifact_revision":"audit.md"}],
+  "gate_decisions": [{"gate":"workflow choice","decision_actor":"user","reason":"User explicitly chose Lite","evidence":"chat: start sprint lite","artifact_revision":"initial"},{"gate":"approach choice","decision_actor":"user","reason":"Preserve shipped legacy builds and migrate the active project","evidence":"chat: retain existing builds","artifact_revision":"research.md"},{"gate":"issue approach","decision_actor":"user","reason":"Normal update cadence and opt-in awake check","evidence":"chat: setting disabled by default","artifact_revision":"research.md"},{"gate":"scope","decision_actor":"user","reason":"User accepted the scope including four project issues","evidence":"chat: approved; new criteria review iterations 0, fix rounds 0","artifact_revision":"sprint.md"},{"gate":"mockup exception","decision_actor":"user","reason":"Use existing game controls and validate in game without an HTML mockup for this sprint","evidence":"chat: continue without mockup","artifact_revision":"sprint.md"},{"gate":"audit","decision_actor":"orchestrator","reason":"Adaptive audit gate: findings and remaining risks are documented; user authorized scope and mockup exception","evidence":"audit.md; source and test scans; due stubs empty","artifact_revision":"audit.md"},{"gate":"plan","decision_actor":"user","reason":"User explicitly accepted the implementation plan","evidence":"chat: plan approved; isolated baseline and migration compile spikes","artifact_revision":"plan.md"}],
   "task_routing": {},
   "skipped_phases": [],
   "reviews": {
