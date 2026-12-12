@@ -59,7 +59,7 @@ system:
 git:
   ai_attribution: disabled
   # Base branch for new sprint branches and PR target.
-  base_branch: main
+  base_branch: master
 
   # Sprint branch name pattern.
   # {n}    — sprint number, zero-padded to 3 digits (e.g. 001).
