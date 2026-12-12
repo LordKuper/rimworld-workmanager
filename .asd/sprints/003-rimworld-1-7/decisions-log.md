@@ -16,3 +16,5 @@ responsibility:
 - 2026-12-12 — stub intake: recreated registry checked with `stubs-due`; no due entries.
 - 2026-12-12 — issue approach: user chose awake-aware dedicated coverage at the normal priority-update cadence, controlled by a setting defaulting off. Preserve existing behavior with the setting disabled.
 - 2026-12-13 — scope accepted by user: AC-1 through AC-10, each with 0 prior review iterations and 0 fix rounds. Issue dispositions: #21 include AC-7; #14 include AC-8; #11 include AC-9; #10 include AC-10. No open PRs, retrospective candidates or due stubs. Scope proceeds to audit.
+- 2026-12-13 — user explicitly authorized a sprint-specific exception to HTML mockup authoring: retain existing game controls and validate the changed settings in game. The missing design-system baseline and the orchestrator's initial mistaken non-UI classification were disclosed; config remains unchanged.
+- 2026-12-13 — audit accepted adaptively: source and tests scanned, gaps and verification risks recorded in audit.md; no unresolved criterion contradiction identified. The #10 artifact and #11 historical reproduction remain verification risks, not assumed resolved.
