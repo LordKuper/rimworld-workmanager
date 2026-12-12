@@ -1,0 +1,14 @@
+{"op":"open","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-12T20:34:20.295Z","attrs":{}}
+{"op":"open","id":"asd-researcher scope#1","kind":"dispatch","parent":"scope#1","start":"2026-12-12T20:35:08.588Z","attrs":{"agent":"asd-researcher","tier":"standard","model":"sol","context_bytes":4662}}
+{"op":"close","id":"asd-researcher scope#1","kind":"dispatch","parent":"scope#1","start":"2026-12-12T20:35:08.588Z","end":"2026-12-12T20:37:34.187Z","outcome":"done","attrs":{"agent":"asd-researcher","tier":"standard","model":"sol","context_bytes":4662}}
+{"op":"open","id":"wait scope approach","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:37:53.020Z","attrs":{"gate":"scope approach"}}
+{"op":"close","id":"wait scope approach","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:37:53.020Z","end":"2026-12-12T20:44:50.789Z","outcome":"done","attrs":{"gate":"scope approach"}}
+{"op":"open","id":"wait issue dispositions","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:45:34.145Z","attrs":{"gate":"issue dispositions"}}
+{"op":"close","id":"wait issue dispositions","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:45:34.145Z","end":"2026-12-12T20:47:00.095Z","outcome":"done","attrs":{"gate":"issue dispositions"}}
+{"op":"open","id":"asd-researcher scope#2","kind":"dispatch","parent":"scope#1","start":"2026-12-12T20:47:03.847Z","attrs":{"agent":"asd-researcher","tier":"standard","model":"sol","context_bytes":4662}}
+{"op":"close","id":"asd-researcher scope#2","kind":"dispatch","parent":"scope#1","start":"2026-12-12T20:47:03.847Z","end":"2026-12-12T20:49:15.035Z","outcome":"done","attrs":{"agent":"asd-researcher","tier":"standard","model":"sol","context_bytes":4662}}
+{"op":"open","id":"wait issue approach","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:49:30.417Z","attrs":{"gate":"issue approach"}}
+{"op":"close","id":"wait issue approach","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:49:30.417Z","end":"2026-12-12T20:51:53.016Z","outcome":"done","attrs":{"gate":"issue approach"}}
+{"op":"open","id":"wait scope acceptance","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:52:27.748Z","attrs":{"gate":"scope acceptance"}}
+{"op":"close","id":"wait scope acceptance","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:52:27.748Z","end":"2026-12-12T21:05:05.377Z","outcome":"done","attrs":{"gate":"scope acceptance"}}
+{"op":"close","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-12T20:34:20.295Z","end":"2026-12-12T21:05:05.377Z","outcome":"done","attrs":{}}
