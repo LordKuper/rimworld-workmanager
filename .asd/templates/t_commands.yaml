@@ -1,10 +1,38 @@
 # commands.yaml — machine-only SSoT for project build/test/run commands
-# read by Backend Dev, Frontend Dev, Test Engineer, and review agents
+# read by Dev, Tester, and review agents
 
 test: "{{command to run all tests}}"
 lint: "{{command to run linters}}"
 build: "{{command to build artifacts}}"
 run: "{{command to start application locally}}"
+
+# optional: native affected/changed-test selector (sprint-lifecycle.md "Impacted test set").
+# When present, its result REPLACES the search-derived impacted set; absent -> impacted set falls
+# back to the search-derived definition. Runtime token <BASE_REF> stands for the base git ref/sha
+# the tester diffs against — substituted textually before the command runs. Populated by /asd-init
+# when the detected runner supports one (jest --changedSince, vitest --changed, pytest via a
+# picked/testmon-style plugin); omit entirely for a runner with no such flag — never invent one.
+# test_affected: "{{command to run only tests affected since <BASE_REF>, e.g. jest --changedSince=<BASE_REF>}}"
+
+# optional: smoke command that runs the changed product itself; asd-tester runs it once at impl-test's
+# green exit and a failure is a code defect. Absent -> the step is skipped. Populated by /asd-init only
+# from a detected smoke script or target; omit entirely when none is found — never invent one.
+# smoke: "{{command to run the built product end to end}}"
+
+# optional: globs of the project's test files, comma-separated; test-delta counts their lines against
+# other code. Absent -> a default list of common test layouts. Populated by /asd-init only from a
+# detected test layout; omit when none is found — never invent one.
+# test_paths: "{{glob}}[, {{glob}}…]"
+
+# optional: the test command in its duration-reporting form; the full-suite run uses it when present
+# and records the ten slowest tests. Populated by /asd-init only from a detected runner; omit when
+# unsure — never invent one.
+# test_durations: "{{test command that reports per-test durations}}"
+
+# optional: named checks, each run by the impl completion gate after build and lint; a non-zero exit
+# fails the gate. /asd-init adds `context`; add others (type check, architecture check) here.
+# checks:
+#   {{name}}: "{{command}}"
 
 custom:
   # optional named commands beyond the required four
@@ -13,17 +41,18 @@ custom:
 
   # design.md tooling (set by /asd-init per OS).
   # Convention: linter is always invoked as `designmd-lint`. On Windows, run
-  # `designmd-install` once per session before first `designmd-lint`/`-diff`/`-export`.
+  # `designmd-install` once per session before first `designmd-lint`/`-diff`/`-export`; it is a
+  # no-save install and never changes package.json or the lockfile.
   # On Linux/macOS `designmd-install` is a no-op (npx fetches on demand).
   #
   # Windows (run from project root):
-  # designmd-install: "npm install @google/design.md"
-  # designmd-lint:    "node_modules\\.bin\\design.md.cmd lint design\\ux\\DESIGN.md"
+  # designmd-install: "npm install --no-save @google/design.md"
+  # designmd-lint:    "node_modules\\.bin\\design.md.cmd lint docs\\ux\\DESIGN.md"
   # designmd-diff:    "node_modules\\.bin\\design.md.cmd diff"            # path args supplied at call time
-  # designmd-export:  "node_modules\\.bin\\design.md.cmd export --format json-tailwind design\\ux\\DESIGN.md"
+  # designmd-export:  "node_modules\\.bin\\design.md.cmd export --format json-tailwind docs\\ux\\DESIGN.md"
   #
   # Linux/macOS:
   # designmd-install: ""
-  # designmd-lint:    "npx @google/design.md lint design/ux/DESIGN.md"
+  # designmd-lint:    "npx @google/design.md lint docs/ux/DESIGN.md"
   # designmd-diff:    "npx @google/design.md diff"
-  # designmd-export:  "npx @google/design.md export --format json-tailwind design/ux/DESIGN.md"
+  # designmd-export:  "npx @google/design.md export --format json-tailwind docs/ux/DESIGN.md"

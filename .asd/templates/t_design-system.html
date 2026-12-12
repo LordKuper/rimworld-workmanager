@@ -10,7 +10,7 @@ responsibility:
   <p class="lede">One swatch per color token.</p>
   <div class="swatch-grid">
     <div class="swatch">
-      <div class="chip-color" style="background: {{hex}};"></div>
+      <div class="chip-color" data-asd-preview="{{token.path}}"></div>
       <code>{{token.path}}</code><br>
       <small>{{hex}}</small>
     </div>
@@ -21,7 +21,7 @@ responsibility:
   <h2>Typography</h2>
   <p class="lede">Each token rendered with its actual font, size, weight, line-height.</p>
   <div class="type-samples">
-    <div style="font-family: {{family}}; font-size: {{size}}; font-weight: {{weight}}; line-height: {{lh}};">
+    <div data-asd-preview="{{token.path}}">
       Sample text — <code>{{token.path}}</code>
     </div>
   </div>
@@ -31,7 +31,7 @@ responsibility:
   <h2>Spacing</h2>
   <p class="lede">Visual scale of spacing tokens.</p>
   <div class="spacing-scale">
-    <div title="{{token.path}}" style="height: {{value}};"></div>
+    <div title="{{token.path}}" data-asd-preview="{{token.path}}"></div>
   </div>
 </section>
 
@@ -53,11 +53,11 @@ responsibility:
   <h2>UI composition preview</h2>
   <p class="lede">Generic window/panel composed from design-system tokens to evaluate overall design perception. Mandatory.</p>
   <article class="component-preview">
-    <div class="preview" style="padding: 0;">
-      <div style="padding: 12px 16px; background: var(--code-bg); border-bottom: 1px solid var(--border);">
+    <div class="preview ui-panel-preview">
+      <div class="ui-panel-preview-header">
         <strong>Sample panel title</strong>
       </div>
-      <div style="padding: 16px;">
+      <div class="ui-panel-preview-body">
         <h3>Heading sample</h3>
         <p>Paragraph text sample to show typography in body context.</p>
         <p><label>Field label <input type="text" placeholder="input"></label></p>
@@ -87,7 +87,9 @@ responsibility:
   <table>
     <thead><tr><th>Path</th><th>Value</th><th>Type</th></tr></thead>
     <tbody>
+<!-- asd:tokens:start -->
       <tr><td><code>{{token.path}}</code></td><td>{{value}}</td><td><span class="chip area">{{color | dimension | typography | reference}}</span></td></tr>
+<!-- asd:tokens:end -->
     </tbody>
   </table>
 </section>

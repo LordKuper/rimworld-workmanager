@@ -2,14 +2,22 @@
   "sprint_id": "{{SPRINT_ID}}",
   "branch": "{{BRANCH}}",
   "phase": "scope",
+  "workflow": "{{WORKFLOW}}",
+  "documents": { "audit": "{{DOC_AUDIT}}", "prd": "{{DOC_PRD}}", "ux_spec": "{{DOC_UX_SPEC}}", "design_system": "{{DOC_DESIGN_SYSTEM}}", "adr": "{{DOC_ADR}}", "c4": "{{DOC_C4}}" },
+  "mockup_format": "{{MOCKUP_FORMAT}}",
+  "cleanup": "{{CLEANUP}}",
+  "user_gates": "{{USER_GATES}}",
+  "gate_decisions": [],
+  "task_routing": {},
+  "skipped_phases": [],
   "reviews": {
-    "design": { "iteration": 0, "verdicts": {} },
-    "impl": { "iteration": 0, "verdicts": {} }
+    "design": { "iteration": 0, "verdicts": {}, "latched": {} },
+    "impl": { "wave": 1, "waves": [ { "iteration": 0, "verdicts": {}, "iteration_heads": {}, "latched": {} } ] }
   },
   "created_at": "{{ISO8601}}",
   "updated_at": "{{ISO8601}}",
   "review_fixes_pending": null,
-  "subsystems_touched": [],
-  "new_subsystems": [],
-  "escalations": []
+  "test_defects_pending": null,
+  "pr": null,
+  "archived_at": null
 }

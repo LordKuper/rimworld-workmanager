@@ -29,25 +29,19 @@
   "hooks": {
     "SessionStart": [
       {
+        "_asd": true,
         "matcher": ".*",
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/session-start.js"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "matcher": ".*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node .claude/hooks/stop.js"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.asd/hooks/session-start.js\" --provider claude"
           }
         ]
       }
     ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
   }
 }

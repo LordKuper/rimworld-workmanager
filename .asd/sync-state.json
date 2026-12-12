@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "entries": {
+    "CLAUDE.md": {
+      "kind": "managed-block",
+      "content_digest": "sha256:336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    "AGENTS.md": {
+      "kind": "managed-block",
+      "content_digest": "sha256:9ad665b6c6e0fa0af8ceaabe35f67e8f7904219736cf84cde1a66cd4fd758ac8"
+    },
+    ".claude/settings.json": {
+      "kind": "json-merge",
+      "content_digest": "sha256:b5f75c794f94d58d0c1115e2ac1e932633fda56a574b2ea9f0b34fd1517e7a20",
+      "owned_keys": [
+        "attribution"
+      ]
+    },
+    ".codex/hooks.json": {
+      "kind": "json-merge",
+      "content_digest": "sha256:d91486d520402a62d8c93631462d7a41d60c461f97fcaf6ee8cbba4caa9a1c92"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+<!--
+responsibility:
+  owns: retro-phase analysis of the sprint — root cause per F-N entry, then deduplicated findings drafted as guardrail + home, as remediation and systemic proposals for a cheaper future sprint, both split consumer-project vs ASD-framework
+  excludes: the friction entries themselves (friction-log.md), code defects, review verdicts, plan tasks, decisions
+  delegates_to: friction-log.md (entries), test-plan.md (defects), reviews/ (verdicts), decisions-log.md (decisions)
+provenance: original          # original | reverse-engineered | migrated
+source: ""                    # optional path/URL when provenance != original
+-->
+
+<!-- Derived analysis: reference every entry by its F-N id, never restate it. Phase semantics: .asd/workflows/asd-phase-retro.md. -->
+<!-- Row ids and English literals: .asd/rules/sprint-lifecycle.md "Retro row ids"; intake parses them. -->
+<!-- A section (Analysis, Actions, Systemic proposals) with no rows is its h2 plus one paragraph, no table element; intake reads a section with no table as zero rows. -->
+<!-- EMPTY-LOG BRANCH: keep Outcome (lede "No friction recorded this sprint."), Systemic proposals and Duration, OMIT Analysis + Actions — three h2 reach the TOC threshold, so {{TOC_NAV}} is filled per artifact-layout.md. -->
+
+<section id="outcome" class="hero">
+  <h2>Outcome</h2>
+  <p class="lede">{{N entries analysed, N consumer actions, N framework actions, N systemic proposals | No friction recorded this sprint; N systemic proposals.}}</p>
+</section>
+
+<section id="analysis">
+  <h2>Analysis</h2>
+  <table>
+    <thead>
+      <tr><th>Entry</th><th>Root cause</th><th>Scope</th></tr>
+    </thead>
+    <tbody>
+      <tr id="F-1"><td><a href="#F-1">F-1</a></td><td>{{why it happened, one sentence}}</td><td><span class="chip area">{{consumer | asd | both}}</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="actions">
+  <h2>Actions</h2>
+  <table>
+    <thead>
+      <tr><th>Addresses</th><th>Guardrail</th><th>Acts on</th><th>Home</th></tr>
+    </thead>
+    <tbody>
+      <tr id="A-1"><td><a href="#F-1">F-1</a>{{, every other merged F-N link}}</td><td>{{one imperative line | covered by: cited existing rule}}</td><td><span class="chip area">{{consumer | asd}}</span></td><td><code>{{home per asd-phase-retro.md step 4 Draft}}</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Second output class, written in both branches. Cheaper-next-sprint, not what-went-wrong; an F-N link here is optional evidence, never a restated entry. -->
+<section id="systemic-proposals">
+  <h2>Systemic proposals</h2>
+  <table>
+    <thead>
+      <tr><th>Guardrail</th><th>Acts on</th><th>Home</th><th>Expected saving</th></tr>
+    </thead>
+    <tbody>
+      <tr id="P-1"><td>{{one imperative line | covered by: cited existing rule}}</td><td><span class="chip area">{{consumer | asd}}</span></td><td><code>{{home per asd-phase-retro.md step 4 Draft}}</code></td><td>{{what a future sprint spends less of}}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Third section, kept on both branches. Fill from `node .asd/runtime.js timing-summary` JSON; never restate the ledger. Summary rows: wall, machine, user-wait, unaccounted time; totals by phase, kind, agent/tier/model; rework; baseline medians only when present. Slow set = the top 5 leaf machine ops plus every one over 30 min, each with its excess. List every user wait. Each slow op or avoidable wait names its cause and links its row: <a href="#P-1">P-1</a> or <a href="#A-1">A-1</a>; an unavoidable wait or an op with no proposal has no link. Rows here are not retro-candidates: no P-/A- ids. `{"timing": null}` (no ledger): replace the three subsections with one line "No timing data". -->
+<section id="duration">
+  <h2>Duration</h2>
+  <h3>Summary</h3>
+  <table>
+    <thead>
+      <tr><th>Measure</th><th>Key</th><th>Time</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>{{wall | machine | user-wait | unaccounted | phase | kind | agent/tier/model | rework | baseline median}}</td><td>{{phase, kind or agent name | —}}</td><td>{{duration}}</td></tr>
+    </tbody>
+  </table>
+  <h3>Slow set</h3>
+  <table>
+    <thead>
+      <tr><th>Operation</th><th>Duration</th><th>Excess</th><th>Cause</th><th>Row</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>{{kind, phase and target}}</td><td>{{duration}}</td><td>{{over the sprint median of its kind}}</td><td>{{cause from the run record, one sentence}}</td><td><a href="#P-1">P-1</a></td></tr>
+    </tbody>
+  </table>
+  <h3>User waits</h3>
+  <table>
+    <thead>
+      <tr><th>Wait</th><th>Duration</th><th>Avoidable</th><th>Cause</th><th>Row</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>{{phase and escalation}}</td><td>{{duration}}</td><td>{{yes: adaptive evidence | deterministic rule | decision already authorised; no}}</td><td>{{cause, one sentence}}</td><td><a href="#P-2">P-2</a></td></tr>
+    </tbody>
+  </table>
+</section>
