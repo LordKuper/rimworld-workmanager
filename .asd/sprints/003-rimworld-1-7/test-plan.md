@@ -13,7 +13,7 @@ responsibility:
 | 1 | 1a5d140b | full change surface |
 | 2 | 5c1bce82 | delta since entry 1 |
 | 3 | d16acb00 | delta since entry 2 |
-| 4 | | delta since entry 3 |
+| 4 | 376a4652 | delta since entry 3 |
 
 ## Risk → check decisions
 
@@ -57,7 +57,7 @@ Pre-strategy evidence at `5a6462754d9067ecca198154a2c5495dc77856b2`:
 - `dotnet test Source/WorkManager.slnx` exited 0 with 134 passed, 0 failed, 0 skipped. The shared target and test project put every existing fixture in scope.
 - `dotnet test Source/WorkManager.slnx --collect "Code Coverage" --results-directory .asd/tmp/003-coverage` exited 0 with 134 passed, 0 failed, 0 skipped and a `.coverage` attachment. Uses Microsoft.CodeCoverage 18.13.0 from Microsoft.NET.Test.Sdk and the VSTest host.
 - Both checks used the installed RimWorld 1.7 references and sibling Common 1.7.
-- Line delta: tests +0/−0 (net 0); other +5027/−495 (net 4532)
+- Line delta: tests +0/−0 (net 0); other +5212/−519 (net 4693)
 
 ## Defects
 

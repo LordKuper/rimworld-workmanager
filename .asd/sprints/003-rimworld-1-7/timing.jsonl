@@ -253,3 +253,11 @@
 {"op":"close","id":"suite impl#33","kind":"suite","parent":"asd-tester impl#4","start":"2026-12-13T06:23:10.449Z","end":"2026-12-13T06:23:45.585Z","outcome":"done","attrs":{"scope":"named"}}
 {"op":"close","id":"asd-tester impl#4","kind":"dispatch","parent":"impl#5","start":"2026-12-13T06:17:56.952Z","end":"2026-12-13T06:25:06.262Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"gpt-6.2-sol","context_bytes":69561}}
 {"op":"close","id":"impl#5","kind":"phase","parent":null,"start":"2026-12-13T06:12:27.837Z","end":"2026-12-13T06:25:06.262Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-test#4","kind":"phase","parent":null,"start":"2026-12-13T06:25:27.614Z","attrs":{}}
+{"op":"open","id":"asd-tester impl-test#6","kind":"dispatch","parent":"impl-test#4","start":"2026-12-13T06:25:38.398Z","attrs":{"agent":"asd-tester","tier":"standard","model":"gpt-6.2-sol","context_bytes":1362}}
+{"op":"open","id":"suite impl-test#30","kind":"suite","parent":"asd-tester impl-test#6","start":"2026-12-13T06:26:03.332Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite impl-test#30","kind":"suite","parent":"asd-tester impl-test#6","start":"2026-12-13T06:26:03.332Z","end":"2026-12-13T06:26:07.917Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"open","id":"suite impl-test#31","kind":"suite","parent":"asd-tester impl-test#6","start":"2026-12-13T06:26:56.855Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite impl-test#31","kind":"suite","parent":"asd-tester impl-test#6","start":"2026-12-13T06:26:56.855Z","end":"2026-12-13T06:27:28.129Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"asd-tester impl-test#6","kind":"dispatch","parent":"impl-test#4","start":"2026-12-13T06:25:38.398Z","end":"2026-12-13T06:27:43.990Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"gpt-6.2-sol","context_bytes":1362}}
+{"op":"close","id":"impl-test#4","kind":"phase","parent":null,"start":"2026-12-13T06:25:27.614Z","end":"2026-12-13T06:27:43.990Z","outcome":"done","attrs":{}}
