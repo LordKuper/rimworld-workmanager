@@ -29,10 +29,11 @@ public class ScheduleEverythingTests
     [TestCase(DisabledWork, ProviderPackage, false)]
     [TestCase(EnabledWork, ProviderPackage, true)]
     [TestCase(UnlistedWork, ProviderPackage, true)]
+    [TestCase(null, ProviderPackage, true)]
     [TestCase(DisabledWork, OtherPackage, true)]
     [TestCase(DisabledWork, null, true)]
     public void ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments(
-        string name, string? package, bool expected)
+        string? name, string? package, bool expected)
     {
         var assignment = Assignment(name, package);
         var enabled = new Dictionary<string, bool> { [DisabledWork] = false, [EnabledWork] = true };
@@ -45,11 +46,13 @@ public class ScheduleEverythingTests
     }
 
     /// <summary>
-    ///     Creates an assignment with optional package ownership without loading the game's mod registry and its files.
+    ///     Creates a standalone assignment or an uninitialized definition when testing a missing name.
     /// </summary>
-    private static TimeAssignmentDef Assignment(string name, string? package)
+    private static TimeAssignmentDef Assignment(string? name, string? package)
     {
-        var assignment = new TimeAssignmentDef { defName = name };
+        var assignment = name == null
+            ? (TimeAssignmentDef)RuntimeHelpers.GetUninitializedObject(typeof(TimeAssignmentDef))
+            : new TimeAssignmentDef { defName = name };
         if (package == null) return assignment;
         var pack = (ModContentPack)RuntimeHelpers.GetUninitializedObject(typeof(ModContentPack));
         typeof(ModContentPack).GetField("packageIdPlayerFacingInt", BindingFlags.Instance | BindingFlags.NonPublic)!
