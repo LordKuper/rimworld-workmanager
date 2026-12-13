@@ -41,7 +41,7 @@ Material risk: change: broad-reasoning
 ### Task 4: Adapt remaining test callers
 Material risk: change: cross-domain
 Test-only: Source/WorkManager.Tests/**
-- [ ] For AC-2 through AC-5, finish any compile-only test-project adaptations left by the migration without weakening assertions. If no adaptation remains, record the no-op. Behavior regression coverage for later tasks is owned by impl-test.
+- [x] For AC-2 through AC-5, finish any compile-only test-project adaptations left by the migration without weakening assertions. If no adaptation remains, record the no-op. Behavior regression coverage for later tasks is owned by impl-test.
 
 ### Task 5: Enforce minimum skill and awake coverage
 Material risk: change: broad-reasoning
