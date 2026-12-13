@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+responsibility:
+  owns: retrospective findings and timing
+  excludes: code and product requirements
+  delegates_to: friction-log.md
+provenance: original
+source: ""
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="ASD workflow">
+  <meta name="doc-type" content="Retrospective">
+  <meta name="subsystem" content="sprint">
+  <meta name="sprint-id" content="003-rimworld-1-7">
+  <meta name="status" content="final">
+  <meta name="updated" content="2026-12-13">
+  <meta name="responsibility" content="retrospective findings and timing">
+  <meta name="provenance" content="original">
+  <meta name="source" content="">
+  <title>Sprint 003 — Retrospective</title>
+  <link rel="stylesheet" href="design/mockups/html-assets/tokens.css" data-asd-asset="tokens">
+  <link rel="stylesheet" href="design/mockups/html-assets/styles.css" data-asd-asset="styles">
+  
+</head>
+<body>
+  <div class="layout">
+    <nav class="toc"><strong>Contents</strong><ol><li><a href="#outcome">Outcome</a></li><li><a href="#analysis">Analysis</a></li><li><a href="#actions">Actions</a></li><li><a href="#systemic-proposals">Systemic proposals</a></li><li><a href="#duration">Duration</a></li></ol></nav>
+    <div class="content">
+      <header>
+        <div class="badges">
+          <span>Retrospective</span>
+          <span>sprint</span>
+          <span class="status-final">final</span>
+          <!-- provenance badge omitted when provenance == original -->
+        </div>
+        <h1>Sprint 003 — Retrospective</h1>
+        <div class="stats">2 friction entries · 6 proposals · updated 2026-12-13</div>
+      </header>
+      <main><section id="outcome" class="hero"><h2>Outcome</h2><p class="lede">Two workflow friction entries analysed; two existing guardrails cover them. Six systemic proposals recorded.</p></section><section id="analysis"><h2>Analysis</h2><table><thead><tr><th>Entry</th><th>Root cause</th><th>Scope</th></tr></thead><tbody><tr id="F-1"><td>F-1</td><td>Provider agents lacked usable inherited file-reading capabilities in two dispatches.</td><td>asd</td></tr><tr id="F-2"><td>F-2</td><td>Timing boundaries were not closed or parented consistently.</td><td>consumer</td></tr></tbody></table></section><section id="actions"><h2>Actions</h2><table><thead><tr><th>Addresses</th><th>Guardrail</th><th>Acts on</th><th>Home</th></tr></thead><tbody><tr id="A-1"><td>F-1</td><td>covered by: scout requires reading supplied files and citing paths.</td><td>asd</td><td><code>.asd/agents/asd-scout.md</code></td></tr><tr id="A-2"><td>F-2</td><td>covered by: close each operation at its boundary and parent nested operations.</td><td>consumer</td><td><code>.asd/rules/sprint-lifecycle.md</code></td></tr></tbody></table></section><section id="systemic-proposals"><h2>Systemic proposals</h2><table><thead><tr><th>Guardrail</th><th>Acts on</th><th>Home</th><th>Expected saving</th></tr></thead><tbody><tr id="P-1"><td>Capture optional provider contracts and artifacts during research before implementation</td><td>consumer</td><td><code>.asd/project/reliability-checklist.md</code></td><td>342 s over dispatch median</td></tr><tr id="P-2"><td>Group review inputs by contract while retaining one full-scope ledger</td><td>consumer</td><td><code>.asd/project/reliability-checklist.md</code></td><td>290 s over dispatch median</td></tr><tr id="P-3"><td>Exercise eligibility and priority edge cases before the first implementation review</td><td>consumer</td><td><code>.asd/project/reliability-checklist.md</code></td><td>217 s over dispatch median</td></tr><tr id="P-4"><td>Compile a minimal migration spike against actual runtime dependencies before production migration</td><td>consumer</td><td><code>.asd/project/reliability-checklist.md</code></td><td>174 s over dispatch median</td></tr><tr id="P-5"><td>Verify competing priority backend ownership and limits together before implementation</td><td>consumer</td><td><code>.asd/project/reliability-checklist.md</code></td><td>171 s over dispatch median</td></tr><tr id="P-6"><td>Classify existing game controls and missing design assets before escalating mockup scope</td><td>consumer</td><td><code>.asd/project/reliability-checklist.md</code></td><td>avoid the mockup-baseline escalation</td></tr></tbody></table></section><section id="duration"><h2>Duration</h2><h3>Summary</h3><table><thead><tr><th>Measure</th><th>Key</th><th>Time</th></tr></thead><tbody><tr><td>wall_seconds</td><td>—</td><td>36551 s</td></tr><tr><td>machine_seconds</td><td>—</td><td>11658 s</td></tr><tr><td>user_wait_seconds</td><td>—</td><td>24262 s</td></tr><tr><td>unaccounted_seconds</td><td>—</td><td>7164 s</td></tr><tr><td>by_phase</td><td>scope</td><td>1845 s</td></tr><tr><td>by_phase</td><td>audit</td><td>3741 s</td></tr><tr><td>by_phase</td><td>plan</td><td>748 s</td></tr><tr><td>by_phase</td><td>impl</td><td>7684 s</td></tr><tr><td>by_phase</td><td>impl-test</td><td>13715 s</td></tr><tr><td>by_phase</td><td>impl-review</td><td>1618 s</td></tr><tr><td>by_phase</td><td>design-promote</td><td>22 s</td></tr><tr><td>by_phase</td><td>cleanup</td><td>14 s</td></tr><tr><td>by_kind</td><td>dispatch</td><td>10809 s</td></tr><tr><td>by_kind</td><td>user-wait</td><td>35525 s</td></tr><tr><td>by_kind</td><td>phase</td><td>29387 s</td></tr><tr><td>by_kind</td><td>suite</td><td>927 s</td></tr><tr><td>by_kind</td><td>review-iteration</td><td>1544 s</td></tr><tr><td>agent / tier / model</td><td>asd-researcher / standard / sol</td><td>407 s</td></tr><tr><td>agent / tier / model</td><td>asd-scout / standard / luna</td><td>55 s</td></tr><tr><td>agent / tier / model</td><td>asd-dev-escalated / escalated / gpt-6.2-sol</td><td>4173 s</td></tr><tr><td>agent / tier / model</td><td>asd-advisor / standard / astra</td><td>108 s</td></tr><tr><td>agent / tier / model</td><td>asd-tester / standard / sol</td><td>1393 s</td></tr><tr><td>agent / tier / model</td><td>None / None / None</td><td>153 s</td></tr><tr><td>agent / tier / model</td><td>asd-reviewer-combined / standard / sol</td><td>544 s</td></tr><tr><td>agent / tier / model</td><td>asd-tester / standard / gpt-6.2-sol</td><td>3065 s</td></tr><tr><td>agent / tier / model</td><td>asd-reviewer-combined / standard / gpt-6.2-sol</td><td>910 s</td></tr><tr><td>rework</td><td>reentries (13)</td><td>9055 s</td></tr><tr><td>rework</td><td>iterations (3)</td><td>767 s</td></tr><tr><td>rework</td><td>interrupted (4)</td><td>704 s</td></tr></tbody></table><h3>Slow set</h3><table><thead><tr><th>Operation</th><th>Duration</th><th>Excess</th><th>Cause</th><th>Row</th></tr></thead><tbody><tr><td>Task 7</td><td>596 s</td><td>342 s</td><td>Schedule Everything contract discovery and integration work</td><td><a href="#P-1">P-1</a></td></tr><tr><td>combined impl-review#1</td><td>544 s</td><td>290 s</td><td>Full diff and rubric review across the migration</td><td><a href="#P-2">P-2</a></td></tr><tr><td>asd-dev impl#3</td><td>471 s</td><td>217 s</td><td>First review-fix wave and broad code corrections</td><td><a href="#P-3">P-3</a></td></tr><tr><td>Task 3</td><td>428 s</td><td>174 s</td><td>.NET 10 and RimWorld API migration</td><td><a href="#P-4">P-4</a></td></tr><tr><td>review-fix wave-1/iter-02</td><td>425 s</td><td>171 s</td><td>Compatibility patch verification across competing backends</td><td><a href="#P-5">P-5</a></td></tr></tbody></table><h3>User waits</h3><table><thead><tr><th>Wait</th><th>Duration</th><th>Avoidable</th><th>Cause</th><th>Row</th></tr></thead><tbody><tr><td>wait scope approach</td><td>418 s</td><td>no</td><td>Scope, explicit preference, or requested validation decision</td><td>—</td></tr><tr><td>wait issue dispositions</td><td>86 s</td><td>no</td><td>Scope, explicit preference, or requested validation decision</td><td>—</td></tr><tr><td>wait issue approach</td><td>143 s</td><td>no</td><td>Scope, explicit preference, or requested validation decision</td><td>—</td></tr><tr><td>wait scope acceptance</td><td>758 s</td><td>no</td><td>Scope, explicit preference, or requested validation decision</td><td>—</td></tr><tr><td>wait mockup baseline</td><td>3543 s</td><td>yes</td><td>UI scope classification required correction</td><td><a href="#P-6">P-6</a></td></tr><tr><td>wait plan acceptance</td><td>222 s</td><td>no</td><td>Scope, explicit preference, or requested validation decision</td><td>—</td></tr><tr><td>wait analyzer baseline</td><td>6533 s</td><td>no</td><td>Scope, explicit preference, or requested validation decision</td><td>—</td></tr><tr><td>wait issue-11-scope</td><td>12429 s</td><td>no</td><td>Scope, explicit preference, or requested validation decision</td><td>—</td></tr><tr><td>wait manual-verification</td><td>11394 s</td><td>no</td><td>Scope, explicit preference, or requested validation decision</td><td>—</td></tr></tbody></table><p>Waits overlap; timings are not additive. F-2 records incomplete boundaries.</p></section></main>
+      <footer>by ASD workflow | 2026-12-13 | sprint 003-rimworld-1-7</footer>
+    </div>
+  </div>
+</body>
+</html>
