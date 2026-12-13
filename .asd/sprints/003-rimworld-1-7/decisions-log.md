@@ -78,3 +78,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — impl-test: impacted set green (160 passed, 0 failed), 26 added/0 removed tests
 
 - 2026-12-13 — route review-fix wave-1/iter-01: escalated, dispatch HEAD 00d6f6ceaba89d3ca6ea5d9dc039295e38e06de5; risk change: broad-reasoning.
+
+- 2026-12-13 — route review-fix tester wave-1/iter-01: standard, dispatch HEAD 1374eb1234efe084060740c0f58bda3003a89af9.

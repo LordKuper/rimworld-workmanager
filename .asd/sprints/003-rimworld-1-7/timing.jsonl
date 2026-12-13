@@ -126,3 +126,5 @@
 {"op":"close","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-13T04:47:48.105Z","end":"2026-12-13T04:58:04.472Z","outcome":"done","attrs":{}}
 {"op":"open","id":"impl#3","kind":"phase","parent":null,"start":"2026-12-13T05:00:39.692Z","attrs":{}}
 {"op":"open","id":"review-fix wave-1/iter-01","kind":"dispatch","parent":"impl#3","start":"2026-12-13T05:00:39.762Z","attrs":{"agent":"asd-dev-escalated","tier":"escalated","model":"gpt-6.2-sol","context_bytes":76986}}
+{"op":"close","id":"review-fix wave-1/iter-01","kind":"dispatch","parent":"impl#3","start":"2026-12-13T05:00:39.762Z","end":"2026-12-13T05:06:14.986Z","outcome":"done","attrs":{"agent":"asd-dev-escalated","tier":"escalated","model":"gpt-6.2-sol","context_bytes":76986}}
+{"op":"open","id":"asd-tester impl#1","kind":"dispatch","parent":"impl#3","start":"2026-12-13T05:06:15.114Z","attrs":{"agent":"asd-tester","tier":"standard","model":"gpt-6.2-sol","context_bytes":69561}}
