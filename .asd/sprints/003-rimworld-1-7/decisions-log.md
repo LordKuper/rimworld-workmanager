@@ -107,3 +107,4 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — impl fix for wave-1/iter-02: finding 1 resolved; build and lint exit 0, cold analyzer and 179 tests verified by tester; packed DLL is the exact 8DC958F3 live-tested artifact.
 
 - 2026-12-13 — route impl-test entry 3: standard, dispatch HEAD c48cd3f70e0548ddc4c6b6f969c6e6d88b4cc8cf.
+- 2026-12-13 — impl-test: impacted set green (179 passed), 0 added/0 removed tests
