@@ -1,7 +1,7 @@
 {
   "sprint_id": "003-rimworld-1-7",
   "branch": "sprint/003-rimworld-1-7",
-  "phase": "impl-review",
+  "phase": "impl",
   "workflow": "lite",
   "documents": {
     "audit": true,
@@ -152,6 +152,9 @@
           "verdicts": {
             "iter-01": {
               "combined": "CONCERNS"
+            },
+            "iter-02": {
+              "combined": "CONCERNS"
             }
           },
           "iteration_heads": {
@@ -165,7 +168,7 @@
   },
   "created_at": "2026-12-12T20:34:44Z",
   "updated_at": "2026-12-12T21:05:05Z",
-  "review_fixes_pending": null,
+  "review_fixes_pending": "wave-1/iter-02",
   "test_defects_pending": null,
   "pr": null,
   "archived_at": null

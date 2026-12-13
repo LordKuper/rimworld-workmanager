@@ -95,3 +95,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 
 - 2026-12-13 — route impl-test entry 2: standard, dispatch HEAD 2d3166c46bceb377d57ae8d6b3b0246337d401a1.
 - 2026-12-13 — impl-test: impacted set green (166 passed), 1 added/0 removed tests
+
+- 2026-12-13 — impl-review wave-1/iter-02: CONCERNS, route finding 1 to impl review-fix. The Work Tab 1.7 backend rejects values above its maximum while PriorityMaster may expose a higher one.
