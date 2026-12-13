@@ -14,7 +14,27 @@ if (-not (Test-Path -LiteralPath $toolsetPath -PathType Leaf)) {
 }
 
 if ($Command -eq 'inspectcode') {
-    & jb inspectcode 'Source\WorkManager.slnx' '-o=.\TestResults\jb-inspect.sarif' --build "--toolset-path=$toolsetPath"
+    $reportPath = '.\TestResults\jb-inspect.sarif'
+    if (Test-Path -LiteralPath $reportPath) {
+        Remove-Item -LiteralPath $reportPath -ErrorAction Stop
+    }
+    & jb inspectcode 'Source\WorkManager.slnx' "-o=$reportPath" --build "--toolset-path=$toolsetPath"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    $report = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 -ErrorAction Stop |
+        ConvertFrom-Json -ErrorAction Stop
+    if (-not $report.runs) {
+        Write-Error "No ReSharper inspection runs found in $reportPath."
+        exit 1
+    }
+    $issues = @($report.runs | ForEach-Object { $_.results } | Where-Object {
+        $_ -and (-not $_.level -or $_.level -in 'warning', 'error')
+    })
+    if ($issues.Count -gt 0) {
+        $first = $issues[0]
+        Write-Error "Found $($issues.Count) ReSharper warning/error results in $reportPath. First: $($first.ruleId) $($first.message.text)"
+        exit 1
+    }
 } else {
     & jb cleanupcode 'Source\WorkManager.slnx' "--toolset-path=$toolsetPath"
 }
