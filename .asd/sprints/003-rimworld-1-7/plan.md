@@ -45,7 +45,7 @@ Test-only: Source/WorkManager.Tests/**
 
 ### Task 5: Enforce minimum skill and awake coverage
 Material risk: change: broad-reasoning
-- [ ] For AC-7 and AC-8, add the configurable minimum skill and safety valve, defaulting to existing behavior. Enforce the threshold across every automatic assignment path: common work, dedicated day fallback and hourly selection, by-skill, passion, learning rate, leftover and idle paths; preserve the absolute needs block. Add an awake-aware dedicated-worker setting, off by default, evaluated only on ordinary updates without rewriting timetables. Identify the required new localization keys for the orchestrator.
+- [x] For AC-7 and AC-8, add the configurable minimum skill and safety valve, defaulting to existing behavior. Enforce the threshold across every automatic assignment path: common work, dedicated day fallback and hourly selection, by-skill, passion, learning rate, leftover and idle paths; preserve the absolute needs block. Add an awake-aware dedicated-worker setting, off by default, evaluated only on ordinary updates without rewriting timetables. Identify the required new localization keys for the orchestrator.
 
 ### Task 6: Investigate unassigned pawns
 Material risk: change: broad-reasoning

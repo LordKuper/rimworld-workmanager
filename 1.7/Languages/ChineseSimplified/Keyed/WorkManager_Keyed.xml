@@ -20,6 +20,12 @@
     <LordKuper.WorkManager.Settings.WorkPriorities.UseScheduleForDedicatedWorkers>考虑作息时间</LordKuper.WorkManager.Settings.WorkPriorities.UseScheduleForDedicatedWorkers>
     <!-- EN: If enabled, dedicated workers are chosen per hour from the pawns actually working that hour (according to their schedule), so every working hour is covered by the most suitable available workers. If disabled, dedicated workers are selected once for the whole day. -->
     <LordKuper.WorkManager.Settings.WorkPriorities.UseScheduleForDedicatedWorkersTooltip>启用时，将按每个小时从该时段实际在工作的小人（依据其作息时间表）中选择专职工人，从而让每个工作时段都由当时可用的最合适工人来覆盖。\n禁用时，则在一整天内一次性选择专职工人。</LordKuper.WorkManager.Settings.WorkPriorities.UseScheduleForDedicatedWorkersTooltip>
+    <LordKuper.WorkManager.Settings.WorkPriorities.SkilledWorkMinSkill>技能工作的最低技能</LordKuper.WorkManager.Settings.WorkPriorities.SkilledWorkMinSkill>
+    <LordKuper.WorkManager.Settings.WorkPriorities.SkilledWorkMinSkillTooltip>设置自动分配工作所需的相关技能平均值。设为 0 可关闭此检查；没有相关技能的工作不受影响。</LordKuper.WorkManager.Settings.WorkPriorities.SkilledWorkMinSkillTooltip>
+    <LordKuper.WorkManager.Settings.WorkPriorities.SkilledWorkSafetyValve>必要时允许低于最低技能</LordKuper.WorkManager.Settings.WorkPriorities.SkilledWorkSafetyValve>
+    <LordKuper.WorkManager.Settings.WorkPriorities.SkilledWorkSafetyValveTooltip>如果某项工作没有符合最低技能要求的合格工人，则允许其他合格但技能较低的工人从事该工作。工作类型和需求筛选仍然生效。</LordKuper.WorkManager.Settings.WorkPriorities.SkilledWorkSafetyValveTooltip>
+    <LordKuper.WorkManager.Settings.WorkPriorities.UseAwakeDedicatedWorkers>考虑清醒的工人</LordKuper.WorkManager.Settings.WorkPriorities.UseAwakeDedicatedWorkers>
+    <LordKuper.WorkManager.Settings.WorkPriorities.UseAwakeDedicatedWorkersTooltip>更新优先级时选择清醒的专职工人。按作息选择时，此设置适用于当前小时。小人的现有作息不会改变。</LordKuper.WorkManager.Settings.WorkPriorities.UseAwakeDedicatedWorkersTooltip>
     <!-- EN: Dedicated worker priority -->
     <LordKuper.WorkManager.Settings.WorkPriorities.DedicatedWorkerPriority>专职工人优先级</LordKuper.WorkManager.Settings.WorkPriorities.DedicatedWorkerPriority>
     <!-- EN: Default dedicated work type priority. Can be overriden in work type's settings. -->
@@ -141,7 +147,7 @@
     <!-- EN: Ensure workers assigned -->
     <LordKuper.WorkManager.Settings.WorkTypes.EnsureWorkerAssignedLabel>确保分配到工人</LordKuper.WorkManager.Settings.WorkTypes.EnsureWorkerAssignedLabel>
     <!-- EN: At least one worker will be assigned even if no pawn satisfies the allowed workers filter. Pawns blocked by the needs filter are never assigned. -->
-    <LordKuper.WorkManager.Settings.WorkTypes.EnsureWorkerAssignedOnTooltip>即使没有角色满足允许工人筛选，也至少会分配一名工人。被需求筛选拦截的角色永远不会被分配。</LordKuper.WorkManager.Settings.WorkTypes.EnsureWorkerAssignedOnTooltip>
+    <LordKuper.WorkManager.Settings.WorkTypes.EnsureWorkerAssignedOnTooltip>尝试至少分配一名专职工人。后备选择仍会遵守需求筛选以及已启用的最低技能和清醒工人设置。</LordKuper.WorkManager.Settings.WorkTypes.EnsureWorkerAssignedOnTooltip>
     <!-- EN: A worker will only be assigned if there is a pawn that satisfies the allowed workers filter. -->
     <LordKuper.WorkManager.Settings.WorkTypes.EnsureWorkerAssignedOffTooltip>仅当存在满足允许工人筛选的角色时才会分配工人。</LordKuper.WorkManager.Settings.WorkTypes.EnsureWorkerAssignedOffTooltip>
     <!-- EN: Minimum number of workers -->
