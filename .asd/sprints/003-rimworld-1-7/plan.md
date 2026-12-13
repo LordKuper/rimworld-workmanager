@@ -58,13 +58,15 @@ Material risk: change: cross-domain
 ### Task 8: Resolve existing test inspection findings
 Material risk: change: broad-reasoning
 Test-only: Source/WorkManager.Tests/**
-- [ ] For AC-11, investigate and resolve warning-level ReSharper findings in test files using the recorded baseline SARIF, without weakening assertions or introducing unjustified suppressions. Confirm actual analyzer configuration and assembly resolution before editing; preserve test behavior and report remaining production findings separately.
+- [x] For AC-11, investigate and resolve warning-level ReSharper findings in test files using the recorded baseline SARIF, without weakening assertions or introducing unjustified suppressions. Confirm actual analyzer configuration and assembly resolution before editing; preserve test behavior and report remaining production findings separately.
 
 ### Task 9: Resolve existing production inspection findings
 Material risk: change: broad-reasoning
 - [ ] For AC-11, investigate and resolve remaining warning-level ReSharper findings in production files after Task 8, preserving behavior and avoiding unjustified suppressions. Diagnose the dotnet format project-reference warning. Run configured build, lint and ReSharper inspection with the verified 1.6 references and reach the project's zero-warning gate.
 
 Orchestrator action before Task 3: copy versioned resources and localizations to `1.7/` and update `About/About.xml` for 1.7 and dependency ordering. After Task 5 add the new keys to the three 1.7 locales. Validate XML parsing, key coverage and placeholder parity, and compare `1.1/` through `1.6/` with the base commit. Commit only these authorized product-resource paths, preserving existing contents.
+
+Orchestrator action for AC-11 before Task 9: correct `.asd/project/commands.yaml` and add `scripts/run-resharper.ps1` so the configured cleanup and inspection select the SDK MSBuild matching `dotnet --version`, rather than the incompatible auto-selected Visual Studio toolset. Verify both tools support that option and verify both resulting commands on an isolated copy. The zero-warning gate remains in force.
 
 Orchestrator action after implementation and before review: update the README and record the dependency and license inventory and verification evidence. Design-promote owns reconciliation of living product and architecture facts from legacy `design/` documents into current persistent paths, preserving history without conflicting duplicate authorities.
 
