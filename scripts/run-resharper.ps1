@@ -15,12 +15,25 @@ if (-not (Test-Path -LiteralPath $toolsetPath -PathType Leaf)) {
 
 if ($Command -eq 'inspectcode') {
     $reportPath = '.\TestResults\jb-inspect.sarif'
-    $inspectionOutput = Join-Path $PWD.Path 'TestResults\jb-build'
+    $resultsDirectory = Join-Path $PWD.Path 'TestResults'
+    $inspectionOutput = Join-Path $resultsDirectory 'jb-build'
+    $inspectionCache = Join-Path $resultsDirectory ('jb-cache-' + [Guid]::NewGuid().ToString('N'))
     if (Test-Path -LiteralPath $reportPath) {
         Remove-Item -LiteralPath $reportPath -ErrorAction Stop
     }
-    & jb inspectcode 'Source\WorkManager.slnx' "-o=$reportPath" --build "--toolset-path=$toolsetPath" "--properties:OutDir=$inspectionOutput"
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    try {
+        & jb inspectcode 'Source\WorkManager.slnx' "-o=$reportPath" --build "--toolset-path=$toolsetPath" "--properties:OutDir=$inspectionOutput" "--caches-home=$inspectionCache" '--disable-settings-layers=SolutionPersonal'
+        $inspectionResult = $LASTEXITCODE
+    } finally {
+        if (Test-Path -LiteralPath $inspectionCache -PathType Container) {
+            $resolvedCache = (Resolve-Path -LiteralPath $inspectionCache).ProviderPath
+            $resolvedResults = (Resolve-Path -LiteralPath $resultsDirectory).ProviderPath
+            if ($resolvedCache -eq $inspectionCache -and (Split-Path -Parent $resolvedCache) -eq $resolvedResults) {
+                Remove-Item -LiteralPath $resolvedCache -Recurse -Force
+            }
+        }
+    }
+    if ($inspectionResult -ne 0) { exit $inspectionResult }
 
     $report = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 -ErrorAction Stop |
         ConvertFrom-Json -ErrorAction Stop
