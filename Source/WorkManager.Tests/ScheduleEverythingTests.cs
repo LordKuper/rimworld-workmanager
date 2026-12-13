@@ -44,11 +44,13 @@ public class ScheduleEverythingTests
         result.Should().Be(expected);
     }
 
+    /// <summary>
+    ///     Creates an assignment with optional package ownership without loading the game's mod registry and its files.
+    /// </summary>
     private static TimeAssignmentDef Assignment(string name, string? package)
     {
         var assignment = new TimeAssignmentDef { defName = name };
         if (package == null) return assignment;
-        // The real constructor requires the loaded game's mod registry and its files.
         var pack = (ModContentPack)RuntimeHelpers.GetUninitializedObject(typeof(ModContentPack));
         typeof(ModContentPack).GetField("packageIdPlayerFacingInt", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(pack, package);

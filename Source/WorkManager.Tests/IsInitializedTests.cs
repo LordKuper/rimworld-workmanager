@@ -1,9 +1,5 @@
 using System.Reflection;
-#if NETFRAMEWORK
-using UninitializedObjectFactory = System.Runtime.Serialization.FormatterServices;
-#else
-using UninitializedObjectFactory = System.Runtime.CompilerServices.RuntimeHelpers;
-#endif
+using System.Runtime.CompilerServices;
 
 namespace LordKuper.WorkManager.Tests;
 
@@ -63,7 +59,7 @@ public class IsInitializedTests : StateIsolationTestBase
         // Current.Game is null by default in the unit-test AppDomain — this is exactly
         // the post-quit-to-menu state that was the reported bug.
         var staleInstance =
-            (WorkManagerGameComponent)UninitializedObjectFactory.GetUninitializedObject(
+            (WorkManagerGameComponent)RuntimeHelpers.GetUninitializedObject(
                 typeof(WorkManagerGameComponent));
         SetInstance(staleInstance);
 

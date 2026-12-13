@@ -24,6 +24,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     private IDefProvider _originalDefProvider = null!;
     private WorkTab.GetPriorityDelegate? _originalWorkTabGetter;
     private bool _originalWorkTabActive;
+    private MoreThanCapable.IsBadWorkDelegate? _originalIsBadWork;
+    private bool _originalMoreThanCapableActive;
     private WorkTypeDef _workType = null!;
     private WorkTypeAssignmentRule _rule = null!;
     private WorkPriorityUpdater _updater = null!;
@@ -37,6 +39,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         _originalDefProvider = DefProvider.Current;
         _originalWorkTabGetter = WorkTab.GetPriority;
         _originalWorkTabActive = WorkTab.WorkTabActive;
+        _originalIsBadWork = MoreThanCapable.IsBadWork;
+        _originalMoreThanCapableActive = MoreThanCapable.MoreThanCapableActive;
 
         _settings = new Settings();
         SettingsProperty.SetValue(null, _settings);
@@ -67,6 +71,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         DefProvider.Current = _originalDefProvider;
         WorkTab.GetPriority = _originalWorkTabGetter;
         WorkTab.WorkTabActive = _originalWorkTabActive;
+        MoreThanCapable.IsBadWork = _originalIsBadWork;
+        MoreThanCapable.MoreThanCapableActive = _originalMoreThanCapableActive;
     }
 
     [TestCase(false)]
@@ -174,6 +180,68 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         AssignDedicated(true);
 
         laterShift.IsActiveWork(_workType).Should().BeTrue();
+    }
+
+    /// <summary>
+    ///     Covers AC-7 and AC-8 when wakefulness excludes the only qualified worker from the current assignment.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DedicatedSafetyValve_QualifiedSleeperCannotBlockAwakeWorker(bool byHour)
+    {
+        _settings.SkilledWorkMinSkill = MinimumSkill;
+        _settings.SkilledWorkSafetyValve = true;
+        _settings.UseAwakeDedicatedWorkers = true;
+        var sleeper = AddPawn(MinimumSkill, asleep: true);
+        var awake = AddPawn(MinimumSkill - 1, asleep: false);
+
+        AssignDedicated(byHour);
+
+        awake.GetWorkPriority(_workType).Should().Be(_settings.DedicatedWorkerPriority);
+        sleeper.IsActiveWork(_workType).Should().BeFalse();
+    }
+
+    /// <summary>
+    ///     Covers AC-7 and AC-8 when a currently sleeping qualified worker is eligible for a future assignment.
+    /// </summary>
+    [Test]
+    public void DedicatedSafetyValve_FutureShiftKeepsQualifiedSleeperEligible()
+    {
+        _settings.SkilledWorkMinSkill = MinimumSkill;
+        _settings.SkilledWorkSafetyValve = true;
+        _settings.UseAwakeDedicatedWorkers = true;
+        var qualified = AddPawn(MinimumSkill, asleep: true, hour: ShiftHour + 1);
+        var below = AddPawn(MinimumSkill - 1, asleep: false, hour: ShiftHour + 1);
+
+        AssignDedicated(true);
+
+        qualified.GetWorkPriority(_workType).Should().Be(_settings.DedicatedWorkerPriority);
+        below.IsActiveWork(_workType).Should().BeFalse();
+    }
+
+    /// <summary>
+    ///     Covers AC-7 when the non-dedicated skill assignment rejects an otherwise qualified worker.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void SkillAssignmentSafetyValve_IneligibleQualifiedWorkerCannotBlockSuitableWorker(bool dangerous)
+    {
+        _settings.SkilledWorkMinSkill = MinimumSkill;
+        _settings.SkilledWorkSafetyValve = true;
+        _settings.UseDedicatedWorkers = false;
+        var qualified = AddPawn(MinimumSkill, dangerous: dangerous);
+        var suitable = AddPawn(MinimumSkill - 1);
+        if (!dangerous)
+        {
+            MoreThanCapable.MoreThanCapableActive = true;
+            MoreThanCapable.IsBadWork = (pawn, _) => pawn == qualified.Pawn;
+        }
+
+        InvokeUpdater("UpdateSkillThresholdWaivers");
+        InvokeUpdater("AssignWorkersBySkill");
+
+        suitable.GetWorkPriority(_workType).Should().Be(_settings.HighestSkillPriority);
+        qualified.IsActiveWork(_workType).Should().BeFalse();
     }
 
     [Test]
