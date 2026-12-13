@@ -35,8 +35,8 @@ Test-only: Source/WorkManager.Tests/**
 ### Task 3: Migrate the active build and package
 Material risk: change: cross-domain
 Material risk: change: broad-reasoning
-- [ ] For AC-1 through AC-5, switch the shared target to `net10.0`; reference the installed RimWorld 1.7 game libraries and sibling Common 1.7, select Harmony matching its actual 1.7 runtime, update the assembly version, adapt production API and patch incompatibilities, and build Debug and Release to `1.7/Assemblies` without bundling game, Harmony or Common DLLs.
-- [ ] Inventory all used dependencies, analyzers and tools including AltCover and ReSharper; update each to the newest verified mutually compatible version or document why it must be retained. Record license and compile/runtime differences in evidence for the orchestrator's documentation update. The installed AltCover 9.0.189 predates the 9.1.2 package listed at research time; verify compatibility and actual use before choosing its update.
+- [x] For AC-1 through AC-5, switch the shared target to `net10.0`; reference the installed RimWorld 1.7 game libraries and sibling Common 1.7, select Harmony matching its actual 1.7 runtime, update the assembly version, adapt production API and patch incompatibilities, and build Debug and Release to `1.7/Assemblies` without bundling game, Harmony or Common DLLs.
+- [x] Inventory all used dependencies, analyzers and tools including AltCover and ReSharper; update each to the newest verified mutually compatible version or document why it must be retained. Record license and compile/runtime differences in evidence for the orchestrator's documentation update. The installed AltCover 9.0.189 predates the 9.1.2 package listed at research time; verify compatibility and actual use before choosing its update.
 
 ### Task 4: Adapt remaining test callers
 Material risk: change: cross-domain
