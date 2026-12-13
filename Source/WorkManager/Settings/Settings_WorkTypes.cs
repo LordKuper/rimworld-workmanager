@@ -212,7 +212,7 @@ public partial class Settings
             WorkManagerMod.GetModInputId(AllowedWorkersPawnStatInputLocalId),
             WorkManagerMod.GetModInputId(AllowedWorkersPawnCapacityInputLocalId),
             UpdateAllowedWorkers, out _);
-        if (Event.current.type == EventType.Layout)
+        if (Event.current?.type == EventType.Layout)
             _allowedWorkersSectionContentHeight = allowedWorkersContentHeight;
         return y;
     }
@@ -274,7 +274,7 @@ public partial class Settings
                 Strings.AssignEveryonePriorityLabel, Strings.AssignEveryonePriorityTooltip,
                 ref rule.AssignEveryonePriority, 0, MaxWorkTypePriority, 1, null,
                 out assignmentRect);
-        if (Event.current.type == EventType.Layout)
+        if (Event.current?.type == EventType.Layout)
             _assignmentSectionContentHeight = assignmentContentHeight;
         return y;
     }
@@ -288,7 +288,7 @@ public partial class Settings
     ///     The addable needs, excluding mechanoid-only needs, the Authority need and already listed needs, sorted by
     ///     list priority (descending) and then by label.
     /// </returns>
-    internal static List<NeedDef> GetAddableNeeds(IEnumerable<NeedDef> all,
+    internal static IEnumerable<NeedDef> GetAddableNeeds(IEnumerable<NeedDef> all,
         IReadOnlyList<NeedLimit> existing)
     {
         return all
@@ -373,7 +373,7 @@ public partial class Settings
                 var label = resolved
                     ? limit.Label ?? limit.DefName!
                     : string.Format(Strings.NeedUnavailableLabel, limit.DefName);
-                var tooltip = resolved ? limit.Def!.description : Strings.NeedUnavailableTooltip;
+                var tooltip = resolved ? limit.Def!.description ?? string.Empty : Strings.NeedUnavailableTooltip;
                 var oldLimit = limit.Limit;
                 contentHeight += Fields.DoLabeledPercentRangeSlider(needsRect,
                     WorkManagerMod.GetModInputId(NeedLimitsInputLocalId + i), 1,
@@ -397,7 +397,7 @@ public partial class Settings
                 {
                     var addable = GetAddableNeeds(DefProvider.Current.AllDefsListForReading<NeedDef>(),
                         limits);
-                    Find.WindowStack.Add(new FloatMenu([
+                    Find.WindowStack?.Add(new FloatMenu([
                         .. addable.Select(def => new FloatMenuOption(def.GetLabel(),
                             () =>
                             {
@@ -405,14 +405,14 @@ public partial class Settings
                                 UpdateAllowedWorkers();
                             })
                         {
-                            tooltip = new TipSignal(def.description)
+                            tooltip = new TipSignal(def.description ?? string.Empty)
                         })
                     ]));
                 });
             }
         }
         if (needsChanged) UpdateAllowedWorkers();
-        if (Event.current.type == EventType.Layout) _needsSectionContentHeight = contentHeight;
+        if (Event.current?.type == EventType.Layout) _needsSectionContentHeight = contentHeight;
         return y;
     }
 
@@ -519,7 +519,7 @@ public partial class Settings
                     throw new ArgumentOutOfRangeException();
             }
         }
-        if (Event.current.type == EventType.Layout)
+        if (Event.current?.type == EventType.Layout)
             _dedicatedWorkersSectionContentHeight = dedicatedWorkersContentHeight;
         return y;
     }
@@ -556,7 +556,7 @@ public partial class Settings
     private void DoWorkTypesTab(Rect rect)
     {
         var doBottomPart = SelectedWorkTypeRule != null && Find.CurrentMap != null &&
-                           Find.Maps.Count > 0;
+                           Find.Maps is { Count: > 0 };
         Tabs.DoTab(rect, _workTypesTopHeight, DoWorkTypesTabTopPart,
             _workTypesScrollableContentHeight, ref _scrollPosition, DoWorkTypesTabScrollablePart,
             doBottomPart ? WorkTypesBottomHeight : 0f,
@@ -592,7 +592,7 @@ public partial class Settings
             y += DoNoWorkTypeRuleSelectedLabel(rect);
         else
             y += DoWorkTypeRule(rect);
-        if (Event.current.type == EventType.Layout) _workTypesScrollableContentHeight = y;
+        if (Event.current?.type == EventType.Layout) _workTypesScrollableContentHeight = y;
     }
 
     /// <summary>
@@ -612,7 +612,7 @@ public partial class Settings
         var allDefs = DefDatabase<WorkTypeDef>.AllDefsListForReading;
         List<WorkTypeDef> addableDefs;
         var canAdd = false;
-        if (allDefs.Count > 0)
+        if (allDefs is { Count: > 0 })
         {
             addableDefs = new List<WorkTypeDef>(allDefs.Count);
             foreach (var def in allDefs)
@@ -622,7 +622,7 @@ public partial class Settings
                 for (var j = 0; j < workTypeRulesCount; j++)
                 {
                     var r = workTypeRules[j];
-                    if (def.defName.Equals(r.DefName, StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(def.defName, r.DefName, StringComparison.OrdinalIgnoreCase))
                     {
                         found = true;
                         break;
@@ -658,16 +658,16 @@ public partial class Settings
         _workTypesTopHeight = Buttons.DoActionButtonGrid(rect, [
             new ActionButton(Common.Resources.Strings.Actions.Select, () =>
             {
-                Find.WindowStack.Add(new FloatMenu([
+                Find.WindowStack?.Add(new FloatMenu([
                     .. workTypeRules.Select(r =>
                         new FloatMenuOption(r.Label, () => { SelectedWorkTypeRule = r; }))
                 ]));
             }, Strings.SelectWorkTypeTooltip),
             new ActionButton(Common.Resources.Strings.Actions.Add, () =>
             {
-                Find.WindowStack.Add(new FloatMenu([
-                    .. addableDefs.OrderBy(def => def.labelShort).Select(def =>
-                        new FloatMenuOption(def.GetLabel(), () =>
+                Find.WindowStack?.Add(new FloatMenu([
+                    .. addableDefs.OrderBy(def => def.labelShort, StringComparer.CurrentCulture)
+                        .Select(def => new FloatMenuOption(def.GetLabel(), () =>
                         {
                             var rule = WorkTypeAssignmentRule.CreateRule(def.defName);
                             workTypeRules.Add(rule);
@@ -677,7 +677,7 @@ public partial class Settings
             }, Strings.AddWorkTypeTooltip, canAdd),
             new ActionButton(Common.Resources.Strings.Actions.Delete, () =>
             {
-                Find.WindowStack.Add(new FloatMenu([
+                Find.WindowStack?.Add(new FloatMenu([
                     .. deletableRules.Select(r => new FloatMenuOption(r.Label, () =>
                     {
                         _ = workTypeRules.Remove(r);
@@ -744,5 +744,9 @@ public partial class Settings
     private void ValidateWorkTypes()
     {
         _workTypeRules ??= [.. WorkTypeAssignmentRule.DefaultRules];
+        foreach (var rule in _workTypeRules)
+        {
+            rule.ClampAssignEveryonePriority(MaxWorkTypePriority);
+        }
     }
 }

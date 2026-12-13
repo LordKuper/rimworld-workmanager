@@ -28,7 +28,7 @@ public static class WidgetsWorkPatch
     {
         if (!WorkManagerGameComponent.IsInitialized) return;
         var component = WorkManagerGameComponent.Instance!;
-        if (!component.PriorityManagementEnabled || !Find.PlaySettings.useWorkPriorities) return;
+        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
         Rect rect = new(x, y, 25f, 25f);
         var enabled = component.GetPawnWorkTypeEnabled(p, wType);
         if (!enabled)
@@ -58,11 +58,10 @@ public static class WidgetsWorkPatch
         if (p == null || wType == null) return;
         if (!WorkManagerGameComponent.IsInitialized) return;
         var component = WorkManagerGameComponent.Instance!;
-        if (!component.PriorityManagementEnabled || !Find.PlaySettings.useWorkPriorities) return;
+        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
         Rect rect = new(x, y, 25f, 25f);
         var enabled = component.GetPawnWorkTypeEnabled(p, wType);
-        if (Event.current.type == EventType.MouseDown && Mouse.IsOver(rect) &&
-            Event.current.button == 2)
+        if (Event.current is { type: EventType.MouseDown, button: 2 } && Mouse.IsOver(rect))
             component.SetPawnWorkTypeEnabled(p, wType, !enabled);
     }
 }

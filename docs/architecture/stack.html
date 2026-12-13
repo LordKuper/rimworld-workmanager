@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+responsibility:
+  owns: current tech stack reference (languages, frameworks, runtime, infra)
+  excludes: historical implementation detail
+  delegates_to: versioned references and historical sources
+provenance: migrated
+source: design/architecture/stack.html
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="ASD workflow">
+  <meta name="doc-type" content="Stack">
+  <meta name="subsystem" content="project">
+  <meta name="sprint-id" content="">
+  <meta name="status" content="approved">
+  <meta name="updated" content="2026-12-13">
+  <meta name="responsibility" content="current tech stack reference (languages, frameworks, runtime, infra)">
+  <meta name="provenance" content="migrated">
+  <meta name="source" content="design/architecture/stack.html">
+  <title>Work Manager — Tech Stack</title>
+  <link rel="stylesheet" href="../ux/html-assets/tokens.css" data-asd-asset="tokens">
+  <link rel="stylesheet" href="../ux/html-assets/styles.css" data-asd-asset="styles">
+
+</head>
+<body>
+  <div class="layout">
+    <nav class="toc"><strong>Contents</strong><ol><li><a href="#languages">Languages</a></li><li><a href="#frameworks">Frameworks and libraries</a></li><li><a href="#runtime-infrastructure">Runtime and infrastructure</a></li><li><a href="#tooling">Tooling</a></li><li><a href="#constraints">Constraints</a></li><li><a href="#historical-decisions">Historical architectural decisions</a></li></ol></nav>
+    <div class="content">
+      <header>
+        <div class="badges">
+          <span>Stack</span>
+          <span>project</span>
+          <span class="status-approved">approved</span>
+          <!-- provenance badge omitted when provenance == original -->
+          <span class="provenance-migrated">migrated (from design/architecture/stack.html)</span>
+        </div>
+        <h1>Work Manager — Tech Stack</h1>
+        <div class="stats">1 language · 5 test dependencies · updated 2026-12-13</div>
+      </header>
+      <main><section id="languages"><h2>Languages</h2><p>C# (latest language version supported by .NET SDK 10) for the active mod and tests.</p></section><section id="frameworks"><h2>Frameworks and libraries</h2><ul><li>RimWorld 1.7 game references: Assembly-CSharp, UnityStubs and Waylith, from the installed game; LordKuper.Common 1.7.</li><li>Lib.Harmony 3.0.0-rc.11 is a compile-only reference. The verified Harmony mod 3.0.5.0 supplies the matching runtime library.</li><li>Test stack: NUnit 5.0.0, NUnit3TestAdapter 6.4.0, Microsoft.NET.Test.Sdk and Microsoft.CodeCoverage 18.13.0, FluentAssertions 7.2.2. Consult the versioned tech references for licenses and rationale.</li></ul></section><section id="runtime-infrastructure"><h2>Runtime and infrastructure</h2><p>Active projects target .NET 10 and RimWorld 1.7; the 1.1–1.6 payloads retain their shipped builds. Game, Common and Harmony assemblies are not bundled in the 1.7 release. See <a href="tech-reference/RimWorld-1.7.5028.md">RimWorld 1.7 reference</a> and the other versioned references in this directory.</p></section><section id="tooling"><h2>Tooling</h2><p>.NET SDK 10 and dotnet format build and verify the solution; ReSharper command-line inspection uses a fresh cache. Coverage is collected by Microsoft Code Coverage. Project command definitions are in <code>.asd/project/commands.yaml</code>.</p></section><section id="constraints"><h2>Constraints</h2><p>The active build requires installed RimWorld 1.7 and the sibling Common assembly. Work Tab and PriorityMaster limits are read from active providers; optional Schedule Everything and More Than Capable artifacts tested during the sprint do not declare 1.7 support in their metadata.</p></section><section id="historical-decisions"><h2>Historical architectural decisions</h2><p>Historical design decisions remain available in <a href="../../design/architecture/adr/adr-0001-instance-null-handling-contract.html">instance lifecycle</a>, <a href="../../design/architecture/adr/adr-0002-test-isolation-infrastructure.html">test isolation</a>, <a href="../../design/architecture/adr/adr-0003-remove-vendored-harmony-2.3.6.html">Harmony packaging</a>, <a href="../../design/architecture/adr/adr-0004-tech-reference-coverage.html">reference coverage</a>, <a href="../../design/architecture/adr/adr-0005-localize-work-shift-labels.html">shift localization</a>, and needs-filter decisions <a href="../../design/architecture/adr/adr-0006-needs-filter-model-and-evaluation.html">model</a>, <a href="../../design/architecture/adr/adr-0007-needs-block-absolute-in-failsafe.html">eligibility</a> and <a href="../../design/architecture/adr/adr-0008-needs-ui-summary-and-strings.html">UI and strings</a>. Their version-specific stack facts describe the earlier releases; this page and current references govern the active build. Needs restrictions remain absolute during dedicated-worker fallback.</p></section></main>
+      <footer>by ASD workflow | 2026-12-13 | sprint </footer>
+    </div>
+  </div>
+</body>
+</html>

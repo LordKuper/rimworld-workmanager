@@ -335,6 +335,30 @@ internal static class Resources
                     $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(UsePawnLearningRateThresholdsTooltip)}"
                         .Translate();
 
+                internal static readonly string SkilledWorkMinSkill =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(SkilledWorkMinSkill)}"
+                        .Translate();
+
+                internal static readonly string SkilledWorkMinSkillTooltip =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(SkilledWorkMinSkillTooltip)}"
+                        .Translate();
+
+                internal static readonly string SkilledWorkSafetyValve =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(SkilledWorkSafetyValve)}"
+                        .Translate();
+
+                internal static readonly string SkilledWorkSafetyValveTooltip =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(SkilledWorkSafetyValveTooltip)}"
+                        .Translate();
+
+                internal static readonly string UseAwakeDedicatedWorkers =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(UseAwakeDedicatedWorkers)}"
+                        .Translate();
+
+                internal static readonly string UseAwakeDedicatedWorkersTooltip =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(UseAwakeDedicatedWorkersTooltip)}"
+                        .Translate();
+
                 internal static readonly string UseScheduleForDedicatedWorkers =
                     $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(UseScheduleForDedicatedWorkers)}"
                         .Translate();
@@ -654,39 +678,45 @@ internal static class Resources
     internal static class Textures
     {
         internal static readonly Texture2D PawnToggleButtonDisabled =
-            ContentFinder<Texture2D>.Get("work-manager-pawn-off");
+            GetRequiredTexture("work-manager-pawn-off");
 
         internal static readonly Texture2D PawnToggleButtonEnabled =
-            ContentFinder<Texture2D>.Get("work-manager-pawn-on");
+            GetRequiredTexture("work-manager-pawn-on");
 
         internal static readonly Texture2D PawnToggleButtonInactive =
-            ContentFinder<Texture2D>.Get("work-manager-pawn-inactive");
+            GetRequiredTexture("work-manager-pawn-inactive");
 
         internal static readonly Texture2D PawnWorkTypeDisabled =
-            ContentFinder<Texture2D>.Get("work-manager-pawn-work-type-off");
+            GetRequiredTexture("work-manager-pawn-work-type-off");
 
         internal static readonly Texture2D PrioritiesToggleButtonDisabled =
-            ContentFinder<Texture2D>.Get("work-manager-priorities-off");
+            GetRequiredTexture("work-manager-priorities-off");
 
         internal static readonly Texture2D PrioritiesToggleButtonEnabled =
-            ContentFinder<Texture2D>.Get("work-manager-priorities-on");
+            GetRequiredTexture("work-manager-priorities-on");
 
         internal static readonly Texture2D RefreshButton =
-            ContentFinder<Texture2D>.Get("work-manager-refresh");
+            GetRequiredTexture("work-manager-refresh");
 
         internal static readonly Texture2D ScheduleToggleButtonDisabled =
-            ContentFinder<Texture2D>.Get("work-manager-schedule-off");
+            GetRequiredTexture("work-manager-schedule-off");
 
         internal static readonly Texture2D ScheduleToggleButtonEnabled =
-            ContentFinder<Texture2D>.Get("work-manager-schedule-on");
+            GetRequiredTexture("work-manager-schedule-on");
 
         internal static readonly Texture2D SettingsButton =
-            ContentFinder<Texture2D>.Get("work-manager-settings");
+            GetRequiredTexture("work-manager-settings");
 
         internal static readonly Texture2D WorkTypeToggleButtonDisabled =
-            ContentFinder<Texture2D>.Get("work-manager-work-type-off");
+            GetRequiredTexture("work-manager-work-type-off");
 
         internal static readonly Texture2D WorkTypeToggleButtonEnabled =
-            ContentFinder<Texture2D>.Get("work-manager-work-type-on");
+            GetRequiredTexture("work-manager-work-type-on");
+
+        private static Texture2D GetRequiredTexture(string path)
+        {
+            return ContentFinder<Texture2D>.Get(path) ??
+                   throw new InvalidOperationException($"Work Manager texture '{path}' is missing.");
+        }
     }
 }

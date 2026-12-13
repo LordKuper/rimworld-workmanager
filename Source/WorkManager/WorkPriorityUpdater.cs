@@ -52,6 +52,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     private readonly HashSet<PawnCache> _capablePawns = [];
     private readonly Dictionary<WorkTypeDef, WorkTypeAssignmentRule> _managedWorkTypeRules = [];
     private readonly Dictionary<Pawn, PawnCache> _pawnCache = [];
+    private readonly HashSet<WorkTypeDef> _waivedSkillThresholds = [];
     private RimWorldTime _workUpdateTime = new(0);
 
     private static void AddActiveWork(Dictionary<PawnCache, HashSet<WorkTypeDef>> activeWorkMatrix,
@@ -136,15 +137,18 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     /// <param name="hour">The hour of the day (0-23) being covered.</param>
     /// <param name="targetWorkersCount">The number of dedicated workers wanted for the hour.</param>
     /// <param name="dedicatedSet">The accumulating set of dedicated workers (mutated).</param>
-    /// <param name="alreadyPicked">Workers already counted toward the hour from a previous pass.</param>
+    /// <param name="requireAwake">Whether candidates must be awake for current coverage.</param>
+    /// <param name="alreadyPicked">Workers already covering the hour manually or from a previous pass.</param>
     /// <returns>The number of workers covering the hour after this pass.</returns>
     private static int AssignBestDedicatedWorkersForHour(Dictionary<PawnCache, float> pawnScores,
-        int hour, int targetWorkersCount, HashSet<PawnCache> dedicatedSet, int alreadyPicked = 0)
+        int hour, int targetWorkersCount, HashSet<PawnCache> dedicatedSet, bool requireAwake,
+        int alreadyPicked)
     {
         var candidates = new List<PawnCache>(pawnScores.Count);
         foreach (var pair in pawnScores)
         {
-            if (pair.Key.IsWorkingHour(hour)) candidates.Add(pair.Key);
+            if (CanCoverDedicatedWorkAtHour(pair.Key, hour, requireAwake))
+                candidates.Add(pair.Key);
         }
         candidates.Sort((a, b) =>
         {
@@ -189,7 +193,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 continue;
             foreach (var workType in relevantWorkTypes)
             {
-                if (!pawnCache.IsManagedWork(workType) || !pawnCache.IsAllowedWorker(workType) ||
+                if (!pawnCache.IsManagedWork(workType) || !IsAllowedWorker(pawnCache, workType) ||
                     pawnCache.IsBadWork(workType) || pawnCache.IsDangerousWork(workType))
                     continue;
                 pawnCache.SetWorkPriority(workType, priorities[workType]);
@@ -219,14 +223,15 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         }
         if (relevantRules.Count == 0) return;
         relevantRules.Sort(WorkManagerGameComponent.WorkTypeAssignmentRuleComparer);
-        var useSchedule = WorkManagerMod.Settings.UseScheduleForDedicatedWorkers;
+        var settings = WorkManagerMod.Settings;
+        var awakeOnlyHour =
+            settings.UseScheduleForDedicatedWorkers && settings.UseAwakeDedicatedWorkers
+                ? (int)RimWorldTime.GetMapTime(map).Hour
+                : -1;
         foreach (var rule in relevantRules)
         {
-            // Schedule-aware selection picks, for every working hour, the best-suited workers
-            // who are actually on the clock that hour. It returns false only when no allowed
-            // worker has any Work hour for this work type, in which case we fall back to the
-            // legacy day-level selection so the work type is never left without dedicated workers.
-            if (useSchedule && TryAssignDedicatedWorkersBySchedule(rule, relevantRules))
+            if (settings.UseScheduleForDedicatedWorkers &&
+                TryAssignDedicatedWorkersBySchedule(rule, relevantRules, awakeOnlyHour))
                 continue;
             AssignDedicatedWorkersForDay(rule, relevantRules);
         }
@@ -236,12 +241,17 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     ///     Assigns dedicated workers for a single rule using the legacy day-level selection:
     ///     picks the highest-scoring workers for the whole day, ignoring schedules.
     /// </summary>
+    /// <remarks>
+    ///     The legacy fallback can override the worker filter. Enabling a minimum skill limits that fallback
+    ///     to otherwise allowed workers, including when the safety valve waives the skill threshold.
+    /// </remarks>
     /// <param name="rule">The work type assignment rule being satisfied.</param>
     /// <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
     private void AssignDedicatedWorkersForDay(WorkTypeAssignmentRule rule,
         List<WorkTypeAssignmentRule> relevantRules)
     {
         var def = rule.Def!;
+        var requireAwake = WorkManagerMod.Settings.UseAwakeDedicatedWorkers;
         var targetWorkersCount =
             rule.GetTargetWorkersCount(map, _capablePawns.Count, relevantRules.Count);
         if (rule.EnsureWorkerAssigned == true)
@@ -254,8 +264,15 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         var allowedWorkers = new List<PawnCache>(_capablePawns.Count);
         foreach (var pc in _capablePawns)
         {
-            if (pc.IsAllowedWorker(def)) allowedWorkers.Add(pc);
+            if (CanCoverDedicatedWorkNow(pc, requireAwake) && pc.IsAllowedWorker(def))
+                allowedWorkers.Add(pc);
         }
+        var enforceMinimumSkill = HasSkillThreshold(def);
+        var minimumSkill = WorkManagerMod.Settings.SkilledWorkMinSkill;
+        if (enforceMinimumSkill && (!WorkManagerMod.Settings.SkilledWorkSafetyValve ||
+                                   allowedWorkers.Any(pc => pc.IsManagedWork(def) &&
+                                                            MeetsSkillThreshold(pc, def, minimumSkill))))
+            allowedWorkers.RemoveAll(pc => !MeetsSkillThreshold(pc, def, minimumSkill));
 #if DEBUG
         Logger.LogMessage(
             $"Allowed workers for '{rule.Label}': {string.Join(", ", allowedWorkers.Select(pc => $"{pc.Pawn.LabelShort}"))}");
@@ -264,13 +281,15 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         var goodWorkers = new List<PawnCache>(allowedWorkers.Count);
         foreach (var pc in allowedWorkers)
         {
-            if (!pc.IsBadWork(def) && !pc.IsDangerousWork(def)) goodWorkers.Add(pc);
+            if (!IsDedicatedPriority(pc.GetWorkPriority(def)) && !pc.IsBadWork(def) &&
+                !pc.IsDangerousWork(def))
+                goodWorkers.Add(pc);
         }
         var workerCount = 0;
         foreach (var pc in _capablePawns)
         {
-            if (pc.IsActiveWork(def) && pc.GetWorkPriority(def) <=
-                WorkManagerMod.Settings.DedicatedWorkerPriority)
+            if (CanCoverDedicatedWorkNow(pc, requireAwake) &&
+                IsDedicatedPriority(pc.GetWorkPriority(def)))
                 workerCount++;
         }
         if (workerCount >= targetWorkersCount) return;
@@ -278,12 +297,14 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         workerCount = AssignBestDedicatedWorkers(pawnScores, rule, workerCount, targetWorkersCount);
         if (workerCount >= targetWorkersCount) return;
         {
+            IEnumerable<PawnCache> fallbackPool =
+                enforceMinimumSkill ? allowedWorkers : _capablePawns;
             var availableWorkers = new List<PawnCache>(_capablePawns.Count);
-            foreach (var pc in _capablePawns)
+            foreach (var pc in fallbackPool)
             {
-                // The fallback pool deliberately skips the allowed-workers filter; it only
-                // excludes pawns blocked by the needs filter, which is never overridden.
-                if (!goodWorkers.Contains(pc) && !rule.IsNeedBlocked(pc.Pawn))
+                if (!IsDedicatedPriority(pc.GetWorkPriority(def)) && !goodWorkers.Contains(pc) &&
+                    CanCoverDedicatedWorkNow(pc, requireAwake) &&
+                    (enforceMinimumSkill || !rule.IsNeedBlocked(pc.Pawn)))
                     availableWorkers.Add(pc);
             }
             pawnScores = GetDedicatedWorkersScores(availableWorkers, def, relevantRules);
@@ -332,7 +353,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 foreach (var pc in _capablePawns)
                 {
                     if (!pc.IsManaged || !pc.IsManagedWork(workType) ||
-                        !pc.IsAllowedWorker(workType) || pc.IsBadWork(workType) ||
+                        !IsAllowedWorker(pc, workType) || pc.IsBadWork(workType) ||
                         pc.IsDangerousWork(workType)) continue;
                     var activeCount = activeWorkMatrix[pc].Count;
                     if (activeCount > minActiveCount) continue;
@@ -356,7 +377,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 var minActiveCount = int.MaxValue;
                 foreach (var wt in workTypes)
                 {
-                    if (!pc.IsManagedWork(wt) || !pc.IsAllowedWorker(wt) || pc.IsBadWork(wt) ||
+                    if (!pc.IsManagedWork(wt) || !IsAllowedWorker(pc, wt) || pc.IsBadWork(wt) ||
                         pc.IsDangerousWork(wt)) continue;
                     var activeCount = 0;
                     foreach (var otherPc in _capablePawns)
@@ -387,7 +408,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 foreach (var workType in workTypes)
                 {
                     if (!pc.IsManagedWork(workType) || pc.IsBadWork(workType) ||
-                        pc.IsDangerousWork(workType) || !pc.IsAllowedWorker(workType) ||
+                        pc.IsDangerousWork(workType) || !IsAllowedWorker(pc, workType) ||
                         pc.IsActiveWork(workType)) continue;
 #if DEBUG
                     Logger.LogMessage(
@@ -430,7 +451,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         foreach (var pc in _capablePawns)
         {
             if (!pc.IsManaged ||
-                (pc.IdleSince == null && (pc.Pawn.Drafted || !pc.Pawn.mindState.IsIdle))) continue;
+                (pc.IdleSince == null && (pc.Pawn.Drafted || pc.Pawn.mindState?.IsIdle != true))) continue;
             idlePawns ??= [];
             idlePawns.Add(pc);
         }
@@ -445,7 +466,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         {
             foreach (var workType in workTypes)
             {
-                if (!pc.IsManagedWork(workType) || !pc.IsAllowedWorker(workType) ||
+                if (!pc.IsManagedWork(workType) || !IsAllowedWorker(pc, workType) ||
                     pc.IsBadWork(workType) || pc.IsDangerousWork(workType) ||
                     pc.IsActiveWork(workType)) continue;
 #if DEBUG
@@ -484,7 +505,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
             {
                 if (WorkManagerGameComponent.Instance!.AssignEveryoneWorkTypes.ContainsKey(workType))
                     continue;
-                if (!pc.IsManagedWork(workType) || !pc.IsAllowedWorker(workType) ||
+                if (!pc.IsManagedWork(workType) || !IsAllowedWorker(pc, workType) ||
                     pc.IsBadWork(workType) || pc.IsDangerousWork(workType) ||
                     pc.IsActiveWork(workType))
                     continue;
@@ -527,7 +548,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
             {
                 if (WorkManagerGameComponent.Instance!.AssignEveryoneWorkTypes.ContainsKey(workType))
                     continue;
-                if (!pc.IsManagedWork(workType) || !pc.IsAllowedWorker(workType) ||
+                if (!pc.IsManagedWork(workType) || !IsAllowedWorker(pc, workType) ||
                     pc.IsBadWork(workType) || pc.IsDangerousWork(workType) ||
                     pc.IsActiveWork(workType))
                     continue;
@@ -572,11 +593,13 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         foreach (var rule in relevantRules)
         {
             var def = rule.Def!;
+            var enforceMinimumSkill = HasSkillThreshold(def);
             var allowedWorkers = new List<PawnCache>(_capablePawns.Count);
             var maxSkillValue = int.MinValue;
             foreach (var pc in _capablePawns)
             {
-                if (!pc.IsAllowedWorker(def)) continue;
+                if (!IsAllowedWorker(pc, def) ||
+                    (enforceMinimumSkill && !IsSuitableWorker(pc, def))) continue;
                 allowedWorkers.Add(pc);
                 var skill = pc.GetWorkSkillLevel(def);
                 if (skill > maxSkillValue) maxSkillValue = skill;
@@ -595,8 +618,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 b.GetWorkSkillLevel(def).CompareTo(a.GetWorkSkillLevel(def)));
             foreach (var pc in allowedWorkers)
             {
-                if (!pc.IsManaged || !pc.IsManagedWork(def) || pc.IsBadWork(def) ||
-                    pc.IsDangerousWork(def)) continue;
+                if (!IsSuitableWorker(pc, def)) continue;
                 var skill = pc.GetWorkSkillLevel(def);
                 if (skill < maxSkillValue && activeWorkerCount != 0) continue;
 #if DEBUG
@@ -606,6 +628,59 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 pc.SetWorkPriority(def, WorkManagerMod.Settings.HighestSkillPriority);
                 activeWorkerCount++;
             }
+        }
+    }
+
+    private static bool CanCoverDedicatedWorkNow(PawnCache pawn, bool requireAwake)
+    {
+        return !requireAwake || pawn.Pawn.Awake();
+    }
+
+    private static bool CanCoverDedicatedWorkAtHour(PawnCache pawn, int hour, bool requireAwake)
+    {
+        return pawn.IsWorkingHour(hour) && CanCoverDedicatedWorkNow(pawn, requireAwake);
+    }
+
+    private static bool IsDedicatedPriority(int priority)
+    {
+        return priority > 0 && priority <= WorkManagerMod.Settings.DedicatedWorkerPriority;
+    }
+
+    private static bool HasSkillThreshold(WorkTypeDef workType)
+    {
+        return WorkManagerMod.Settings.SkilledWorkMinSkill > 0 &&
+               workType.relevantSkills is { Count: > 0 };
+    }
+
+    private bool IsAllowedWorker(PawnCache pawn, WorkTypeDef workType)
+    {
+        if (!pawn.IsAllowedWorker(workType)) return false;
+        return !HasSkillThreshold(workType) || _waivedSkillThresholds.Contains(workType) ||
+               MeetsSkillThreshold(pawn, workType, WorkManagerMod.Settings.SkilledWorkMinSkill);
+    }
+
+    private static bool IsSuitableWorker(PawnCache pawn, WorkTypeDef workType)
+    {
+        return pawn.IsManagedWork(workType) && !pawn.IsBadWork(workType) && !pawn.IsDangerousWork(workType);
+    }
+
+    private static bool MeetsSkillThreshold(PawnCache pawn, WorkTypeDef workType, int minimumSkill)
+    {
+        return pawn.Pawn.skills == null || pawn.GetWorkSkillLevel(workType) >= minimumSkill;
+    }
+
+    private void UpdateSkillThresholdWaivers()
+    {
+        _waivedSkillThresholds.Clear();
+        var settings = WorkManagerMod.Settings;
+        if (settings.SkilledWorkMinSkill == 0 || !settings.SkilledWorkSafetyValve) return;
+        foreach (var workType in _managedWorkTypeRules.Keys)
+        {
+            if (!HasSkillThreshold(workType)) continue;
+            if (!_capablePawns.Any(pawn =>
+                    IsSuitableWorker(pawn, workType) && pawn.IsAllowedWorker(workType) &&
+                    MeetsSkillThreshold(pawn, workType, settings.SkilledWorkMinSkill)))
+                _waivedSkillThresholds.Add(workType);
         }
     }
 
@@ -663,9 +738,9 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         IReadOnlyCollection<PawnCache> pawns, WorkTypeDef workType,
         IReadOnlyCollection<WorkTypeAssignmentRule> rules)
     {
-        if (pawns == null) throw new ArgumentNullException(nameof(pawns));
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
-        if (rules == null) throw new ArgumentNullException(nameof(rules));
+        ArgumentNullException.ThrowIfNull(pawns);
+        ArgumentNullException.ThrowIfNull(workType);
+        ArgumentNullException.ThrowIfNull(rules);
         var count = pawns.Count;
         var pawnScores = new Dictionary<PawnCache, float>(count);
         var pawnSkills = new Dictionary<PawnCache, int>(count);
@@ -676,6 +751,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         float learningMin = float.MaxValue, learningMax = float.MinValue;
         foreach (var pc in pawns)
         {
+            if (!pc.IsManagedWork(workType)) continue;
             var skill = pc.GetWorkSkillLevel(workType);
             pawnSkills[pc] = skill;
             if (skill < skillMin) skillMin = skill;
@@ -683,8 +759,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
             var dedications = 0;
             foreach (var rule in rules)
             {
-                if (pc.IsActiveWork(rule.Def!) && pc.GetWorkPriority(rule.Def!) <=
-                    WorkManagerMod.Settings.DedicatedWorkerPriority)
+                if (IsDedicatedPriority(pc.GetWorkPriority(rule.Def!)))
                     dedications++;
             }
             pawnDedicationsCounts[pc] = dedications;
@@ -698,10 +773,9 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         var skillRange = new FloatRange(skillMin, skillMax);
         var dedicationsRange = new FloatRange(dedicationsMin, dedicationsMax);
         var learningRange = new FloatRange(learningMin, learningMax);
-        foreach (var pc in pawns)
+        foreach ((var pc, var skill) in pawnSkills)
         {
-            if (!pc.IsManagedWork(workType)) continue;
-            var normalizedSkill = MathHelper.NormalizeValue(pawnSkills[pc], skillRange);
+            var normalizedSkill = MathHelper.NormalizeValue(skill, skillRange);
             var normalizedPassion = PassionHelper.GetPassionScore(pc.GetWorkPassion(workType));
             var normalizedLearningRate =
                 MathHelper.NormalizeValue(pawnLearningRates[pc], learningRange);
@@ -743,8 +817,8 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     {
         base.MapComponentTick();
         if (!WorkManagerGameComponent.Instance!.PriorityManagementEnabled) return;
-        if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused ||
-            (Find.TickManager.TicksGame & UpdateTickMask) != 0) return;
+        if (Find.TickManager is not { CurTimeSpeed: not TimeSpeed.Paused } tickManager ||
+            (tickManager.TicksGame & UpdateTickMask) != 0) return;
         var time = RimWorldTime.GetHomeTime();
         var hoursPassed = time - _workUpdateTime;
         if (hoursPassed < WorkManagerMod.Settings.WorkPrioritiesUpdateFrequency *
@@ -762,28 +836,33 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     ///     selected. The union of those workers receives the (whole-day) dedicated worker priority, so
     ///     each working hour is covered by the most suitable workers available at that time. When fewer
     ///     than the target good workers are on the clock, allowed-but-bad workers of that hour are used
-    ///     as a fail-safe.
+    ///     as a fail-safe. Manual workers count toward coverage only during their working hours.
+    ///     The skill waiver checks who can work each hour, with wakefulness required for the current hour only.
     /// </remarks>
     /// <param name="rule">The work type assignment rule being satisfied.</param>
     /// <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
+    /// <param name="awakeOnlyHour">The current map hour if wakefulness is required, or -1 if disabled.</param>
     /// <returns>
     ///     <c>true</c> if the schedule-aware selection was applied (including when there are no allowed
-    ///     workers); <c>false</c> when no allowed worker has any working hour, signalling the caller to
+    ///     workers); <c>false</c> when no allowed managed worker has any working hour, signalling the caller to
     ///     fall back to the legacy day-level selection.
     /// </returns>
     private bool TryAssignDedicatedWorkersBySchedule(WorkTypeAssignmentRule rule,
-        List<WorkTypeAssignmentRule> relevantRules)
+        List<WorkTypeAssignmentRule> relevantRules, int awakeOnlyHour)
     {
         var def = rule.Def!;
-        var allowedWorkers = new List<PawnCache>(_capablePawns.Count);
-        foreach (var pc in _capablePawns)
-        {
-            if (pc.IsAllowedWorker(def)) allowedWorkers.Add(pc);
-        }
+        var settings = WorkManagerMod.Settings;
+        var allowedWorkers = _capablePawns.Where(pc => pc.IsAllowedWorker(def)).ToList();
+        var qualifiedWorkers = HasSkillThreshold(def)
+            ? allowedWorkers.Where(pc => MeetsSkillThreshold(pc, def, settings.SkilledWorkMinSkill)).ToList()
+            : allowedWorkers;
+        var canWaiveSkill = settings.SkilledWorkSafetyValve && qualifiedWorkers.Count < allowedWorkers.Count;
+        if (!canWaiveSkill) allowedWorkers = qualifiedWorkers;
         if (allowedWorkers.Count == 0) return true;
         var anyWorkHour = false;
         foreach (var pc in allowedWorkers)
         {
+            if (!pc.IsManagedWork(def)) continue;
             for (var hour = 0; hour < 24; hour++)
             {
                 if (!pc.IsWorkingHour(hour)) continue;
@@ -793,45 +872,49 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
             if (anyWorkHour) break;
         }
         if (!anyWorkHour) return false;
-        var goodWorkers = new List<PawnCache>(allowedWorkers.Count);
-        foreach (var pc in allowedWorkers)
-        {
-            if (!pc.IsBadWork(def) && !pc.IsDangerousWork(def)) goodWorkers.Add(pc);
-        }
+        var goodWorkers = allowedWorkers.Where(pc => IsSuitableWorker(pc, def)).ToList();
         var goodScores = GetDedicatedWorkersScores(goodWorkers, def, relevantRules);
-        Dictionary<PawnCache, float>? availableScores = null;
+        var qualifiedGoodWorkers = canWaiveSkill
+            ? qualifiedWorkers.Where(pc => IsSuitableWorker(pc, def)).ToList()
+            : goodWorkers;
+        var qualifiedGoodScores = canWaiveSkill
+            ? GetDedicatedWorkersScores(qualifiedGoodWorkers, def, relevantRules)
+            : goodScores;
+        Dictionary<PawnCache, float>? availableScores = null, qualifiedAvailableScores = null;
         var dedicatedSet = new HashSet<PawnCache>();
-        for (var hour = 0; hour < 24; hour++)
+        foreach (var hour in Enumerable.Range(0, 24))
         {
+            var requireAwake = hour == awakeOnlyHour;
             var capableAtHour = 0;
+            var manualCoverage = 0;
             foreach (var pc in _capablePawns)
             {
-                if (pc.IsWorkingHour(hour)) capableAtHour++;
+                if (!pc.IsWorkingHour(hour)) continue;
+                capableAtHour++;
+                if (!pc.IsManagedWork(def) && CanCoverDedicatedWorkNow(pc, requireAwake) &&
+                    !pc.Pawn.WorkTypeIsDisabled(def) &&
+                    IsDedicatedPriority(WorkTypePriorityHelper.GetPriority(pc.Pawn, def, hour)))
+                    manualCoverage++;
             }
             if (capableAtHour == 0) continue;
             var targetWorkersCount =
                 rule.GetTargetWorkersCount(map, capableAtHour, relevantRules.Count);
             if (rule.EnsureWorkerAssigned == true)
                 targetWorkersCount = Math.Max(targetWorkersCount, rule.MinWorkerNumber);
-            if (targetWorkersCount <= 0) continue;
-            var picked =
-                AssignBestDedicatedWorkersForHour(goodScores, hour, targetWorkersCount,
-                    dedicatedSet);
-            if (picked < targetWorkersCount)
-            {
-                if (availableScores == null)
-                {
-                    var availableWorkers = new List<PawnCache>(allowedWorkers.Count);
-                    foreach (var pc in allowedWorkers)
-                    {
-                        if (!goodWorkers.Contains(pc)) availableWorkers.Add(pc);
-                    }
-                    availableScores =
-                        GetDedicatedWorkersScores(availableWorkers, def, relevantRules);
-                }
-                AssignBestDedicatedWorkersForHour(availableScores, hour, targetWorkersCount,
-                    dedicatedSet, picked);
-            }
+            if (manualCoverage >= targetWorkersCount) continue;
+            var useQualifiedPool = canWaiveSkill && qualifiedWorkers.Any(pc => pc.IsManagedWork(def) &&
+                CanCoverDedicatedWorkAtHour(pc, hour, requireAwake));
+            var scores = useQualifiedPool ? qualifiedGoodScores : goodScores;
+            var picked = AssignBestDedicatedWorkersForHour(scores, hour, targetWorkersCount,
+                dedicatedSet, requireAwake, manualCoverage);
+            if (picked >= targetWorkersCount) continue;
+            scores = useQualifiedPool
+                ? qualifiedAvailableScores ??= GetDedicatedWorkersScores(
+                    qualifiedWorkers.Except(qualifiedGoodWorkers).ToList(), def, relevantRules)
+                : availableScores ??= GetDedicatedWorkersScores(
+                    allowedWorkers.Except(goodWorkers).ToList(), def, relevantRules);
+            AssignBestDedicatedWorkersForHour(scores, hour, targetWorkersCount, dedicatedSet,
+                requireAwake, picked);
         }
         foreach (var pc in dedicatedSet)
         {
@@ -853,21 +936,21 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     {
         try
         {
-            if (!Current.Game.playSettings.useWorkPriorities)
+            if (Current.Game?.playSettings is not { } playSettings) return;
+            if (!playSettings.useWorkPriorities)
             {
-                Current.Game.playSettings.useWorkPriorities = true;
-                var pawns = PawnsFinder.AllMapsWorldAndTemporary_Alive;
-                var count = pawns.Count;
-                for (var i = 0; i < count; i++)
+                playSettings.useWorkPriorities = true;
+                foreach (var pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive ?? [])
                 {
-                    var pawn = pawns[i];
-                    if (pawn.Faction == Faction.OfPlayer)
+                    if (pawn != null && pawn.Faction == Faction.OfPlayer)
                         pawn.workSettings?.Notify_UseWorkPrioritiesChanged();
                 }
             }
 #if DEBUG
             Logger.LogMessage("Updating work priorities...");
 #endif
+            if (WorkManagerMod.Settings.RefreshWorkPriorityLimit())
+                WorkManagerGameComponent.Instance?.UpdateSettingsCache();
             UpdateCache();
             UpdateWorkPriorities();
             ApplyWorkPriorities();
@@ -918,10 +1001,10 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 _managedWorkTypeRules.Add(rule.Def!, rule);
         }
         _allPawns.Clear();
-        foreach (var pawn in map.mapPawns.AllPawnsSpawned)
+        foreach (var pawn in map?.mapPawns?.AllPawnsSpawned ?? [])
         {
-            if (pawn.Faction != Faction.OfPlayer || pawn.workSettings is not { EverWork: true } ||
-                pawn.skills == null || pawn.RaceProps.IsMechanoid)
+            if (pawn is not { workSettings.EverWork: true, skills: not null, RaceProps.IsMechanoid: false } ||
+                pawn.Faction != Faction.OfPlayer)
                 continue;
             _allPawns.Add(pawn);
         }
@@ -968,6 +1051,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     /// </remarks>
     private void UpdateWorkPriorities()
     {
+        UpdateSkillThresholdWaivers();
         AssignCommonWork();
         if (WorkManagerMod.Settings.UseDedicatedWorkers)
             AssignDedicatedWorkers();

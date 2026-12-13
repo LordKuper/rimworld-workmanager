@@ -24,17 +24,18 @@ public static class DefGeneratorPatch
     /// <param name="target">Predicate identifying the column to insert before.</param>
     private static void InsertBefore(PawnTableDef table, PawnColumnDef column, Func<PawnColumnDef, bool> target)
     {
-        var targetIndex = table.columns.FindIndex(x => target(x));
+        if (table.columns is not { } columns) return;
+        var targetIndex = columns.FindIndex(x => x != null && target(x));
         if (targetIndex < 0)
         {
             Logger.LogWarning(
                 $"Target column not found in '{table.defName}' table; appending '{column.defName}' to the end." +
                 Environment.NewLine +
-                $"Registered columns: {string.Join(", ", table.columns.Select(c => c.defName))}");
-            table.columns.Add(column);
+                $"Registered columns: {string.Join(", ", columns.Select(c => c?.defName))}");
+            columns.Add(column);
             return;
         }
-        table.columns.Insert(targetIndex, column);
+        columns.Insert(targetIndex, column);
     }
 
     /// <summary>
@@ -45,9 +46,11 @@ public static class DefGeneratorPatch
     [UsedImplicitly]
     public static void Postfix()
     {
-        InsertBefore(PawnTableDefOf.Work, PawnColumnDefOf.AutoWorkPriorities,
-            x => x.defName.StartsWith("WorkPriority", StringComparison.Ordinal));
-        InsertBefore(PawnTableDefOf.Restrict, PawnColumnDefOf.AutoWorkSchedule,
-            x => x.defName.Equals("Timetable", StringComparison.Ordinal));
+        if (PawnTableDefOf.Work is { } work)
+            InsertBefore(work, PawnColumnDefOf.AutoWorkPriorities,
+                x => x.defName?.StartsWith("WorkPriority", StringComparison.Ordinal) == true);
+        if (PawnTableDefOf.Restrict is { } restrict)
+            InsertBefore(restrict, PawnColumnDefOf.AutoWorkSchedule,
+                x => string.Equals(x.defName, "Timetable", StringComparison.Ordinal));
     }
 }

@@ -32,21 +32,20 @@ internal static class MoreThanCapable
     {
         if (_isInitialized) return;
         _isInitialized = true;
-        MoreThanCapableActive =
-            LoadedModManager.RunningModsListForReading.Any(m =>
-                "notfood.MoreThanCapable".Equals(m.PackageId,
-                    StringComparison.OrdinalIgnoreCase)) ||
-            LoadedModManager.RunningModsListForReading.Any(m =>
-                "void.MoreThanCapable".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase));
+        MoreThanCapableActive = LoadedModManager.RunningModsListForReading?.Any(m =>
+            "notfood.MoreThanCapable".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase) ||
+            "void.MoreThanCapable".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
         if (!MoreThanCapableActive) return;
 #if DEBUG
         Logger.LogMessage("MoreThanCapable detected.");
 #endif
         try
         {
-            IsBadWork = AccessTools.MethodDelegate<IsBadWorkDelegate>(
-                AccessTools.Method(AccessTools.TypeByName("MoreThanCapable.MoreThanCapableMod"),
-                    "IsBadWork"));
+            var modType = AccessTools.TypeByName("MoreThanCapable.MoreThanCapableMod") ??
+                          throw new InvalidOperationException("Could not find the More Than Capable mod type.");
+            var isBadWork = AccessTools.Method(modType, "IsBadWork") ??
+                            throw new InvalidOperationException("Could not find the 'IsBadWork' method.");
+            IsBadWork = AccessTools.MethodDelegate<IsBadWorkDelegate>(isBadWork);
             if (IsBadWork == null)
                 throw new InvalidOperationException(
                     "Could not create 'IsBadWork' method delegate.");

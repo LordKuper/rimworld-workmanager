@@ -11,6 +11,7 @@
 		<li>1.4</li>
 		<li>1.5</li>
 		<li>1.6</li>
+		<li>1.7</li>
 	</supportedVersions>
 	<modDependencies>
 		<li>
@@ -27,12 +28,21 @@
 				<steamWorkshopUrl>steam://url/CommunityFilePage/3531352422</steamWorkshopUrl>
 			</li>
 		</v1.6>
+		<v1.7>
+			<li>
+				<packageId>LordKuper.Common</packageId>
+				<displayName>LordKuper.Common</displayName>
+				<steamWorkshopUrl>steam://url/CommunityFilePage/3531352422</steamWorkshopUrl>
+			</li>
+		</v1.7>
 	</modDependenciesByVersion>
 	<loadAfter>
 		<li>brrainz.harmony</li>
 		<li>LordKuper.Common</li>
 		<li>fluffy.worktab</li>
+		<li>mbesh.WorkTab</li>
 		<li>notfood.MoreThanCapable</li>
+		<li>void.MoreThanCapable</li>
 		<li>Lauriichan.PriorityMaster</li>
 		<li>vanillaexpanded.skills</li>
 	</loadAfter>

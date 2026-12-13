@@ -39,37 +39,44 @@ internal static class WorkTab
     {
         if (_isInitialized) return;
         _isInitialized = true;
-        WorkTabActive = LoadedModManager.RunningModsListForReading.Any(m =>
-            "fluffy.worktab".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase));
+        WorkTabActive = LoadedModManager.RunningModsListForReading?.Any(m =>
+            "fluffy.worktab".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase) ||
+            "mbesh.WorkTab".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
         if (!WorkTabActive) return;
 #if DEBUG
         Logger.LogMessage("WorkTab detected.");
 #endif
         try
         {
-            WorkTabPatch.Apply(harmony);
             var pawnExtensions = AccessTools.TypeByName("WorkTab.Pawn_Extensions") ??
                                  throw new InvalidOperationException(
                                      "Could not find 'Pawn_Extensions' type.");
-            GetPriority = AccessTools.MethodDelegate<GetPriorityDelegate>(
-                AccessTools.Method(pawnExtensions, "GetPriority",
-                    [typeof(Pawn), typeof(WorkTypeDef), typeof(int)]));
+            var getPriority = AccessTools.Method(pawnExtensions, "GetPriority",
+                                  [typeof(Pawn), typeof(WorkTypeDef), typeof(int)]) ??
+                              throw new InvalidOperationException("Could not find the 'GetPriority' method.");
+            GetPriority = AccessTools.MethodDelegate<GetPriorityDelegate>(getPriority);
             if (GetPriority == null)
                 throw new InvalidOperationException(
                     "Could not create 'GetPriority' method delegate.");
-            SetPriority = AccessTools.MethodDelegate<SetPriorityDelegate>(
-                AccessTools.Method(pawnExtensions, "SetPriority",
-                    [typeof(Pawn), typeof(WorkTypeDef), typeof(int), typeof(List<int>)]));
+            var setPriority = AccessTools.Method(pawnExtensions, "SetPriority",
+                                  [typeof(Pawn), typeof(WorkTypeDef), typeof(int), typeof(List<int>)]) ??
+                              throw new InvalidOperationException("Could not find the 'SetPriority' method.");
+            SetPriority = AccessTools.MethodDelegate<SetPriorityDelegate>(setPriority);
             if (SetPriority == null)
                 throw new InvalidOperationException(
                     "Could not create 'SetPriority' method delegate.");
-            var settingsType = AccessTools.TypeByName("WorkTab.Settings") ??
+            var settingsType = pawnExtensions.Assembly.GetType("WorkTab.Settings") ??
                                throw new InvalidOperationException(
                                    "Could not find 'WorkTab.Settings' type.");
-            WorkManagerMod.Settings.MaxWorkTypePriority =
-                Traverse.Create(settingsType).Field<int>("maxPriority").Value;
-            if (WorkManagerMod.Settings.MaxWorkTypePriority <= 0)
+            var maxPriorityField = AccessTools.Field(settingsType, "maxPriority") ??
+                                   throw new InvalidOperationException("Could not find the 'maxPriority' field.");
+            var readMaxPriority = AccessTools.StaticFieldRefAccess<int>(maxPriorityField) ??
+                                  throw new InvalidOperationException("Could not read the Work Tab priority limit.");
+            var maxPriority = readMaxPriority();
+            if (maxPriority <= 0)
                 throw new InvalidOperationException("Invalid max priority.");
+            WorkTabPatch.Apply(harmony);
+            WorkManagerMod.Settings.SetWorkPriorityLimitProvider(() => readMaxPriority(), maxPriority);
         }
         catch (Exception e)
         {

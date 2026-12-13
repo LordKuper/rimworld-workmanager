@@ -1,0 +1,218 @@
+{
+  "sprint_id": "003-rimworld-1-7",
+  "branch": "sprint/003-rimworld-1-7",
+  "phase": "pr",
+  "workflow": "lite",
+  "documents": {
+    "audit": true,
+    "prd": true,
+    "ux_spec": false,
+    "design_system": false,
+    "adr": true,
+    "c4": false
+  },
+  "mockup_format": "none",
+  "cleanup": true,
+  "user_gates": "adaptive",
+  "gate_decisions": [
+    {
+      "gate": "workflow choice",
+      "decision_actor": "user",
+      "reason": "User explicitly chose Lite",
+      "evidence": "chat: start sprint lite",
+      "artifact_revision": "initial"
+    },
+    {
+      "gate": "approach choice",
+      "decision_actor": "user",
+      "reason": "Preserve shipped legacy builds and migrate the active project",
+      "evidence": "chat: retain existing builds",
+      "artifact_revision": "research.md"
+    },
+    {
+      "gate": "issue approach",
+      "decision_actor": "user",
+      "reason": "Normal update cadence and opt-in awake check",
+      "evidence": "chat: setting disabled by default",
+      "artifact_revision": "research.md"
+    },
+    {
+      "gate": "scope",
+      "decision_actor": "user",
+      "reason": "User accepted the scope including four project issues",
+      "evidence": "chat: approved; new criteria review iterations 0, fix rounds 0",
+      "artifact_revision": "sprint.md"
+    },
+    {
+      "gate": "mockup exception",
+      "decision_actor": "user",
+      "reason": "Use existing game controls and validate in game without an HTML mockup for this sprint",
+      "evidence": "chat: continue without mockup",
+      "artifact_revision": "sprint.md"
+    },
+    {
+      "gate": "audit",
+      "decision_actor": "orchestrator",
+      "reason": "Adaptive audit gate: findings and remaining risks are documented; user authorized scope and mockup exception",
+      "evidence": "audit.md; source and test scans; due stubs empty",
+      "artifact_revision": "audit.md"
+    },
+    {
+      "gate": "plan",
+      "decision_actor": "user",
+      "reason": "User explicitly accepted the implementation plan",
+      "evidence": "chat: plan approved; isolated baseline and migration compile spikes",
+      "artifact_revision": "plan.md"
+    },
+    {
+      "gate": "scope amendment",
+      "decision_actor": "user",
+      "reason": "Resolve all pre-existing analyzer warnings",
+      "evidence": "AC-11 review iterations 0, fix rounds 0; baseline 446 warnings",
+      "artifact_revision": "sprint.md and plan.md"
+    },
+    {
+      "gate": "impl assessment",
+      "decision_actor": "orchestrator",
+      "reason": "All implementation tasks complete and checks green; runtime and regression verification remain explicitly required in later phases",
+      "evidence": "plan.md; Release build; format; InspectCode zero warnings/errors; no sprint stubs",
+      "artifact_revision": "plan.md"
+    },
+    {
+      "gate": "AC-9 issue disposition",
+      "decision_actor": "user",
+      "reason": "Close the unreproducible historical issue with an explanatory comment while retaining independently confirmed fixes",
+      "evidence": "chat: close with comment; AC-9 review iterations 0, fix rounds 0; GitHub issuecomment-7666135444",
+      "artifact_revision": "sprint.md AC-9"
+    }
+  ],
+  "task_routing": {
+    "Task 1": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:broad-reasoning",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "Task 9": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:broad-reasoning",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "Task 3": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:cross-domain",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "Task 5": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:broad-reasoning",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "Task 6": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:broad-reasoning",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "Task 7": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:cross-domain",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "review-fix wave-1/iter-01": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:broad-reasoning",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "review-fix wave-1/iter-02": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:cross-domain",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "review-fix wave-1/iter-03": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:cross-domain",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    },
+    "review-fix wave-1/iter-04": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:cross-domain",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
+    }
+  },
+  "skipped_phases": [],
+  "reviews": {
+    "design": {
+      "iteration": 0,
+      "verdicts": {},
+      "latched": {}
+    },
+    "impl": {
+      "wave": 1,
+      "waves": [
+        {
+          "iteration": 5,
+          "verdicts": {
+            "iter-01": {
+              "combined": "CONCERNS"
+            },
+            "iter-02": {
+              "combined": "CONCERNS"
+            },
+            "iter-03": {
+              "combined": "CONCERNS"
+            },
+            "iter-04": {
+              "combined": "CONCERNS"
+            },
+            "iter-05": {
+              "combined": "APPROVE"
+            }
+          },
+          "iteration_heads": {
+            "iter-01": "f4f998c876202f2ad6393eccbeb27b6d7b7548cf",
+            "iter-02": "90d82bee7164b49e0b2f3791096f7e85f6366c4e",
+            "iter-03": "b880b36a774e6a3d2a8687ab3cffdec3d805350e",
+            "iter-04": "fa704ea9efa07980a950d88508f5df3c561d7561",
+            "iter-05": "c56d21cbd87505167fee0ee9a882a3dfe9e9268c"
+          },
+          "latched": {
+            "combined": 5
+          }
+        }
+      ]
+    }
+  },
+  "created_at": "2026-12-12T20:34:44Z",
+  "updated_at": "2026-12-12T21:05:05Z",
+  "review_fixes_pending": null,
+  "test_defects_pending": null,
+  "pr": {
+    "number": 25,
+    "state": "open",
+    "target": "upstream",
+    "repo": "LordKuper/rimworld-workmanager",
+    "base": "master",
+    "head": "sprint/003-rimworld-1-7",
+    "url": "https://github.com/LordKuper/rimworld-workmanager/pull/25"
+  },
+  "archived_at": null
+}

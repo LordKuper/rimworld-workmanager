@@ -29,7 +29,7 @@ public class GetTargetWorkersCountTests
         };
 
         // Pass null map (not used in Constant mode), arbitrary capable pawn count, arbitrary work type count
-        var result = rule.GetTargetWorkersCount(null!, 10, 5);
+        var result = rule.GetTargetWorkersCount(null, 10, 5);
         result.Should().Be(expected);
     }
 
@@ -51,7 +51,7 @@ public class GetTargetWorkersCountTests
                 WorkTypeCountFactor = factor
             }
         };
-        var result = rule.GetTargetWorkersCount(null!, 0, workTypeCount);
+        var result = rule.GetTargetWorkersCount(null, 0, workTypeCount);
         result.Should().Be(expected);
     }
 
@@ -74,7 +74,7 @@ public class GetTargetWorkersCountTests
                 CapablePawnRatioFactor = factor
             }
         };
-        var result = rule.GetTargetWorkersCount(null!, capablePawnCount, workTypeCount);
+        var result = rule.GetTargetWorkersCount(null, capablePawnCount, workTypeCount);
         result.Should().Be(expected);
     }
 
@@ -93,7 +93,7 @@ public class GetTargetWorkersCountTests
                 CapablePawnRatioFactor = 1f
             }
         };
-        var result1 = rule1.GetTargetWorkersCount(null!, 30, 6);
+        var result1 = rule1.GetTargetWorkersCount(null, 30, 6);
         result1.Should().Be(5); // 1 * (30 / 6) = 5
 
         // Scenario: 0.5 ratio factor, 20 capable pawns, 10 work types -> 1 worker
@@ -105,7 +105,7 @@ public class GetTargetWorkersCountTests
                 CapablePawnRatioFactor = 0.5f
             }
         };
-        var result2 = rule2.GetTargetWorkersCount(null!, 20, 10);
+        var result2 = rule2.GetTargetWorkersCount(null, 20, 10);
         result2.Should().Be(1); // 0.5 * (20 / 10) = 1
     }
 
@@ -129,7 +129,7 @@ public class GetTargetWorkersCountTests
         // With 0 work types: capablePawnCount / 0 = infinity (float)
         // Mathf.CeilToInt(infinity) = int.MinValue
         // This is an edge case from invalid input (production validates inputs elsewhere)
-        var result = rule.GetTargetWorkersCount(null!, 10, 0);
+        var result = rule.GetTargetWorkersCount(null, 10, 0);
 
         // Document the actual behavior (not ideal, but not tested elsewhere)
         result.Should().Be(int.MinValue);
@@ -152,7 +152,7 @@ public class GetTargetWorkersCountTests
         };
 
         // Should return same result regardless of map (null or otherwise)
-        var resultWithNull = rule.GetTargetWorkersCount(null!, 5, 3);
+        var resultWithNull = rule.GetTargetWorkersCount(null, 5, 3);
         resultWithNull.Should().Be(2);
     }
 
@@ -170,8 +170,8 @@ public class GetTargetWorkersCountTests
                 ConstantWorkerCount = 5
             }
         };
-        var result1 = rule.GetTargetWorkersCount(null!, 100, 1);
-        var result2 = rule.GetTargetWorkersCount(null!, 1, 100);
+        var result1 = rule.GetTargetWorkersCount(null, 100, 1);
+        var result2 = rule.GetTargetWorkersCount(null, 1, 100);
         result1.Should().Be(5);
         result2.Should().Be(5);
     }
@@ -189,14 +189,12 @@ public class GetTargetWorkersCountTests
                 Mode = null
             }
         };
-        var result = rule.GetTargetWorkersCount(null!, 10, 5);
+        var result = rule.GetTargetWorkersCount(null, 10, 5);
         result.Should().Be(0);
     }
 
     /// <summary>
-    ///     Tests that GetTargetWorkersCount throws when called with a PawnCount mode and null Map.
-    ///     PawnCount mode requires a live Map instance and game context to filter pawns;
-    ///     this test documents the failure boundary when the Map precondition is violated.
+    ///     PawnCount mode requires a map to filter pawns and reports a missing map at the argument boundary.
     /// </summary>
     [Test]
     public void GetTargetWorkersCount_PawnCountMode_NullMapThrows()
@@ -211,11 +209,9 @@ public class GetTargetWorkersCountTests
             }
         };
 
-        // PawnCount mode calls GetFilteredPawns on the Map, which will throw NullReferenceException
-        // if Map is null (GetFilteredPawns passes the map to filter logic that dereferences it).
-        Action act = () => rule.GetTargetWorkersCount(null!, 10, 5);
+        Action act = () => rule.GetTargetWorkersCount(null, 10, 5);
 
-        act.Should().Throw<NullReferenceException>();
+        act.Should().ThrowExactly<ArgumentNullException>().WithParameterName("map");
     }
 
     /// <summary>
@@ -233,7 +229,7 @@ public class GetTargetWorkersCountTests
                 WorkTypeCountFactor = 0.1f
             }
         };
-        var result1 = rule1.GetTargetWorkersCount(null!, 0, 6);
+        var result1 = rule1.GetTargetWorkersCount(null, 0, 6);
         result1.Should().Be(1); // 0.1 * 6 = 0.6, rounded up to 1
 
         // Scenario: 20% of work types, 5 work types -> 1 worker
@@ -245,7 +241,7 @@ public class GetTargetWorkersCountTests
                 WorkTypeCountFactor = 0.2f
             }
         };
-        var result2 = rule2.GetTargetWorkersCount(null!, 0, 5);
+        var result2 = rule2.GetTargetWorkersCount(null, 0, 5);
         result2.Should().Be(1); // 0.2 * 5 = 1
     }
 
@@ -263,7 +259,7 @@ public class GetTargetWorkersCountTests
                 WorkTypeCountFactor = 1f
             }
         };
-        var result = rule.GetTargetWorkersCount(null!, 0, 0);
+        var result = rule.GetTargetWorkersCount(null, 0, 0);
         result.Should().Be(0);
     }
 }

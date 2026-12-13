@@ -81,10 +81,11 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
             foreach (var skill in relevantSkills)
             {
                 var max = maxLevels[skill];
+                var record = pawn.skills?.GetSkill(skill);
                 var levelTerm = max > 0
-                    ? LevelWeight * (pawn.skills.GetSkill(skill).Level / (float)max)
+                    ? LevelWeight * ((record?.Level ?? 0) / (float)max)
                     : 0f;
-                var learnTerm = LearnRateCoef * pawn.skills.GetSkill(skill).LearnRateFactor();
+                var learnTerm = LearnRateCoef * (record?.LearnRateFactor() ?? 0f);
                 bySkill[skill] = levelTerm + learnTerm;
             }
             scores[pawn] = bySkill;
@@ -172,7 +173,7 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
     /// <returns>The distinct lover/partner pawns, or an empty list.</returns>
     private static List<Pawn> GetLovers(Pawn pawn)
     {
-        return pawn.relations?.DirectRelations.Where(relation => new[]
+        return pawn.relations?.DirectRelations?.Where(relation => relation != null && new[]
         {
             PawnRelationDefOf.Fiance, PawnRelationDefOf.Lover, PawnRelationDefOf.Spouse
         }.Contains(relation.def)).Select(relation => relation.otherPawn).Distinct().ToList() ?? [];
@@ -185,7 +186,7 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
     private static List<SkillDef> GetRelevantSkills()
     {
         var skills = new HashSet<SkillDef>();
-        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading)
+        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading ?? [])
         {
             if (!workType.visible || workType.relevantSkills == null) continue;
             foreach (var skill in workType.relevantSkills)
@@ -196,6 +197,11 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
         return [.. skills];
     }
 
+    private static bool IsNightOwl(Pawn pawn)
+    {
+        return NightOwlTrait is { } trait && pawn.story?.traits?.HasTrait(trait) == true;
+    }
+
     /// <summary>
     ///     Periodically updates pawn work schedules according to the configured update frequency.
     /// </summary>
@@ -204,8 +210,8 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
         base.MapComponentTick();
         if (!WorkManagerMod.Settings.ManageWorkSchedule) return;
         if (!WorkManagerGameComponent.Instance!.ScheduleManagementEnabled) return;
-        if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused ||
-            (Find.TickManager.TicksGame & UpdateTickMask) != 0) return;
+        if (Find.TickManager is not { CurTimeSpeed: not TimeSpeed.Paused } tickManager ||
+            (tickManager.TicksGame & UpdateTickMask) != 0) return;
         var time = RimWorldTime.GetHomeTime();
         var hoursPassed = time - _scheduleUpdateTime;
         if (hoursPassed < 24f / WorkManagerMod.Settings.ScheduleUpdateFrequency) return;
@@ -229,10 +235,10 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
         try
         {
             _workers.Clear();
-            var allPawns = map.mapPawns.AllPawnsSpawned.Where(pawn =>
-                pawn.Faction == Faction.OfPlayer &&
-                pawn is { story: not null, timetable: not null, skills: not null } &&
-                !pawn.RaceProps.IsMechanoid).ToList();
+            if (map?.mapPawns?.AllPawnsSpawned is not { } spawnedPawns) return;
+            var allPawns = spawnedPawns.Where(pawn =>
+                pawn is { story: not null, timetable: not null, skills: not null, RaceProps.IsMechanoid: false } &&
+                pawn.Faction == Faction.OfPlayer).ToList();
 
             // Skills relevant to active (visible) work types.
             var relevantSkills = GetRelevantSkills();
@@ -244,12 +250,12 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
                 var max = 0;
                 foreach (var pawn in allPawns)
                 {
-                    var level = pawn.skills.GetSkill(skill).Level;
+                    var level = pawn.skills?.GetSkill(skill)?.Level ?? 0;
                     if (level > max) max = level;
                 }
                 maxLevels[skill] = max;
             }
-            var colonistCount = allPawns.Count(pawn => !pawn.story.traits.HasTrait(NightOwlTrait));
+            var colonistCount = allPawns.Count(pawn => !IsNightOwl(pawn));
             var nightOwlCount = allPawns.Count - colonistCount;
             var scheduled = allPawns
                 .Where(pawn => WorkManagerGameComponent.Instance!.GetPawnScheduleEnabled(pawn))
@@ -257,19 +263,20 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
 
             // Two independent groups: regular colonists and night owls.
             AssignGroup(
-                scheduled.Where(pawn => !pawn.story.traits.HasTrait(NightOwlTrait)).ToList(),
+                scheduled.Where(pawn => !IsNightOwl(pawn)).ToList(),
                 WorkManagerMod.Settings.ColonistWorkShifts!
                     .Where(shift => shift.PawnThreshold <= colonistCount).ToList(), relevantSkills,
                 maxLevels);
-            AssignGroup(scheduled.Where(pawn => pawn.story.traits.HasTrait(NightOwlTrait)).ToList(),
+            AssignGroup(scheduled.Where(IsNightOwl).ToList(),
                 WorkManagerMod.Settings.NightOwlWorkShifts!
                     .Where(shift => shift.PawnThreshold <= nightOwlCount).ToList(), relevantSkills,
                 maxLevels);
             foreach (var worker in _workers)
             {
+                if (worker.Key.timetable is not { } timetable) continue;
                 for (var hour = 0; hour < 24; hour++)
                 {
-                    worker.Key.timetable.SetAssignment(hour, worker.Value.GetTimeAssignment(hour));
+                    timetable.SetAssignment(hour, worker.Value.GetTimeAssignment(hour));
                 }
             }
         }

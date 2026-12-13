@@ -169,7 +169,7 @@ public class DedicatedWorkerSettingsTests
         };
         var combined = DedicatedWorkerSettings.Combine(main, fallback);
         combined.PawnCountFactor.Should().BeApproximately(1.2f, 0.001f);
-        combined.PawnCountFilter.Should().Be(filter);
+        RequiredTestValue.Get(combined.PawnCountFilter).Should().Be(filter);
     }
 
     /// <summary>

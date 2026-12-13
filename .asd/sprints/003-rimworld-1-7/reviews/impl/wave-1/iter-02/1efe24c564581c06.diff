@@ -1,0 +1,2320 @@
+diff --git a/.asd/sprints/003-rimworld-1-7/test-plan.entry-01.md b/.asd/sprints/003-rimworld-1-7/test-plan.entry-01.md
+new file mode 100644
+index 0000000..4789629
+--- /dev/null
++++ b/.asd/sprints/003-rimworld-1-7/test-plan.entry-01.md
+@@ -0,0 +1,45 @@
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| AC-1, AC-2: versioned payload and build | A wrong target changes an old payload or ships the wrong configuration | Static comparison and both solution builds | none | Compare all 1.1–1.6 paths to base, inspect 1.7 metadata and build output, and check Release is the shipped assembly. |
++| AC-3, AC-4: framework, runner and dependency versions | Assembly resolution or discovery can fail after the target change | Keep suite, run coverage collector, inspect payload and compare actual game modules | keep | Every test shares the target and runner; running the full suite checks the migration without duplicating discovery assertions. The isolated game verifies actual loaded dependencies. |
++| AC-5: locales | A missing key, invalid XML or mismatched format slot breaks localized controls | Static XML, key and placeholder comparison | none | The orchestrator's comparison covers all locales and verifies the intended fallback without a new code fixture. |
++| AC-6: startup and live behavior | Host patching, loading and game UI can fail even with a green managed test suite | Isolated required and optional profiles with startup logs; live controls and ordinary priority update | none | Startup and assembly identities come from the game logs. UI behavior requires the real game. |
++| AC-7: minimum skill | An off-by-one or a bypass gives an unqualified pawn priority | Focused updater behavior cases | add | No existing updater test. Cover disabled threshold, skilled work below and at the boundary, unskilled work, and dedicated day and hourly assignment with fallback as well as a representative non-dedicated path. Trace remaining call sites that share the eligibility rule. |
++| AC-7: safety valve and raw filters | A disallowed or unmanaged qualified pawn suppresses the waiver, or the waiver admits a blocked pawn | Focused updater behavior cases | add | The needs suite covers the rule itself. Exercise assignments where no qualified eligible pawn exists, with the valve off and on, and where an eligible qualified pawn prevents the waiver. Include a needs-blocked or raw-filtered candidate in fallback. |
++| AC-8: awake coverage | A sleeping pawn counts toward coverage, the default changes assignment, or a stale hour is used | Dedicated assignment behavior and live verification | add | Exercise default behavior, awake alternative and no eligible awake pawn in daily and current-hour paths. Confirm normal update timing, shifts and timetables in the real game. |
++| AC-9: dedicated assignments | An unmanaged pawn with no manual priority suppresses day fallback or skews ranking, or legitimate manual coverage is lost or counted twice | Dedicated assignment regression cases | add | Reproduce confirmed fallback and normalization defects and apply equivalent fail-first mutations. Verify manual coverage by hour and managed-worker counting. A synthetic regression does not reproduce the historical save. |
++| AC-10: Schedule Everything settings and ownership | Disabled provider choices remain or filtering hides unrelated choices or alters saved schedules | Focused selector boundary plus real-provider verification | add | Check fail-open behavior when optional data is unavailable, explicit disabled and enabled entries and unrelated definitions with a matching key where constructible without live global state. The live provider is required to verify reflection, setting changes and saved shifts end to end. |
++| AC-11: warning gate | Formatting or inspection fails under the wrong MSBuild, or a migration weakens tests | Configured lint, inspection and review of changed assertions | keep | Inspect the SARIF warning and error levels and verify the configured SDK toolset. Retain all existing assertions. |
++| AC-11: cold inspection and packaged output | A cached analysis misses warnings, or the analyzer's Debug build replaces the shipped Release binaries | Run the configured cold inspection, seed a real null warning, and compare the shipped DLL and XML by SHA-256 | none | The analyzer checks the full solution with its shared settings. Its build output goes to a separate directory. FluentAssertions 7.2.2 return contracts are described for the verified members, while nullable game values remain checked. |
++| AC-6: Work Tab package continuity | The continuation loads but skips WorkManager compatibility because it has a new package ID | Inspect metadata, exercise the installed Work Tab and retain the hourly-input fixture | keep | Both package IDs appear in `loadAfter`. In RimWorld 1.7.5028 with the available optional mods active, WorkManager's ordinary update restored the Cook priority from 3 to 4 with scheduled priorities enabled. The existing `ScheduledDedication_RespectsManualWorkTabPriorityOnlyForCoveredHour` case covers the separate hourly read decision. |
++| AC-7, AC-8: safety valve eligibility | An ineligible qualified worker suppresses the waiver | Focused updater behavior cases | add | The prior cases exercised wakefulness and the waiver individually. Cover the current and future shift boundaries together with the waiver, and the adverse work filters when dedication is off. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedFallback_RequiresMinimumSkillInclusively` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation compare with `>` instead of `>=`: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedFallback_RequiresMinimumSkillInclusively` → exit 1, `DedicatedFallback_RequiresMinimumSkillInclusively(False) and (True)`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:CommonWork_MinimumSkillAppliesOnlyWhenEnabledAndSkilled` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation bypass the minimum-skill wrapper in common assignments: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~CommonWork_MinimumSkillAppliesOnlyWhenEnabledAndSkilled` → exit 1, `CommonWork_MinimumSkillAppliesOnlyWhenEnabledAndSkilled(True,True,False)`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedSafetyValve_RespectsWorkerFilterAndManagement` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation let unmanaged workers satisfy the threshold; independently let day fallback select from all capable workers: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedSafetyValve_RespectsWorkerFilterAndManagement` → exit 1, `DedicatedSafetyValve_RespectsWorkerFilterAndManagement(False,True) and (True,True) for the first mutation; (False,False) and (False,True) for the second`; runs: 2. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedSafetyValve_QualifiedCandidatePreventsWaiver` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation waive the threshold when a qualified worker exists: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedSafetyValve_QualifiedCandidatePreventsWaiver` → exit 1, `DedicatedSafetyValve_QualifiedCandidatePreventsWaiver(False) and (True)`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:AwakeDedication_UsesCurrentStateOnEachAssignment` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation ignore awake state: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~AwakeDedication_UsesCurrentStateOnEachAssignment` → exit 1, `AwakeDedication_UsesCurrentStateOnEachAssignment(False) and (True)`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:AwakeDedication_DoesNotFilterFutureShift` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation require awake for every future hour: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~AwakeDedication_DoesNotFilterFutureShift` → exit 1, `AwakeDedication_DoesNotFilterFutureShift`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ScheduledDedication_UnmanagedScheduleDoesNotPreventDayFallback` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation include unmanaged schedules in detection of a workable hour (pre-fix behavior): `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ScheduledDedication_UnmanagedScheduleDoesNotPreventDayFallback` → exit 1, `ScheduledDedication_UnmanagedScheduleDoesNotPreventDayFallback`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedRanking_UnmanagedPawnDoesNotChangeManagedWinner` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation normalize scores across all pawns, then exclude unmanaged pawns from selection (pre-fix behavior): `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedRanking_UnmanagedPawnDoesNotChangeManagedWinner` → exit 1, `DedicatedRanking_UnmanagedPawnDoesNotChangeManagedWinner(False) and (True)`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ScheduledDedication_RespectsManualWorkTabPriorityOnlyForCoveredHour` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation look up the aggregate WorkTab priority instead of the scheduled hour: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ScheduledDedication_RespectsManualWorkTabPriorityOnlyForCoveredHour` → exit 1, `ScheduledDedication_RespectsManualWorkTabPriorityOnlyForCoveredHour(8,False)`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ScheduledDedication_DoesNotCountPreviousPriorityForManagedPawn` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation count managed pawns' prior priorities as manual coverage: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ScheduledDedication_DoesNotCountPreviousPriorityForManagedPawn` → exit 1, `ScheduledDedication_DoesNotCountPreviousPriorityForManagedPawn`; runs: 1. |
++| `Source/WorkManager.Tests/ScheduleEverythingTests.cs:ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments` | `git grep -n -E 'ScheduleEverything\|GetVisibleAssignments\|IsAssignmentVisible' 5a64627 -- Source/WorkManager.Tests`: no test of the selector. | Mutation invert package ownership guard: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments` → exit 1, `ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments("DisabledWork","Mazo.Schedules",False), ("DisabledWork","example.OtherScheduleMod",True), and ("DisabledWork",null,True)`; runs: 1. |
++| `Source/WorkManager.Tests/ScheduleEverythingTests.cs:MissingProvider_LeavesAllChoicesAvailable` | `git grep -n -E 'ScheduleEverything\|GetVisibleAssignments\|IsAssignmentVisible' 5a64627 -- Source/WorkManager.Tests`: no test of the selector. | Mutation return an empty list when the provider is absent: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~MissingProvider_LeavesAllChoicesAvailable` → exit 1, `MissingProvider_LeavesAllChoicesAvailable`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedSafetyValve_QualifiedSleeperCannotBlockAwakeWorker` | At `f4f998c`, the existing awake cases omit the skill threshold and the existing valve cases omit the awake option. | Pre-fix updater from `df1b5c5^`: `dotnet test Source/WorkManager.slnx --filter "FullyQualifiedName~DedicatedSafetyValve_QualifiedSleeperCannotBlockAwakeWorker\|FullyQualifiedName~SkillAssignmentSafetyValve_IneligibleQualifiedWorkerCannotBlockSuitableWorker" --logger "console;verbosity=normal"` → exit 1, `DedicatedSafetyValve_QualifiedSleeperCannotBlockAwakeWorker(False)` and `(True)`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedSafetyValve_FutureShiftKeepsQualifiedSleeperEligible` | At `f4f998c`, the existing future-hour case has one sleeping worker and leaves the threshold off. Its result cannot show whether future planning improperly waives the threshold for a competing worker. | Mutation apply wakefulness to all 24 hours when enabled: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedSafetyValve_FutureShiftKeepsQualifiedSleeperEligible --logger "console;verbosity=normal"` → exit 1, `DedicatedSafetyValve_FutureShiftKeepsQualifiedSleeperEligible`; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:SkillAssignmentSafetyValve_IneligibleQualifiedWorkerCannotBlockSuitableWorker` | `git grep -n AssignWorkersBySkill f4f998c -- Source/WorkManager.Tests` finds no test of this assignment path. | The same pre-fix run above exited 1 for `SkillAssignmentSafetyValve_IneligibleQualifiedWorkerCannotBlockSuitableWorker(False)` and `(True)`; runs: 1 (shared). |
++| `Source/WorkManager.Tests/GetTargetWorkersCountTests.cs:GetTargetWorkersCount_PawnCountMode_NullMapThrows` (extended) | The previous assertion expected an incidental `NullReferenceException` and did not verify the map parameter. Other modes already have null-map coverage. | `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~GetTargetWorkersCount_PawnCountMode_NullMapThrows --logger "console;verbosity=normal"` → exit 1 for `GetTargetWorkersCount_PawnCountMode_NullMapThrows` with pre-fix `b8b7f02^` code (`NullReferenceException`) and with the guard's parameter changed to `wrongArgument`; runs: 2. |
++
++Each mutation ran in a scratch source copy and was restored there. No production files were changed in the shared checkout.
+diff --git a/.asd/sprints/003-rimworld-1-7/test-plan.md b/.asd/sprints/003-rimworld-1-7/test-plan.md
+index dfa0dc7..01fda1a 100644
+--- a/.asd/sprints/003-rimworld-1-7/test-plan.md
++++ b/.asd/sprints/003-rimworld-1-7/test-plan.md
+@@ -11,21 +11,17 @@ responsibility:
+ | Entry | HEAD analysed | Scope |
+ |---|---|---|
+ | 1 | 1a5d140b | full change surface |
++| 2 | 5c1bce82 | delta since entry 1 |
+ 
+ ## Risk → check decisions
+ 
+ | Change | Material risk | Chosen check | Decision | Reason |
+ |---|---|---|---|---|
+-| AC-1, AC-2: versioned payload and build | A wrong target changes an old payload or ships the wrong configuration | Static comparison and both solution builds | none | Compare all 1.1–1.6 paths to base, inspect 1.7 metadata and build output, and check Release is the shipped assembly. |
+-| AC-3, AC-4: framework, runner and dependency versions | Assembly resolution or discovery can fail after the target change | Keep suite, run coverage collector, inspect payload and compare actual game modules | keep | Every test shares the target and runner; running the full suite checks the migration without duplicating discovery assertions. The isolated game verifies actual loaded dependencies. |
+-| AC-5: locales | A missing key, invalid XML or mismatched format slot breaks localized controls | Static XML, key and placeholder comparison | none | The orchestrator's comparison covers all locales and verifies the intended fallback without a new code fixture. |
+-| AC-6: startup and live behavior | Host patching, loading and game UI can fail even with a green managed test suite | Isolated required and optional profiles with startup logs; live controls and ordinary priority update | none | Startup and assembly identities come from the game logs. UI behavior requires the real game. |
+-| AC-7: minimum skill | An off-by-one or a bypass gives an unqualified pawn priority | Focused updater behavior cases | add | No existing updater test. Cover disabled threshold, skilled work below and at the boundary, unskilled work, and dedicated day and hourly assignment with fallback as well as a representative non-dedicated path. Trace remaining call sites that share the eligibility rule. |
+-| AC-7: safety valve and raw filters | A disallowed or unmanaged qualified pawn suppresses the waiver, or the waiver admits a blocked pawn | Focused updater behavior cases | add | The needs suite covers the rule itself. Exercise assignments where no qualified eligible pawn exists, with the valve off and on, and where an eligible qualified pawn prevents the waiver. Include a needs-blocked or raw-filtered candidate in fallback. |
+-| AC-8: awake coverage | A sleeping pawn counts toward coverage, the default changes assignment, or a stale hour is used | Dedicated assignment behavior and live verification | add | Exercise default behavior, awake alternative and no eligible awake pawn in daily and current-hour paths. Confirm normal update timing, shifts and timetables in the real game. |
+-| AC-9: dedicated assignments | An unmanaged pawn with no manual priority suppresses day fallback or skews ranking, or legitimate manual coverage is lost or counted twice | Dedicated assignment regression cases | add | Reproduce confirmed fallback and normalization defects and apply equivalent fail-first mutations. Verify manual coverage by hour and managed-worker counting. A synthetic regression does not reproduce the historical save. |
+-| AC-10: Schedule Everything settings and ownership | Disabled provider choices remain or filtering hides unrelated choices or alters saved schedules | Focused selector boundary plus real-provider verification | add | Check fail-open behavior when optional data is unavailable, explicit disabled and enabled entries and unrelated definitions with a matching key where constructible without live global state. The live provider is required to verify reflection, setting changes and saved shifts end to end. |
+-| AC-11: warning gate | Formatting or inspection fails under the wrong MSBuild, or a migration weakens tests | Configured lint, inspection and review of changed assertions | keep | Inspect the SARIF warning and error levels and verify the configured SDK toolset. Retain all existing assertions. |
++| AC-2, AC-4, AC-11: single .NET 10 test path and cold analysis | Removing the intermediate resolver might break discovery. An incorrect dependency annotation might hide real null warnings. | Full suite, configured lint/build and cold SARIF with a real-null control | keep | Every fixture shares the runner and assertion contracts. The review-fix exit-status control confirms that actual nullable game input still fails inspection. |
++| AC-1, AC-6: package metadata and Work Tab compatibility | The fork can start without WorkManager's patches or hourly integration | Compare metadata, keep the hourly-input fixture and use the accepted isolated game evidence | keep | Startup and priority writes depend on the actual optional mod; reflection doubles would omit that interface. |
++| AC-7, AC-8: assignment-specific waiver | An asleep or unsuitable high-skilled worker suppresses a waiver, or the current sleep state contaminates future assignments | Keep the five fail-first cases added during review | keep | Existing review-fix tests cover both dedicated modes, the future shift and both non-dedicated filters. |
++| AC-4: missing game/API data | Guard placement changes a valid assignment, crashes on absent game state or makes absent arguments silently succeed | Keep the PawnCount boundary case, both suites' original assertions, and the isolated startup/in-game results | keep | PawnCount checks the exact new failure contract; other modes check that null is still accepted. The UI, asset resolution and runtime patches require the actual game. |
++| AC-10: Schedule Everything missing definition name | A provider-owned entry without a name causes the dictionary lookup to throw and disables filtering for the whole selector | Extend the existing provider-boundary matrix | add | Hide only provider entries named and explicitly disabled by its settings. Keep the unnamed entry visible without interrupting filtering of the other entries. The prior matrix covers only named entries. |
+ 
+ ## Removed tests
+ 
+@@ -36,37 +32,30 @@ responsibility:
+ 
+ | Test | Gap proof | Regression proof |
+ |---|---|---|
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedFallback_RequiresMinimumSkillInclusively` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation compare with `>` instead of `>=`: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedFallback_RequiresMinimumSkillInclusively` → exit 1, `DedicatedFallback_RequiresMinimumSkillInclusively(False) and (True)`; runs: 1. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:CommonWork_MinimumSkillAppliesOnlyWhenEnabledAndSkilled` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation bypass the minimum-skill wrapper in common assignments: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~CommonWork_MinimumSkillAppliesOnlyWhenEnabledAndSkilled` → exit 1, `CommonWork_MinimumSkillAppliesOnlyWhenEnabledAndSkilled(True,True,False)`; runs: 1. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedSafetyValve_RespectsWorkerFilterAndManagement` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation let unmanaged workers satisfy the threshold; independently let day fallback select from all capable workers: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedSafetyValve_RespectsWorkerFilterAndManagement` → exit 1, `DedicatedSafetyValve_RespectsWorkerFilterAndManagement(False,True) and (True,True) for the first mutation; (False,False) and (False,True) for the second`; runs: 2. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedSafetyValve_QualifiedCandidatePreventsWaiver` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation waive the threshold when a qualified worker exists: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedSafetyValve_QualifiedCandidatePreventsWaiver` → exit 1, `DedicatedSafetyValve_QualifiedCandidatePreventsWaiver(False) and (True)`; runs: 1. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:AwakeDedication_UsesCurrentStateOnEachAssignment` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation ignore awake state: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~AwakeDedication_UsesCurrentStateOnEachAssignment` → exit 1, `AwakeDedication_UsesCurrentStateOnEachAssignment(False) and (True)`; runs: 1. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:AwakeDedication_DoesNotFilterFutureShift` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation require awake for every future hour: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~AwakeDedication_DoesNotFilterFutureShift` → exit 1, `AwakeDedication_DoesNotFilterFutureShift`; runs: 1. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ScheduledDedication_UnmanagedScheduleDoesNotPreventDayFallback` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation include unmanaged schedules in detection of a workable hour (pre-fix behavior): `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ScheduledDedication_UnmanagedScheduleDoesNotPreventDayFallback` → exit 1, `ScheduledDedication_UnmanagedScheduleDoesNotPreventDayFallback`; runs: 1. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:DedicatedRanking_UnmanagedPawnDoesNotChangeManagedWinner` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation normalize scores across all pawns, then exclude unmanaged pawns from selection (pre-fix behavior): `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~DedicatedRanking_UnmanagedPawnDoesNotChangeManagedWinner` → exit 1, `DedicatedRanking_UnmanagedPawnDoesNotChangeManagedWinner(False) and (True)`; runs: 1. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ScheduledDedication_RespectsManualWorkTabPriorityOnlyForCoveredHour` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation look up the aggregate WorkTab priority instead of the scheduled hour: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ScheduledDedication_RespectsManualWorkTabPriorityOnlyForCoveredHour` → exit 1, `ScheduledDedication_RespectsManualWorkTabPriorityOnlyForCoveredHour(8,False)`; runs: 1. |
+-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ScheduledDedication_DoesNotCountPreviousPriorityForManagedPawn` | `git grep -n -E 'WorkPriorityUpdater\|AssignDedicatedWorkers\|AssignCommonWork' 5a64627 -- Source/WorkManager.Tests`: no test of the updater. | Mutation count managed pawns' prior priorities as manual coverage: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ScheduledDedication_DoesNotCountPreviousPriorityForManagedPawn` → exit 1, `ScheduledDedication_DoesNotCountPreviousPriorityForManagedPawn`; runs: 1. |
+-| `Source/WorkManager.Tests/ScheduleEverythingTests.cs:ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments` | `git grep -n -E 'ScheduleEverything\|GetVisibleAssignments\|IsAssignmentVisible' 5a64627 -- Source/WorkManager.Tests`: no test of the selector. | Mutation invert package ownership guard: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments` → exit 1, `ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments("DisabledWork","Mazo.Schedules",False), ("DisabledWork","example.OtherScheduleMod",True), and ("DisabledWork",null,True)`; runs: 1. |
+-| `Source/WorkManager.Tests/ScheduleEverythingTests.cs:MissingProvider_LeavesAllChoicesAvailable` | `git grep -n -E 'ScheduleEverything\|GetVisibleAssignments\|IsAssignmentVisible' 5a64627 -- Source/WorkManager.Tests`: no test of the selector. | Mutation return an empty list when the provider is absent: `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~MissingProvider_LeavesAllChoicesAvailable` → exit 1, `MissingProvider_LeavesAllChoicesAvailable`; runs: 1. |
+-
+-Each mutation ran in a scratch source copy and was restored there. No production files were changed in the shared checkout.
++| `Source/WorkManager.Tests/ScheduleEverythingTests.cs:ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments` (extended) | The matrix at `72815bc` covers named provider, unlisted and foreign options only. Removing the null-name guard left the five existing cases green. | Mutation remove the null-name guard before the provider dictionary lookup. `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments --logger "console;verbosity=normal"` → exit 1 for `ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments(null,"Mazo.Schedules",True)` with `ArgumentNullException` for `key`. The same run passed the five existing cases; runs: 1. |
+ 
+ ## Suite run
+ 
+ - Command: `dotnet test Source/WorkManager.slnx`
+ - Scope: full
+-- Scope evidence: The shared target, project references and VSTest runtime affect the whole test project. The run used no filter and took its sources from an archive of the checked commit so Debug output could not overwrite the shipped DLL.
+-- Result: pass — exit 0, 160 passed, 0 failed, 0 skipped.
+-- Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` and `dotnet build Source/WorkManager.slnx -c Release` exited 0 against the same archive. The build reported 0 warnings and 0 errors.
+-- ReSharper InspectCode: pass — SDK MSBuild 18.9 from .NET SDK 10.0.405, run from the project checkout with the configured `--build` and an isolated MSBuild `OutputPath`. The SARIF contained 0 warnings and 0 errors, and the shared 1.7 DLL hash matched before and after analysis.
+-- HEAD: bf2654dae4c412f2180188a11a25c9ef4125e7e6
++- Scope evidence: Removing the legacy resolver and changing the shared assertion analysis affect all fixtures. The safety valve selects a full suite after the single provider case was added. The archived checkout isolates Debug output from the shipped assembly.
++- Result: pass — exit 0, 166 passed, 0 failed, 0 skipped.
++- Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` and `dotnet build Source/WorkManager.slnx -c Release` exited 0 in the same source copy. The build reported 0 warnings and 0 errors.
++- ReSharper InspectCode: pass — `powershell -NoProfile -File scripts\run-resharper.ps1 -Command inspectcode` exited 0 with a fresh cache, shared settings, and SDK MSBuild 18.9 (.NET SDK 10.0.405). SARIF contained 0 warnings, 0 errors and 8 notes.
++- Artifact preservation: the Release files archived from the checked commit retained their SHA-256 values after cold InspectCode. DLL: `B3A7C9BBC94EEB93781B8C00B8FAEF9D87296BE27ED1A99C58E602AA4D6868B9`; XML: `00C50BBD5C2D96631E5F26F8B54EE275F2B48034B372ED9E5FEC42C59B4D432B`.
++- ReSharper seeded violation: in scratch, removed the explicit guards for `lower.Pawn.jobs.curDriver` in `AwakeDedication_UsesCurrentStateOnEachAssignment`. The same configured command exited 1 with two `PossibleNullReferenceException` warnings on that access while the FluentAssertions return annotations were active. The source change was restored. The earlier capture-warning seed also exited 1 with `AccessToModifiedClosure`.
++- Regression rerun: the five skill-waiver cases added during review still failed against the two scratch variants recorded above.
++- HEAD: b00379fa5baccee4f205488447a518869cab298c
++- Test project line delta: +569/−145 (net +424), measured with `git diff --numstat f579e13...b00379f -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
++- Pre-strategy, entry 2: `dotnet test Source/WorkManager.slnx` at `72815bc11d4b82799066825e3d6f1c138f222bcd` exited 0 with 165 passed, 0 failed, 0 skipped. The shared .NET 10 runner and assertion contracts put every existing fixture in the impacted set.
++- Defect triage: the checks found no new code defect or acceptance deviation.
+ 
+ Pre-strategy evidence at `5a6462754d9067ecca198154a2c5495dc77856b2`:
+ 
+ - `dotnet test Source/WorkManager.slnx` exited 0 with 134 passed, 0 failed, 0 skipped. The shared target and test project put every existing fixture in scope.
+ - `dotnet test Source/WorkManager.slnx --collect "Code Coverage" --results-directory .asd/tmp/003-coverage` exited 0 with 134 passed, 0 failed, 0 skipped and a `.coverage` attachment. Uses Microsoft.CodeCoverage 18.13.0 from Microsoft.NET.Test.Sdk and the VSTest host.
+ - Both checks used the installed RimWorld 1.7 references and sibling Common 1.7.
+-- Line delta: tests +0/−0 (net 0); other +4255/−158 (net 4097)
++- Line delta: tests +0/−0 (net 0); other +4753/−490 (net 4263)
+ 
+ ## Defects
+ 
+diff --git a/1.7/Assemblies/LordKuper.WorkManager.dll b/1.7/Assemblies/LordKuper.WorkManager.dll
+index adaa627..38b6c23 100644
+Binary files a/1.7/Assemblies/LordKuper.WorkManager.dll and b/1.7/Assemblies/LordKuper.WorkManager.dll differ
+diff --git a/1.7/Assemblies/LordKuper.WorkManager.xml b/1.7/Assemblies/LordKuper.WorkManager.xml
+index 0ceb5bf..dd8d5a5 100644
+--- a/1.7/Assemblies/LordKuper.WorkManager.xml
++++ b/1.7/Assemblies/LordKuper.WorkManager.xml
+@@ -1860,13 +1860,16 @@
+             <summary>
+                 Calculates the target number of workers based on the current dedicated worker mode and relevant parameters.
+             </summary>
+-            <param name="map">The map context used to filter pawns when calculating the worker count in certain modes.</param>
++            <param name="map">The map required by pawn-count mode to filter eligible pawns.</param>
+             <param name="capablePawnCount">The number of pawns capable of performing work, used in ratio-based calculations.</param>
+             <param name="dedicatedWorkTypesCount">The number of dedicated work types, used in work type-based calculations.</param>
+             <returns>
+                 The calculated target number of workers based on the selected <see cref="T:LordKuper.WorkManager.DedicatedWorkerMode" /> and the provided
+                 parameters.
+             </returns>
++            <exception cref="T:System.ArgumentNullException">
++                Thrown if pawn-count mode is selected and <paramref name="map" /> is null.
++            </exception>
+             <exception cref="T:System.ArgumentOutOfRangeException">
+                 Thrown if the <see cref="T:LordKuper.WorkManager.DedicatedWorkerMode" /> is set to an unsupported
+                 value.
+@@ -2365,6 +2368,10 @@
+                 Assigns dedicated workers for a single rule using the legacy day-level selection:
+                 picks the highest-scoring workers for the whole day, ignoring schedules.
+             </summary>
++            <remarks>
++                The legacy fallback can override the worker filter. Enabling a minimum skill limits that fallback
++                to otherwise allowed workers, including when the safety valve waives the skill threshold.
++            </remarks>
+             <param name="rule">The work type assignment rule being satisfied.</param>
+             <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
+         </member>
+@@ -2494,6 +2501,7 @@
+                 each working hour is covered by the most suitable workers available at that time. When fewer
+                 than the target good workers are on the clock, allowed-but-bad workers of that hour are used
+                 as a fail-safe. Manual workers count toward coverage only during their working hours.
++                The skill waiver checks who can work each hour, with wakefulness required for the current hour only.
+             </remarks>
+             <param name="rule">The work type assignment rule being satisfied.</param>
+             <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
+diff --git a/About/About.xml b/About/About.xml
+index 617fa1b..eae13bd 100644
+--- a/About/About.xml
++++ b/About/About.xml
+@@ -40,7 +40,9 @@
+ 		<li>brrainz.harmony</li>
+ 		<li>LordKuper.Common</li>
+ 		<li>fluffy.worktab</li>
++		<li>mbesh.WorkTab</li>
+ 		<li>notfood.MoreThanCapable</li>
++		<li>void.MoreThanCapable</li>
+ 		<li>Lauriichan.PriorityMaster</li>
+ 		<li>vanillaexpanded.skills</li>
+ 	</loadAfter>
+diff --git a/Source/WorkManager.Tests/DedicatedWorkerSettingsTests.cs b/Source/WorkManager.Tests/DedicatedWorkerSettingsTests.cs
+index f5b9df9..0344e41 100644
+--- a/Source/WorkManager.Tests/DedicatedWorkerSettingsTests.cs
++++ b/Source/WorkManager.Tests/DedicatedWorkerSettingsTests.cs
+@@ -169,7 +169,7 @@ public class DedicatedWorkerSettingsTests
+         };
+         var combined = DedicatedWorkerSettings.Combine(main, fallback);
+         combined.PawnCountFactor.Should().BeApproximately(1.2f, 0.001f);
+-        combined.PawnCountFilter.Should().Be(filter);
++        RequiredTestValue.Get(combined.PawnCountFilter).Should().Be(filter);
+     }
+ 
+     /// <summary>
+@@ -310,4 +310,4 @@ public class DedicatedWorkerSettingsTests
+     private const float CapablePawnRatioFactorMax = DedicatedWorkerSettings.CapablePawnRatioFactorMax;
+     private const float PawnCountFactorMin = DedicatedWorkerSettings.PawnCountFactorMin;
+     private const float PawnCountFactorMax = DedicatedWorkerSettings.PawnCountFactorMax;
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager.Tests/ExternalAnnotations/FluentAssertions.xml b/Source/WorkManager.Tests/ExternalAnnotations/FluentAssertions.xml
+new file mode 100644
+index 0000000..72d2a52
+--- /dev/null
++++ b/Source/WorkManager.Tests/ExternalAnnotations/FluentAssertions.xml
+@@ -0,0 +1,36 @@
++<assembly name="FluentAssertions, Version=7.2.2.0">
++  <!-- Nullability contracts for results verified against FluentAssertions 7.2.2. -->
++  <member name="M:FluentAssertions.AssertionExtensions.Should(System.Action)">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.AssertionExtensions.Should(System.Boolean)">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.AssertionExtensions.Should(System.Int32)">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.AssertionExtensions.Should(System.Nullable{System.Boolean})">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.AssertionExtensions.Should(System.Object)">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.AssertionExtensions.Should(System.Single)">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.AssertionExtensions.Should(System.String)">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.AssertionExtensions.Should``1(System.Collections.Generic.IEnumerable{``0})">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.EnumAssertionsExtensions.Should``1(System.Nullable{``0})">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.Specialized.DelegateAssertions`2.ThrowExactly``1(System.String,System.Object[])">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++  <member name="M:FluentAssertions.Specialized.DelegateAssertions`2.Throw``1(System.String,System.Object[])">
++    <attribute ctor="M:JetBrains.Annotations.NotNullAttribute.#ctor" />
++  </member>
++</assembly>
+diff --git a/Source/WorkManager.Tests/GetTargetWorkersCountTests.cs b/Source/WorkManager.Tests/GetTargetWorkersCountTests.cs
+index ebc832f..1d35c55 100644
+--- a/Source/WorkManager.Tests/GetTargetWorkersCountTests.cs
++++ b/Source/WorkManager.Tests/GetTargetWorkersCountTests.cs
+@@ -29,7 +29,7 @@ public class GetTargetWorkersCountTests
+         };
+ 
+         // Pass null map (not used in Constant mode), arbitrary capable pawn count, arbitrary work type count
+-        var result = rule.GetTargetWorkersCount(null!, 10, 5);
++        var result = rule.GetTargetWorkersCount(null, 10, 5);
+         result.Should().Be(expected);
+     }
+ 
+@@ -51,7 +51,7 @@ public class GetTargetWorkersCountTests
+                 WorkTypeCountFactor = factor
+             }
+         };
+-        var result = rule.GetTargetWorkersCount(null!, 0, workTypeCount);
++        var result = rule.GetTargetWorkersCount(null, 0, workTypeCount);
+         result.Should().Be(expected);
+     }
+ 
+@@ -74,7 +74,7 @@ public class GetTargetWorkersCountTests
+                 CapablePawnRatioFactor = factor
+             }
+         };
+-        var result = rule.GetTargetWorkersCount(null!, capablePawnCount, workTypeCount);
++        var result = rule.GetTargetWorkersCount(null, capablePawnCount, workTypeCount);
+         result.Should().Be(expected);
+     }
+ 
+@@ -93,7 +93,7 @@ public class GetTargetWorkersCountTests
+                 CapablePawnRatioFactor = 1f
+             }
+         };
+-        var result1 = rule1.GetTargetWorkersCount(null!, 30, 6);
++        var result1 = rule1.GetTargetWorkersCount(null, 30, 6);
+         result1.Should().Be(5); // 1 * (30 / 6) = 5
+ 
+         // Scenario: 0.5 ratio factor, 20 capable pawns, 10 work types -> 1 worker
+@@ -105,7 +105,7 @@ public class GetTargetWorkersCountTests
+                 CapablePawnRatioFactor = 0.5f
+             }
+         };
+-        var result2 = rule2.GetTargetWorkersCount(null!, 20, 10);
++        var result2 = rule2.GetTargetWorkersCount(null, 20, 10);
+         result2.Should().Be(1); // 0.5 * (20 / 10) = 1
+     }
+ 
+@@ -129,7 +129,7 @@ public class GetTargetWorkersCountTests
+         // With 0 work types: capablePawnCount / 0 = infinity (float)
+         // Mathf.CeilToInt(infinity) = int.MinValue
+         // This is an edge case from invalid input (production validates inputs elsewhere)
+-        var result = rule.GetTargetWorkersCount(null!, 10, 0);
++        var result = rule.GetTargetWorkersCount(null, 10, 0);
+ 
+         // Document the actual behavior (not ideal, but not tested elsewhere)
+         result.Should().Be(int.MinValue);
+@@ -152,7 +152,7 @@ public class GetTargetWorkersCountTests
+         };
+ 
+         // Should return same result regardless of map (null or otherwise)
+-        var resultWithNull = rule.GetTargetWorkersCount(null!, 5, 3);
++        var resultWithNull = rule.GetTargetWorkersCount(null, 5, 3);
+         resultWithNull.Should().Be(2);
+     }
+ 
+@@ -170,8 +170,8 @@ public class GetTargetWorkersCountTests
+                 ConstantWorkerCount = 5
+             }
+         };
+-        var result1 = rule.GetTargetWorkersCount(null!, 100, 1);
+-        var result2 = rule.GetTargetWorkersCount(null!, 1, 100);
++        var result1 = rule.GetTargetWorkersCount(null, 100, 1);
++        var result2 = rule.GetTargetWorkersCount(null, 1, 100);
+         result1.Should().Be(5);
+         result2.Should().Be(5);
+     }
+@@ -189,14 +189,12 @@ public class GetTargetWorkersCountTests
+                 Mode = null
+             }
+         };
+-        var result = rule.GetTargetWorkersCount(null!, 10, 5);
++        var result = rule.GetTargetWorkersCount(null, 10, 5);
+         result.Should().Be(0);
+     }
+ 
+     /// <summary>
+-    ///     Tests that GetTargetWorkersCount throws when called with a PawnCount mode and null Map.
+-    ///     PawnCount mode requires a live Map instance and game context to filter pawns;
+-    ///     this test documents the failure boundary when the Map precondition is violated.
++    ///     PawnCount mode requires a map to filter pawns and reports a missing map at the argument boundary.
+     /// </summary>
+     [Test]
+     public void GetTargetWorkersCount_PawnCountMode_NullMapThrows()
+@@ -211,11 +209,9 @@ public class GetTargetWorkersCountTests
+             }
+         };
+ 
+-        // PawnCount mode calls GetFilteredPawns on the Map, which will throw NullReferenceException
+-        // if Map is null (GetFilteredPawns passes the map to filter logic that dereferences it).
+-        Action act = () => rule.GetTargetWorkersCount(null!, 10, 5);
++        Action act = () => rule.GetTargetWorkersCount(null, 10, 5);
+ 
+-        act.Should().Throw<NullReferenceException>();
++        act.Should().ThrowExactly<ArgumentNullException>().WithParameterName("map");
+     }
+ 
+     /// <summary>
+@@ -233,7 +229,7 @@ public class GetTargetWorkersCountTests
+                 WorkTypeCountFactor = 0.1f
+             }
+         };
+-        var result1 = rule1.GetTargetWorkersCount(null!, 0, 6);
++        var result1 = rule1.GetTargetWorkersCount(null, 0, 6);
+         result1.Should().Be(1); // 0.1 * 6 = 0.6, rounded up to 1
+ 
+         // Scenario: 20% of work types, 5 work types -> 1 worker
+@@ -245,7 +241,7 @@ public class GetTargetWorkersCountTests
+                 WorkTypeCountFactor = 0.2f
+             }
+         };
+-        var result2 = rule2.GetTargetWorkersCount(null!, 0, 5);
++        var result2 = rule2.GetTargetWorkersCount(null, 0, 5);
+         result2.Should().Be(1); // 0.2 * 5 = 1
+     }
+ 
+@@ -263,7 +259,7 @@ public class GetTargetWorkersCountTests
+                 WorkTypeCountFactor = 1f
+             }
+         };
+-        var result = rule.GetTargetWorkersCount(null!, 0, 0);
++        var result = rule.GetTargetWorkersCount(null, 0, 0);
+         result.Should().Be(0);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager.Tests/IsInitializedTests.cs b/Source/WorkManager.Tests/IsInitializedTests.cs
+index d2456c6..d8982d5 100644
+--- a/Source/WorkManager.Tests/IsInitializedTests.cs
++++ b/Source/WorkManager.Tests/IsInitializedTests.cs
+@@ -1,9 +1,5 @@
+ using System.Reflection;
+-#if NETFRAMEWORK
+-using UninitializedObjectFactory = System.Runtime.Serialization.FormatterServices;
+-#else
+-using UninitializedObjectFactory = System.Runtime.CompilerServices.RuntimeHelpers;
+-#endif
++using System.Runtime.CompilerServices;
+ 
+ namespace LordKuper.WorkManager.Tests;
+ 
+@@ -63,7 +59,7 @@ public class IsInitializedTests : StateIsolationTestBase
+         // Current.Game is null by default in the unit-test AppDomain — this is exactly
+         // the post-quit-to-menu state that was the reported bug.
+         var staleInstance =
+-            (WorkManagerGameComponent)UninitializedObjectFactory.GetUninitializedObject(
++            (WorkManagerGameComponent)RuntimeHelpers.GetUninitializedObject(
+                 typeof(WorkManagerGameComponent));
+         SetInstance(staleInstance);
+ 
+diff --git a/Source/WorkManager.Tests/NeedsFilterTests.cs b/Source/WorkManager.Tests/NeedsFilterTests.cs
+index 933d0f9..52085d2 100644
+--- a/Source/WorkManager.Tests/NeedsFilterTests.cs
++++ b/Source/WorkManager.Tests/NeedsFilterTests.cs
+@@ -153,10 +153,11 @@ public class NeedsFilterTests : StateIsolationTestBase
+ 
+         rule.ValidateNeedsFilter();
+ 
+-        rule.NeedLimits.Should().HaveCount(2);
+-        rule.NeedLimits![0].DefName.Should().Be("Hunger");
+-        rule.NeedLimits[0].Limit.min.Should().Be(0.3f);
+-        rule.NeedLimits[1].DefName.Should().Be("Beauty");
++        var limits = RequiredTestValue.Get(rule.NeedLimits);
++        limits.Should().HaveCount(2);
++        RequiredTestValue.Get(limits[0].DefName).Should().Be("Hunger");
++        limits[0].Limit.min.Should().Be(0.3f);
++        RequiredTestValue.Get(limits[1].DefName).Should().Be("Beauty");
+     }
+ 
+     [Test]
+@@ -174,9 +175,10 @@ public class NeedsFilterTests : StateIsolationTestBase
+ 
+         rule.ValidateNeedsFilter();
+ 
+-        rule.NeedLimits.Should().HaveCount(2);
+-        rule.NeedLimits![0].DefName.Should().Be("Hunger");
+-        rule.NeedLimits[1].DefName.Should().Be("Beauty");
++        var limits = RequiredTestValue.Get(rule.NeedLimits);
++        limits.Should().HaveCount(2);
++        RequiredTestValue.Get(limits[0].DefName).Should().Be("Hunger");
++        RequiredTestValue.Get(limits[1].DefName).Should().Be("Beauty");
+     }
+ 
+     [Test]
+@@ -195,9 +197,10 @@ public class NeedsFilterTests : StateIsolationTestBase
+ 
+         rule.ValidateNeedsFilter();
+ 
+-        rule.NeedLimits.Should().HaveCount(2);
+-        rule.NeedLimits![0].DefName.Should().Be("Hunger");
+-        rule.NeedLimits[1].DefName.Should().Be("Beauty");
++        var limits = RequiredTestValue.Get(rule.NeedLimits);
++        limits.Should().HaveCount(2);
++        RequiredTestValue.Get(limits[0].DefName).Should().Be("Hunger");
++        RequiredTestValue.Get(limits[1].DefName).Should().Be("Beauty");
+     }
+ 
+     [Test]
+@@ -210,7 +213,9 @@ public class NeedsFilterTests : StateIsolationTestBase
+ 
+         rule.ValidateNeedsFilter();
+ 
+-        rule.NeedLimits.Should().ContainSingle().Which.DefName.Should().Be("NeedFromRemovedMod");
++        var limits = RequiredTestValue.Get(rule.NeedLimits);
++        limits.Should().ContainSingle();
++        RequiredTestValue.Get(limits[0].DefName).Should().Be("NeedFromRemovedMod");
+     }
+ 
+     [Test]
+@@ -251,7 +256,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+ 
+         rule.ValidateNeedsFilter();
+ 
+-        rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
++        RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
+     }
+ 
+     [Test]
+@@ -263,7 +268,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+         rule.ValidateNeedsFilter();
+ 
+         rule.FilterNeeds.Should().Be(false);
+-        rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
++        RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
+     }
+ 
+     // ==================== Shipped and newly created rules ====================
+@@ -273,7 +278,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+     {
+         var defaultRule = WorkTypeAssignmentRule.DefaultRules.First(r => r.DefName == null);
+ 
+-        defaultRule.NeedLimits.Should().NotBeNull().And.BeEmpty();
++        RequiredTestValue.Get(defaultRule.NeedLimits).Should().BeEmpty();
+     }
+ 
+     [Test]
+@@ -289,7 +294,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+     {
+         foreach (var rule in WorkTypeAssignmentRule.DefaultRules)
+         {
+-            rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
++            RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
+             rule.FilterNeeds.Should().NotBe(true);
+         }
+     }
+@@ -300,7 +305,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+         var rule = WorkTypeAssignmentRule.CreateRule("Mining");
+ 
+         rule.FilterNeeds.Should().BeNull();
+-        rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
++        RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
+     }
+ 
+     [Test]
+@@ -309,7 +314,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+         var rule = WorkTypeAssignmentRule.CreateRule(null);
+ 
+         rule.FilterNeeds.Should().Be(false);
+-        rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
++        RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
+     }
+ 
+     // ==================== Combine ====================
+@@ -338,7 +343,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+ 
+         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
+ 
+-        combined.NeedLimits.Should().Equal(hunger, rest);
++        RequiredTestValue.Get(combined.NeedLimits).Should().Equal(hunger, rest);
+     }
+ 
+     [Test]
+@@ -349,10 +354,11 @@ public class NeedsFilterTests : StateIsolationTestBase
+         fallback.NeedLimits = [new NeedLimit("Hunger")];
+ 
+         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
+-        combined.NeedLimits!.Add(new NeedLimit("Rest"));
++        var limits = RequiredTestValue.Get(combined.NeedLimits);
++        limits.Add(new NeedLimit("Rest"));
+ 
+-        combined.NeedLimits.Should().NotBeSameAs(fallback.NeedLimits);
+-        fallback.NeedLimits.Should().ContainSingle();
++        limits.Should().NotBeSameAs(fallback.NeedLimits);
++        RequiredTestValue.Get(fallback.NeedLimits).Should().ContainSingle();
+     }
+ 
+     [Test]
+@@ -363,7 +369,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+ 
+         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
+ 
+-        combined.NeedLimits.Should().NotBeNull().And.BeEmpty();
++        RequiredTestValue.Get(combined.NeedLimits).Should().BeEmpty();
+     }
+ 
+     [Test]
+@@ -377,7 +383,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
+ 
+         combined.FilterNeeds.Should().Be(false);
+-        combined.NeedLimits.Should().BeEmpty();
++        RequiredTestValue.Get(combined.NeedLimits).Should().BeEmpty();
+     }
+ 
+     [Test]
+@@ -393,8 +399,8 @@ public class NeedsFilterTests : StateIsolationTestBase
+         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
+ 
+         combined.FilterNeeds.Should().Be(true);
+-        combined.NeedLimits.Should().Equal(hunger);
+-        combined.NeedLimits.Should().NotBeSameAs(main.NeedLimits);
++        RequiredTestValue.Get(combined.NeedLimits).Should().Equal(hunger);
++        RequiredTestValue.Get(combined.NeedLimits).Should().NotBeSameAs(main.NeedLimits);
+     }
+ 
+     [Test]
+@@ -408,7 +414,7 @@ public class NeedsFilterTests : StateIsolationTestBase
+         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
+ 
+         combined.FilterNeeds.Should().Be(true);
+-        combined.NeedLimits.Should().BeEmpty();
++        RequiredTestValue.Get(combined.NeedLimits).Should().BeEmpty();
+     }
+ 
+     // ==================== IsNeedBlocked ====================
+diff --git a/Source/WorkManager.Tests/RequiredTestValue.cs b/Source/WorkManager.Tests/RequiredTestValue.cs
+new file mode 100644
+index 0000000..4bc0c5a
+--- /dev/null
++++ b/Source/WorkManager.Tests/RequiredTestValue.cs
+@@ -0,0 +1,15 @@
++using System.Runtime.CompilerServices;
++
++namespace LordKuper.WorkManager.Tests;
++
++internal static class RequiredTestValue
++{
++    /// <summary>
++    ///     Fails with the original expression when a test needs a value that the game or mod API can leave unset.
++    /// </summary>
++    internal static T Get<T>(T? value, [CallerArgumentExpression(nameof(value))] string? expression = null)
++        where T : class
++    {
++        return value ?? throw new AssertionException($"Expected {expression} to have a value.");
++    }
++}
+# collapsed: Source/WorkManager.Tests/RimWorldAssemblyResolverFixture.cs: deleted, 57 lines
+diff --git a/Source/WorkManager.Tests/ScheduleEverythingTests.cs b/Source/WorkManager.Tests/ScheduleEverythingTests.cs
+index 6f3b1d6..096d2b3 100644
+--- a/Source/WorkManager.Tests/ScheduleEverythingTests.cs
++++ b/Source/WorkManager.Tests/ScheduleEverythingTests.cs
+@@ -29,10 +29,11 @@ public class ScheduleEverythingTests
+     [TestCase(DisabledWork, ProviderPackage, false)]
+     [TestCase(EnabledWork, ProviderPackage, true)]
+     [TestCase(UnlistedWork, ProviderPackage, true)]
++    [TestCase(null, ProviderPackage, true)]
+     [TestCase(DisabledWork, OtherPackage, true)]
+     [TestCase(DisabledWork, null, true)]
+     public void ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments(
+-        string name, string? package, bool expected)
++        string? name, string? package, bool expected)
+     {
+         var assignment = Assignment(name, package);
+         var enabled = new Dictionary<string, bool> { [DisabledWork] = false, [EnabledWork] = true };
+@@ -44,11 +45,15 @@ public class ScheduleEverythingTests
+         result.Should().Be(expected);
+     }
+ 
+-    private static TimeAssignmentDef Assignment(string name, string? package)
++    /// <summary>
++    ///     Creates a standalone assignment or an uninitialized definition when testing a missing name.
++    /// </summary>
++    private static TimeAssignmentDef Assignment(string? name, string? package)
+     {
+-        var assignment = new TimeAssignmentDef { defName = name };
++        var assignment = name == null
++            ? (TimeAssignmentDef)RuntimeHelpers.GetUninitializedObject(typeof(TimeAssignmentDef))
++            : new TimeAssignmentDef { defName = name };
+         if (package == null) return assignment;
+-        // The real constructor requires the loaded game's mod registry and its files.
+         var pack = (ModContentPack)RuntimeHelpers.GetUninitializedObject(typeof(ModContentPack));
+         typeof(ModContentPack).GetField("packageIdPlayerFacingInt", BindingFlags.Instance | BindingFlags.NonPublic)!
+             .SetValue(pack, package);
+diff --git a/Source/WorkManager.Tests/WorkManager.Tests.csproj b/Source/WorkManager.Tests/WorkManager.Tests.csproj
+index 9d879f8..f9d4052 100644
+--- a/Source/WorkManager.Tests/WorkManager.Tests.csproj
++++ b/Source/WorkManager.Tests/WorkManager.Tests.csproj
+@@ -9,19 +9,10 @@
+     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+   </PropertyGroup>
+ 
+-  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+-    <PackageReference Include="NUnit" Version="4.6.1" />
+-    <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />
+-  </ItemGroup>
+-
+-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
++  <ItemGroup>
+     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+     <PackageReference Include="NUnit" Version="5.0.0" />
+     <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+-  </ItemGroup>
+-
+-  <ItemGroup>
+     <PackageReference Include="FluentAssertions" Version="7.2.2" />
+   </ItemGroup>
+ 
+@@ -30,10 +21,6 @@
+     <Using Include="FluentAssertions" />
+   </ItemGroup>
+ 
+-  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+-    <AssemblyMetadata Include="RimWorldManagedDir" Value="$(RimWorldManagedDir)" />
+-  </ItemGroup>
+-
+   <ItemGroup>
+     <ProjectReference Include="..\WorkManager\WorkManager.csproj" />
+   </ItemGroup>
+@@ -44,12 +31,7 @@
+     </Reference>
+     <Reference Include="Assembly-CSharp">
+       <HintPath>$(RimWorldManagedDir)\Assembly-CSharp.dll</HintPath>
+-      <Private Condition="'$(TargetFramework)' == 'net472'">False</Private>
+     </Reference>
+-  </ItemGroup>
+-
+-  <!-- Copy the 1.7 game references with the test assembly for discovery and execution. -->
+-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+     <Reference Include="UnityStubs">
+       <HintPath>$(RimWorldManagedDir)\UnityStubs.dll</HintPath>
+     </Reference>
+@@ -58,15 +40,4 @@
+     </Reference>
+   </ItemGroup>
+ 
+-  <!-- NUnit loads every test type during discovery, before any [OneTimeSetUp] can register the RimWorld
+-       AssemblyResolve handler. A test type whose signature references a RimWorld type (such as FakeDefProvider,
+-       whose generic constraints name Verse.Def) makes the whole assembly fail to load unless Assembly-CSharp sits
+-       next to it. Private=False above keeps it out of the normal copy step, so copy it explicitly; the runtime
+-       handler still supplies the Unity modules at execution time. -->
+-  <Target Name="CopyRimWorldTestDeps" AfterTargets="Build" Condition="'$(TargetFramework)' == 'net472'">
+-    <Copy SourceFiles="$(RimWorldManagedDir)\Assembly-CSharp.dll"
+-          DestinationFolder="$(OutputPath)"
+-          SkipUnchangedFiles="true" />
+-  </Target>
+-
+ </Project>
+diff --git a/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs b/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
+index 8196ae3..c2feb86 100644
+--- a/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
++++ b/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
+@@ -24,6 +24,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+     private IDefProvider _originalDefProvider = null!;
+     private WorkTab.GetPriorityDelegate? _originalWorkTabGetter;
+     private bool _originalWorkTabActive;
++    private MoreThanCapable.IsBadWorkDelegate? _originalIsBadWork;
++    private bool _originalMoreThanCapableActive;
+     private WorkTypeDef _workType = null!;
+     private WorkTypeAssignmentRule _rule = null!;
+     private WorkPriorityUpdater _updater = null!;
+@@ -37,6 +39,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+         _originalDefProvider = DefProvider.Current;
+         _originalWorkTabGetter = WorkTab.GetPriority;
+         _originalWorkTabActive = WorkTab.WorkTabActive;
++        _originalIsBadWork = MoreThanCapable.IsBadWork;
++        _originalMoreThanCapableActive = MoreThanCapable.MoreThanCapableActive;
+ 
+         _settings = new Settings();
+         SettingsProperty.SetValue(null, _settings);
+@@ -67,6 +71,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+         DefProvider.Current = _originalDefProvider;
+         WorkTab.GetPriority = _originalWorkTabGetter;
+         WorkTab.WorkTabActive = _originalWorkTabActive;
++        MoreThanCapable.IsBadWork = _originalIsBadWork;
++        MoreThanCapable.MoreThanCapableActive = _originalMoreThanCapableActive;
+     }
+ 
+     [TestCase(false)]
+@@ -91,7 +97,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+         bool enabled, bool skilled, bool expected)
+     {
+         if (enabled) _settings.SkilledWorkMinSkill = MinimumSkill;
+-        if (!skilled) _workType.relevantSkills.Clear();
++        if (!skilled) _workType.relevantSkills = [];
+         _settings.SkilledWorkSafetyValve = false;
+         var commonPriorities = ReadField<Dictionary<WorkTypeDef, int>>(_game, "_assignEveryoneWorkTypes");
+         commonPriorities.Add(_workType, _settings.DedicatedWorkerPriority);
+@@ -155,12 +161,12 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+         lower.IsActiveWork(_workType).Should().BeTrue();
+ 
+         lower.SetWorkPriority(_workType, 0);
+-        lower.Pawn.jobs.curDriver.asleep = true;
++        RequiredTestValue.Get(RequiredTestValue.Get(lower.Pawn.jobs).curDriver).asleep = true;
+         AssignDedicated(byHour);
+         higher.IsActiveWork(_workType).Should().BeFalse();
+         lower.IsActiveWork(_workType).Should().BeFalse();
+ 
+-        higher.Pawn.jobs.curDriver.asleep = false;
++        RequiredTestValue.Get(RequiredTestValue.Get(higher.Pawn.jobs).curDriver).asleep = false;
+         AssignDedicated(byHour);
+         higher.IsActiveWork(_workType).Should().BeTrue();
+     }
+@@ -176,6 +182,68 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+         laterShift.IsActiveWork(_workType).Should().BeTrue();
+     }
+ 
++    /// <summary>
++    ///     The waiver keeps the slot covered when sleep excludes the only worker who meets the threshold.
++    /// </summary>
++    [TestCase(false)]
++    [TestCase(true)]
++    public void DedicatedSafetyValve_QualifiedSleeperCannotBlockAwakeWorker(bool byHour)
++    {
++        _settings.SkilledWorkMinSkill = MinimumSkill;
++        _settings.SkilledWorkSafetyValve = true;
++        _settings.UseAwakeDedicatedWorkers = true;
++        var sleeper = AddPawn(MinimumSkill, asleep: true);
++        var awake = AddPawn(MinimumSkill - 1, asleep: false);
++
++        AssignDedicated(byHour);
++
++        awake.GetWorkPriority(_workType).Should().Be(_settings.DedicatedWorkerPriority);
++        sleeper.IsActiveWork(_workType).Should().BeFalse();
++    }
++
++    /// <summary>
++    ///     A worker who meets the threshold can still cover a future slot while currently asleep.
++    /// </summary>
++    [Test]
++    public void DedicatedSafetyValve_FutureShiftKeepsQualifiedSleeperEligible()
++    {
++        _settings.SkilledWorkMinSkill = MinimumSkill;
++        _settings.SkilledWorkSafetyValve = true;
++        _settings.UseAwakeDedicatedWorkers = true;
++        var qualified = AddPawn(MinimumSkill, asleep: true, hour: ShiftHour + 1);
++        var below = AddPawn(MinimumSkill - 1, asleep: false, hour: ShiftHour + 1);
++
++        AssignDedicated(true);
++
++        qualified.GetWorkPriority(_workType).Should().Be(_settings.DedicatedWorkerPriority);
++        below.IsActiveWork(_workType).Should().BeFalse();
++    }
++
++    /// <summary>
++    ///     The waiver accounts for workers disqualified by the assignment's work filters.
++    /// </summary>
++    [TestCase(false)]
++    [TestCase(true)]
++    public void SkillAssignmentSafetyValve_IneligibleQualifiedWorkerCannotBlockSuitableWorker(bool dangerous)
++    {
++        _settings.SkilledWorkMinSkill = MinimumSkill;
++        _settings.SkilledWorkSafetyValve = true;
++        _settings.UseDedicatedWorkers = false;
++        var qualified = AddPawn(MinimumSkill, dangerous: dangerous);
++        var suitable = AddPawn(MinimumSkill - 1);
++        if (!dangerous)
++        {
++            MoreThanCapable.MoreThanCapableActive = true;
++            MoreThanCapable.IsBadWork = (pawn, _) => pawn == qualified.Pawn;
++        }
++
++        InvokeUpdater("UpdateSkillThresholdWaivers");
++        InvokeUpdater("AssignWorkersBySkill");
++
++        suitable.GetWorkPriority(_workType).Should().Be(_settings.HighestSkillPriority);
++        qualified.IsActiveWork(_workType).Should().BeFalse();
++    }
++
+     [Test]
+     public void ScheduledDedication_UnmanagedScheduleDoesNotPreventDayFallback()
+     {
+diff --git a/Source/WorkManager.Tests/WorkTypeAssignmentRuleComparerTests.cs b/Source/WorkManager.Tests/WorkTypeAssignmentRuleComparerTests.cs
+index 59ba73d..bf3971c 100644
+--- a/Source/WorkManager.Tests/WorkTypeAssignmentRuleComparerTests.cs
++++ b/Source/WorkManager.Tests/WorkTypeAssignmentRuleComparerTests.cs
+@@ -90,8 +90,8 @@ public class WorkTypeAssignmentRuleComparerTests
+             }
+         };
+         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
+-        combined.DedicatedWorkerSettings.Should().NotBeNull();
+-        combined.DedicatedWorkerSettings.AllowDedicated.Should().Be(true);
++        var dedicated = RequiredTestValue.Get(combined.DedicatedWorkerSettings);
++        dedicated.AllowDedicated.Should().Be(true);
+     }
+ 
+     /// <summary>
+@@ -111,7 +111,7 @@ public class WorkTypeAssignmentRuleComparerTests
+             { Mode = DedicatedWorkerMode.WorkTypeCount }
+         };
+         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
+-        combined.DefName.Should().Be("Hauling");
++        RequiredTestValue.Get(combined.DefName).Should().Be("Hauling");
+     }
+ 
+     /// <summary>
+@@ -237,7 +237,7 @@ public class WorkTypeAssignmentRuleComparerTests
+         var result = WorkTypeAssignmentRule.Combine(main, fallback);
+ 
+         // Combined result should have main's defName and settings
+-        result.DefName.Should().Be("Doctor");
++        RequiredTestValue.Get(result.DefName).Should().Be("Doctor");
+         result.EnsureWorkerAssigned.Should().Be(true);
+         result.MinWorkerNumber.Should().Be(3);
+         result.DedicatedWorkerSettings!.Mode.Should().Be(DedicatedWorkerMode.Constant);
+diff --git a/Source/WorkManager/Cache/PawnCache.cs b/Source/WorkManager/Cache/PawnCache.cs
+index e5745d3..8b8de07 100644
+--- a/Source/WorkManager/Cache/PawnCache.cs
++++ b/Source/WorkManager/Cache/PawnCache.cs
+@@ -248,7 +248,7 @@ internal class PawnCache(Pawn pawn)
+         _workPriorities.Clear();
+         _managedWorkTypes.Clear();
+         _allowedWorkTypes.Clear();
+-        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading)
++        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading ?? [])
+         {
+             _workPriorities.Add(workType,
+                 IsManagedWork(workType) ? 0 : WorkTypePriorityHelper.GetPriority(Pawn, workType));
+diff --git a/Source/WorkManager/Cache/PawnSkillCache.cs b/Source/WorkManager/Cache/PawnSkillCache.cs
+index e593d97..7032961 100644
+--- a/Source/WorkManager/Cache/PawnSkillCache.cs
++++ b/Source/WorkManager/Cache/PawnSkillCache.cs
+@@ -39,9 +39,9 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
+     private float GetSkillLearningRate(SkillDef skill)
+     {
+         ArgumentNullException.ThrowIfNull(skill);
+-        if (pawn.skills == null) return 0f;
++        if (pawn.skills is not { } skills) return 0f;
+         if (_skillLearningRates.TryGetValue(skill, out var rate)) return rate;
+-        var value = pawn.skills.GetSkill(skill).LearnRateFactor();
++        var value = skills.GetSkill(skill)?.LearnRateFactor() ?? 0f;
+         _skillLearningRates.Add(skill, value);
+         return value;
+     }
+@@ -66,7 +66,8 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
+         var count = relevantSkills.Count;
+         for (var i = 0; i < count; i++)
+         {
+-            sum += GetSkillLearningRate(relevantSkills[i]);
++            if (relevantSkills[i] is { } skill)
++                sum += GetSkillLearningRate(skill);
+         }
+         var value = sum / count;
+         _workSkillLearningRates.Add(workType, value);
+@@ -82,7 +83,7 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
+     public int GetWorkSkillLevel(WorkTypeDef workType)
+     {
+         ArgumentNullException.ThrowIfNull(workType);
+-        if (pawn.skills == null) return 0;
++        if (pawn.skills is not { } skills) return 0;
+         if (_workSkillLevels.TryGetValue(workType, out var level)) return level;
+         var relevantSkills = workType.relevantSkills;
+         if (relevantSkills == null || relevantSkills.Count == 0)
+@@ -94,7 +95,8 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
+         var count = relevantSkills.Count;
+         for (var i = 0; i < count; i++)
+         {
+-            sum += pawn.skills.GetSkill(relevantSkills[i]).Level;
++            if (relevantSkills[i] is { } skill)
++                sum += skills.GetSkill(skill)?.Level ?? 0;
+         }
+         var value = (int)Math.Floor((double)sum / count);
+         _workSkillLevels.Add(workType, value);
+@@ -113,16 +115,14 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
+         if (!base.Update(time)) return false;
+         _workSkillLearningRates.Clear();
+         _workSkillLevels.Clear();
+-        if (WorkManagerMod.Settings.UsePawnLearningRateThresholds)
++        if (!WorkManagerMod.Settings.UsePawnLearningRateThresholds) return true;
++        _skillLearningRates.Clear();
++        if (pawn.skills is not { } skills || DefDatabase<SkillDef>.AllDefsListForReading is not { } allSkills)
++            return true;
++        foreach (var skill in allSkills)
+         {
+-            _skillLearningRates.Clear();
+-            var allSkills = DefDatabase<SkillDef>.AllDefsListForReading;
+-            var count = allSkills.Count;
+-            for (var i = 0; i < count; i++)
+-            {
+-                var skill = allSkills[i];
+-                _skillLearningRates.Add(skill, pawn.skills.GetSkill(skill).LearnRateFactor());
+-            }
++            if (skill != null && skills.GetSkill(skill) is { } record)
++                _skillLearningRates.Add(skill, record.LearnRateFactor());
+         }
+         return true;
+     }
+diff --git a/Source/WorkManager/Compatibility/MoreThanCapable.cs b/Source/WorkManager/Compatibility/MoreThanCapable.cs
+index 056b195..cc8c8b0 100644
+--- a/Source/WorkManager/Compatibility/MoreThanCapable.cs
++++ b/Source/WorkManager/Compatibility/MoreThanCapable.cs
+@@ -32,21 +32,20 @@ internal static class MoreThanCapable
+     {
+         if (_isInitialized) return;
+         _isInitialized = true;
+-        MoreThanCapableActive =
+-            LoadedModManager.RunningModsListForReading.Any(m =>
+-                "notfood.MoreThanCapable".Equals(m.PackageId,
+-                    StringComparison.OrdinalIgnoreCase)) ||
+-            LoadedModManager.RunningModsListForReading.Any(m =>
+-                "void.MoreThanCapable".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase));
++        MoreThanCapableActive = LoadedModManager.RunningModsListForReading?.Any(m =>
++            "notfood.MoreThanCapable".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase) ||
++            "void.MoreThanCapable".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
+         if (!MoreThanCapableActive) return;
+ #if DEBUG
+         Logger.LogMessage("MoreThanCapable detected.");
+ #endif
+         try
+         {
+-            IsBadWork = AccessTools.MethodDelegate<IsBadWorkDelegate>(
+-                AccessTools.Method(AccessTools.TypeByName("MoreThanCapable.MoreThanCapableMod"),
+-                    "IsBadWork"));
++            var modType = AccessTools.TypeByName("MoreThanCapable.MoreThanCapableMod") ??
++                          throw new InvalidOperationException("Could not find the More Than Capable mod type.");
++            var isBadWork = AccessTools.Method(modType, "IsBadWork") ??
++                            throw new InvalidOperationException("Could not find the 'IsBadWork' method.");
++            IsBadWork = AccessTools.MethodDelegate<IsBadWorkDelegate>(isBadWork);
+             if (IsBadWork == null)
+                 throw new InvalidOperationException(
+                     "Could not create 'IsBadWork' method delegate.");
+@@ -64,4 +63,4 @@ internal static class MoreThanCapable
+     /// <param name="workType">The work type definition.</param>
+     /// <returns>True if the work type is considered bad for the pawn; otherwise, false.</returns>
+     internal delegate bool IsBadWorkDelegate(Pawn pawn, WorkTypeDef workType);
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/Compatibility/PriorityMaster.cs b/Source/WorkManager/Compatibility/PriorityMaster.cs
+index 4a2fecd..c25044d 100644
+--- a/Source/WorkManager/Compatibility/PriorityMaster.cs
++++ b/Source/WorkManager/Compatibility/PriorityMaster.cs
+@@ -30,8 +30,8 @@ internal static class PriorityMaster
+     {
+         if (_isInitialized) return;
+         _isInitialized = true;
+-        _priorityMasterActive = LoadedModManager.RunningModsListForReading.Any(m =>
+-            "Lauriichan.PriorityMaster".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase));
++        _priorityMasterActive = LoadedModManager.RunningModsListForReading?.Any(m =>
++            "Lauriichan.PriorityMaster".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
+         if (!_priorityMasterActive) return;
+ #if DEBUG
+         Logger.LogMessage("PriorityMaster detected.");
+@@ -44,7 +44,7 @@ internal static class PriorityMaster
+             var settings = AccessTools.Field(modType, "settings")?.GetValue(null) ??
+                            throw new InvalidOperationException(
+                                "PriorityMaster settings are not loaded.");
+-            var maxPriority = Traverse.Create(settings).Method("GetMaxPriority").GetValue<int>();
++            var maxPriority = Traverse.Create(settings)?.Method("GetMaxPriority")?.GetValue<int>() ?? 0;
+             if (maxPriority <= 0)
+                 throw new InvalidOperationException("Invalid max priority.");
+             WorkManagerMod.Settings.MaxWorkTypePriority = maxPriority;
+@@ -58,4 +58,4 @@ internal static class PriorityMaster
+         Logger.LogMessage($"Max priority is {WorkManagerMod.Settings.MaxWorkTypePriority}.");
+ #endif
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/Compatibility/ScheduleEverything.cs b/Source/WorkManager/Compatibility/ScheduleEverything.cs
+index 0a41a07..b8f9dc7 100644
+--- a/Source/WorkManager/Compatibility/ScheduleEverything.cs
++++ b/Source/WorkManager/Compatibility/ScheduleEverything.cs
+@@ -14,12 +14,12 @@ internal static class ScheduleEverything
+ 
+     private static (FieldInfo? Settings, FieldInfo? WorkTypes) FindFields()
+     {
+-        var mod = LoadedModManager.RunningModsListForReading.Find(pack =>
+-            PackageId.Equals(pack.PackageIdPlayerFacing, StringComparison.OrdinalIgnoreCase));
++        var mod = LoadedModManager.RunningModsListForReading?.Find(pack =>
++            PackageId.Equals(pack?.PackageIdPlayerFacing, StringComparison.OrdinalIgnoreCase));
+         if (mod == null) return default;
+         try
+         {
+-            foreach (var assembly in mod.assemblies.loadedAssemblies)
++            foreach (var assembly in mod.assemblies?.loadedAssemblies ?? [])
+             {
+                 var settings = assembly.GetType("MazoScheduleMod.MazoScheduleMod")
+                     ?.GetField("Settings", BindingFlags.Public | BindingFlags.Static);
+@@ -65,6 +65,7 @@ internal static class ScheduleEverything
+     {
+         return !PackageId.Equals(assignment.modContentPack?.PackageIdPlayerFacing,
+                    StringComparison.OrdinalIgnoreCase) ||
+-               !enabled.TryGetValue(assignment.defName, out var isEnabled) || isEnabled;
++               assignment.defName is not { } defName ||
++               !enabled.TryGetValue(defName, out var isEnabled) || isEnabled;
+     }
+ }
+diff --git a/Source/WorkManager/Compatibility/WorkTab.cs b/Source/WorkManager/Compatibility/WorkTab.cs
+index cbd0ebe..ae46980 100644
+--- a/Source/WorkManager/Compatibility/WorkTab.cs
++++ b/Source/WorkManager/Compatibility/WorkTab.cs
+@@ -39,37 +39,40 @@ internal static class WorkTab
+     {
+         if (_isInitialized) return;
+         _isInitialized = true;
+-        WorkTabActive = LoadedModManager.RunningModsListForReading.Any(m =>
+-            "fluffy.worktab".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase));
++        WorkTabActive = LoadedModManager.RunningModsListForReading?.Any(m =>
++            "fluffy.worktab".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase) ||
++            "mbesh.WorkTab".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
+         if (!WorkTabActive) return;
+ #if DEBUG
+         Logger.LogMessage("WorkTab detected.");
+ #endif
+         try
+         {
+-            WorkTabPatch.Apply(harmony);
+             var pawnExtensions = AccessTools.TypeByName("WorkTab.Pawn_Extensions") ??
+                                  throw new InvalidOperationException(
+                                      "Could not find 'Pawn_Extensions' type.");
+-            GetPriority = AccessTools.MethodDelegate<GetPriorityDelegate>(
+-                AccessTools.Method(pawnExtensions, "GetPriority",
+-                    [typeof(Pawn), typeof(WorkTypeDef), typeof(int)]));
++            var getPriority = AccessTools.Method(pawnExtensions, "GetPriority",
++                                  [typeof(Pawn), typeof(WorkTypeDef), typeof(int)]) ??
++                              throw new InvalidOperationException("Could not find the 'GetPriority' method.");
++            GetPriority = AccessTools.MethodDelegate<GetPriorityDelegate>(getPriority);
+             if (GetPriority == null)
+                 throw new InvalidOperationException(
+                     "Could not create 'GetPriority' method delegate.");
+-            SetPriority = AccessTools.MethodDelegate<SetPriorityDelegate>(
+-                AccessTools.Method(pawnExtensions, "SetPriority",
+-                    [typeof(Pawn), typeof(WorkTypeDef), typeof(int), typeof(List<int>)]));
++            var setPriority = AccessTools.Method(pawnExtensions, "SetPriority",
++                                  [typeof(Pawn), typeof(WorkTypeDef), typeof(int), typeof(List<int>)]) ??
++                              throw new InvalidOperationException("Could not find the 'SetPriority' method.");
++            SetPriority = AccessTools.MethodDelegate<SetPriorityDelegate>(setPriority);
+             if (SetPriority == null)
+                 throw new InvalidOperationException(
+                     "Could not create 'SetPriority' method delegate.");
+             var settingsType = AccessTools.TypeByName("WorkTab.Settings") ??
+                                throw new InvalidOperationException(
+                                    "Could not find 'WorkTab.Settings' type.");
+-            WorkManagerMod.Settings.MaxWorkTypePriority =
+-                Traverse.Create(settingsType).Field<int>("maxPriority").Value;
+-            if (WorkManagerMod.Settings.MaxWorkTypePriority <= 0)
++            var maxPriority = Traverse.Create(settingsType)?.Field<int>("maxPriority")?.Value ?? 0;
++            if (maxPriority <= 0)
+                 throw new InvalidOperationException("Invalid max priority.");
++            WorkTabPatch.Apply(harmony);
++            WorkManagerMod.Settings.MaxWorkTypePriority = maxPriority;
+         }
+         catch (Exception e)
+         {
+@@ -101,4 +104,4 @@ internal static class WorkTab
+     /// <param name="hours">The list of hours for which to set the priority.</param>
+     internal delegate void SetPriorityDelegate(Pawn pawn, WorkTypeDef workType, int priority,
+         List<int>? hours);
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/Patches/DefGeneratorPatch.cs b/Source/WorkManager/Patches/DefGeneratorPatch.cs
+index b8fe4ad..3621689 100644
+--- a/Source/WorkManager/Patches/DefGeneratorPatch.cs
++++ b/Source/WorkManager/Patches/DefGeneratorPatch.cs
+@@ -24,17 +24,18 @@ public static class DefGeneratorPatch
+     /// <param name="target">Predicate identifying the column to insert before.</param>
+     private static void InsertBefore(PawnTableDef table, PawnColumnDef column, Func<PawnColumnDef, bool> target)
+     {
+-        var targetIndex = table.columns.FindIndex(x => target(x));
++        if (table.columns is not { } columns) return;
++        var targetIndex = columns.FindIndex(x => x != null && target(x));
+         if (targetIndex < 0)
+         {
+             Logger.LogWarning(
+                 $"Target column not found in '{table.defName}' table; appending '{column.defName}' to the end." +
+                 Environment.NewLine +
+-                $"Registered columns: {string.Join(", ", table.columns.Select(c => c.defName))}");
+-            table.columns.Add(column);
++                $"Registered columns: {string.Join(", ", columns.Select(c => c?.defName))}");
++            columns.Add(column);
+             return;
+         }
+-        table.columns.Insert(targetIndex, column);
++        columns.Insert(targetIndex, column);
+     }
+ 
+     /// <summary>
+@@ -45,9 +46,11 @@ public static class DefGeneratorPatch
+     [UsedImplicitly]
+     public static void Postfix()
+     {
+-        InsertBefore(PawnTableDefOf.Work, PawnColumnDefOf.AutoWorkPriorities,
+-            x => x.defName.StartsWith("WorkPriority", StringComparison.Ordinal));
+-        InsertBefore(PawnTableDefOf.Restrict, PawnColumnDefOf.AutoWorkSchedule,
+-            x => x.defName.Equals("Timetable", StringComparison.Ordinal));
++        if (PawnTableDefOf.Work is { } work)
++            InsertBefore(work, PawnColumnDefOf.AutoWorkPriorities,
++                x => x.defName?.StartsWith("WorkPriority", StringComparison.Ordinal) == true);
++        if (PawnTableDefOf.Restrict is { } restrict)
++            InsertBefore(restrict, PawnColumnDefOf.AutoWorkSchedule,
++                x => string.Equals(x.defName, "Timetable", StringComparison.Ordinal));
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/Patches/PawnColumnWorkerWorkPriorityPatch.cs b/Source/WorkManager/Patches/PawnColumnWorkerWorkPriorityPatch.cs
+index 16d790e..239d3ba 100644
+--- a/Source/WorkManager/Patches/PawnColumnWorkerWorkPriorityPatch.cs
++++ b/Source/WorkManager/Patches/PawnColumnWorkerWorkPriorityPatch.cs
+@@ -26,14 +26,14 @@ public static class PawnColumnWorkerWorkPriorityPatch
+     [HarmonyPostfix]
+     private static void DoHeaderPostfix(PawnColumnWorker_WorkPriority __instance, Rect rect)
+     {
+-        if (!WorkManagerGameComponent.IsInitialized) return;
++        if (!WorkManagerGameComponent.IsInitialized || __instance.def?.workType is not { } workType) return;
+         const int iconSize = 16;
+         Rect buttonRect = new(rect.center.x - iconSize / 2f + 1, rect.yMax - iconSize - 4, iconSize,
+             iconSize);
+         var component = WorkManagerGameComponent.Instance!;
+         Buttons.DoIconButtonToggle(buttonRect,
+-            () => component.GetWorkTypeEnabled(__instance.def.workType),
+-            newValue => component.SetWorkTypeEnabled(__instance.def.workType, newValue),
++            () => component.GetWorkTypeEnabled(workType),
++            newValue => component.SetWorkTypeEnabled(workType, newValue),
+             Resources.Strings.WorkTypeDisableTooltip,
+             Resources.Textures.WorkTypeToggleButtonEnabled, Resources.Strings.WorkTypeEnableTooltip,
+             Resources.Textures.WorkTypeToggleButtonDisabled);
+@@ -52,4 +52,4 @@ public static class PawnColumnWorkerWorkPriorityPatch
+     {
+         __result += 30;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/Patches/WidgetsWorkPatch.cs b/Source/WorkManager/Patches/WidgetsWorkPatch.cs
+index 255698b..793ec3c 100644
+--- a/Source/WorkManager/Patches/WidgetsWorkPatch.cs
++++ b/Source/WorkManager/Patches/WidgetsWorkPatch.cs
+@@ -28,7 +28,7 @@ public static class WidgetsWorkPatch
+     {
+         if (!WorkManagerGameComponent.IsInitialized) return;
+         var component = WorkManagerGameComponent.Instance!;
+-        if (!component.PriorityManagementEnabled || !Find.PlaySettings.useWorkPriorities) return;
++        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
+         Rect rect = new(x, y, 25f, 25f);
+         var enabled = component.GetPawnWorkTypeEnabled(p, wType);
+         if (!enabled)
+@@ -58,11 +58,10 @@ public static class WidgetsWorkPatch
+         if (p == null || wType == null) return;
+         if (!WorkManagerGameComponent.IsInitialized) return;
+         var component = WorkManagerGameComponent.Instance!;
+-        if (!component.PriorityManagementEnabled || !Find.PlaySettings.useWorkPriorities) return;
++        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
+         Rect rect = new(x, y, 25f, 25f);
+         var enabled = component.GetPawnWorkTypeEnabled(p, wType);
+-        if (Event.current.type == EventType.MouseDown && Mouse.IsOver(rect) &&
+-            Event.current.button == 2)
++        if (Event.current is { type: EventType.MouseDown, button: 2 } && Mouse.IsOver(rect))
+             component.SetPawnWorkTypeEnabled(p, wType, !enabled);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/Patches/WorkTabPatch.cs b/Source/WorkManager/Patches/WorkTabPatch.cs
+index 4fce5c8..4339a8f 100644
+--- a/Source/WorkManager/Patches/WorkTabPatch.cs
++++ b/Source/WorkManager/Patches/WorkTabPatch.cs
+@@ -1,4 +1,6 @@
+-﻿using System.Diagnostics.CodeAnalysis;
++﻿using System;
++using System.Diagnostics.CodeAnalysis;
++using System.Reflection;
+ using HarmonyLib;
+ using JetBrains.Annotations;
+ using LordKuper.Common.UI;
+@@ -24,27 +26,37 @@ public static class WorkTabPatch
+     /// <param name="harmony">The Harmony instance to use for patching.</param>
+     internal static void Apply(Harmony harmony)
+     {
++        var tabWindow = AccessTools.TypeByName("WorkTab.MainTabWindow_WorkTab") ??
++                        throw new InvalidOperationException("Could not find the Work Tab window type.");
++        var worker = AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType") ??
++                     throw new InvalidOperationException("Could not find the Work Tab work column type.");
++        var doWindowContents = GetPatchTarget(tabWindow, "DoWindowContents");
++        var getMinHeaderHeight = GetPatchTarget(worker, "GetMinHeaderHeight");
++        var doHeader = GetPatchTarget(worker, "DoHeader");
++        var handleInteractions = GetPatchTarget(worker, "HandleInteractionsDetailed");
++        var drawWorkTypeBox = GetPatchTarget(worker, "DrawWorkTypeBoxFor");
+         _ = harmony.Patch(
+-            AccessTools.Method(AccessTools.TypeByName("WorkTab.MainTabWindow_WorkTab"),
+-                "DoWindowContents"),
++            doWindowContents,
+             postfix: new HarmonyMethod(typeof(WorkTabPatch), nameof(DoWindowContentsPostfix)));
+         _ = harmony.Patch(
+-            AccessTools.Method(AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType"),
+-                "GetMinHeaderHeight"),
++            getMinHeaderHeight,
+             postfix: new HarmonyMethod(typeof(WorkTabPatch), nameof(GetMinHeaderHeightPostfix)));
+         _ = harmony.Patch(
+-            AccessTools.Method(AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType"),
+-                "DoHeader"), new HarmonyMethod(typeof(WorkTabPatch), nameof(DoHeaderPrefix)));
++            doHeader, new HarmonyMethod(typeof(WorkTabPatch), nameof(DoHeaderPrefix)));
+         _ = harmony.Patch(
+-            AccessTools.Method(AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType"),
+-                "HandleInteractionsDetailed"),
++            handleInteractions,
+             new HarmonyMethod(typeof(WorkTabPatch), nameof(HandleInteractionsDetailedPrefix)));
+         _ = harmony.Patch(
+-            AccessTools.Method(AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType"),
+-                "DrawWorkTypeBoxFor"),
++            drawWorkTypeBox,
+             postfix: new HarmonyMethod(typeof(WorkTabPatch), nameof(DrawWorkTypeBoxForPostfix)));
+     }
+ 
++    private static MethodInfo GetPatchTarget(Type type, string method)
++    {
++        return AccessTools.Method(type, method) ??
++               throw new InvalidOperationException($"Could not find Work Tab patch target '{type.FullName}.{method}'.");
++    }
++
+     /// <summary>
+     ///     Prefix patch for the DoHeader method. Draws a toggle button for enabling/disabling work types in the header.
+     /// </summary>
+@@ -55,14 +67,14 @@ public static class WorkTabPatch
+     [SuppressMessage("ReSharper", "PossibleLossOfFraction")]
+     public static void DoHeaderPrefix(PawnColumnWorker __instance, ref Rect rect)
+     {
+-        if (!WorkManagerGameComponent.IsInitialized) return;
++        if (!WorkManagerGameComponent.IsInitialized || __instance.def?.workType is not { } workType) return;
+         const int iconSize = 16;
+         Rect buttonRect = new(rect.center.x - iconSize / 2, rect.yMax - iconSize - 4, iconSize,
+             iconSize);
+         var component = WorkManagerGameComponent.Instance!;
+         Buttons.DoIconButtonToggle(buttonRect,
+-            () => component.GetWorkTypeEnabled(__instance.def.workType),
+-            newValue => component.SetWorkTypeEnabled(__instance.def.workType, newValue),
++            () => component.GetWorkTypeEnabled(workType),
++            newValue => component.SetWorkTypeEnabled(workType, newValue),
+             Resources.Strings.WorkTypeDisableTooltip,
+             Resources.Textures.WorkTypeToggleButtonEnabled, Resources.Strings.WorkTypeEnableTooltip,
+             Resources.Textures.WorkTypeToggleButtonDisabled);
+@@ -119,7 +131,7 @@ public static class WorkTabPatch
+     {
+         if (!WorkManagerGameComponent.IsInitialized) return;
+         var component = WorkManagerGameComponent.Instance!;
+-        if (!component.PriorityManagementEnabled || !Find.PlaySettings.useWorkPriorities) return;
++        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
+         var enabled = component.GetPawnWorkTypeEnabled(pawn, worktype);
+         if (!enabled)
+         {
+@@ -158,11 +170,10 @@ public static class WorkTabPatch
+     {
+         if (!WorkManagerGameComponent.IsInitialized) return;
+         var component = WorkManagerGameComponent.Instance!;
+-        if (!component.PriorityManagementEnabled || !Find.PlaySettings.useWorkPriorities) return;
+-        var workType = __instance.def.workType;
++        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true ||
++            __instance.def?.workType is not { } workType) return;
+         var enabled = component.GetPawnWorkTypeEnabled(pawn, workType);
+-        if (Event.current.type == EventType.MouseDown && Mouse.IsOver(rect) &&
+-            Event.current.button == 2)
++        if (Event.current is { type: EventType.MouseDown, button: 2 } && Mouse.IsOver(rect))
+             component.SetPawnWorkTypeEnabled(pawn, workType, !enabled);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/Resources.cs b/Source/WorkManager/Resources.cs
+index 44c359e..9b4eee9 100644
+--- a/Source/WorkManager/Resources.cs
++++ b/Source/WorkManager/Resources.cs
+@@ -678,39 +678,45 @@ internal static class Resources
+     internal static class Textures
+     {
+         internal static readonly Texture2D PawnToggleButtonDisabled =
+-            ContentFinder<Texture2D>.Get("work-manager-pawn-off");
++            GetRequiredTexture("work-manager-pawn-off");
+ 
+         internal static readonly Texture2D PawnToggleButtonEnabled =
+-            ContentFinder<Texture2D>.Get("work-manager-pawn-on");
++            GetRequiredTexture("work-manager-pawn-on");
+ 
+         internal static readonly Texture2D PawnToggleButtonInactive =
+-            ContentFinder<Texture2D>.Get("work-manager-pawn-inactive");
++            GetRequiredTexture("work-manager-pawn-inactive");
+ 
+         internal static readonly Texture2D PawnWorkTypeDisabled =
+-            ContentFinder<Texture2D>.Get("work-manager-pawn-work-type-off");
++            GetRequiredTexture("work-manager-pawn-work-type-off");
+ 
+         internal static readonly Texture2D PrioritiesToggleButtonDisabled =
+-            ContentFinder<Texture2D>.Get("work-manager-priorities-off");
++            GetRequiredTexture("work-manager-priorities-off");
+ 
+         internal static readonly Texture2D PrioritiesToggleButtonEnabled =
+-            ContentFinder<Texture2D>.Get("work-manager-priorities-on");
++            GetRequiredTexture("work-manager-priorities-on");
+ 
+         internal static readonly Texture2D RefreshButton =
+-            ContentFinder<Texture2D>.Get("work-manager-refresh");
++            GetRequiredTexture("work-manager-refresh");
+ 
+         internal static readonly Texture2D ScheduleToggleButtonDisabled =
+-            ContentFinder<Texture2D>.Get("work-manager-schedule-off");
++            GetRequiredTexture("work-manager-schedule-off");
+ 
+         internal static readonly Texture2D ScheduleToggleButtonEnabled =
+-            ContentFinder<Texture2D>.Get("work-manager-schedule-on");
++            GetRequiredTexture("work-manager-schedule-on");
+ 
+         internal static readonly Texture2D SettingsButton =
+-            ContentFinder<Texture2D>.Get("work-manager-settings");
++            GetRequiredTexture("work-manager-settings");
+ 
+         internal static readonly Texture2D WorkTypeToggleButtonDisabled =
+-            ContentFinder<Texture2D>.Get("work-manager-work-type-off");
++            GetRequiredTexture("work-manager-work-type-off");
+ 
+         internal static readonly Texture2D WorkTypeToggleButtonEnabled =
+-            ContentFinder<Texture2D>.Get("work-manager-work-type-on");
++            GetRequiredTexture("work-manager-work-type-on");
++
++        private static Texture2D GetRequiredTexture(string path)
++        {
++            return ContentFinder<Texture2D>.Get(path) ??
++                   throw new InvalidOperationException($"Work Manager texture '{path}' is missing.");
++        }
+     }
+ }
+diff --git a/Source/WorkManager/ScheduleUpdater.cs b/Source/WorkManager/ScheduleUpdater.cs
+index f01fcac..1ec5c56 100644
+--- a/Source/WorkManager/ScheduleUpdater.cs
++++ b/Source/WorkManager/ScheduleUpdater.cs
+@@ -81,10 +81,11 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+             foreach (var skill in relevantSkills)
+             {
+                 var max = maxLevels[skill];
++                var record = pawn.skills?.GetSkill(skill);
+                 var levelTerm = max > 0
+-                    ? LevelWeight * (pawn.skills.GetSkill(skill).Level / (float)max)
++                    ? LevelWeight * ((record?.Level ?? 0) / (float)max)
+                     : 0f;
+-                var learnTerm = LearnRateCoef * pawn.skills.GetSkill(skill).LearnRateFactor();
++                var learnTerm = LearnRateCoef * (record?.LearnRateFactor() ?? 0f);
+                 bySkill[skill] = levelTerm + learnTerm;
+             }
+             scores[pawn] = bySkill;
+@@ -172,7 +173,7 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+     /// <returns>The distinct lover/partner pawns, or an empty list.</returns>
+     private static List<Pawn> GetLovers(Pawn pawn)
+     {
+-        return pawn.relations?.DirectRelations.Where(relation => new[]
++        return pawn.relations?.DirectRelations?.Where(relation => relation != null && new[]
+         {
+             PawnRelationDefOf.Fiance, PawnRelationDefOf.Lover, PawnRelationDefOf.Spouse
+         }.Contains(relation.def)).Select(relation => relation.otherPawn).Distinct().ToList() ?? [];
+@@ -185,7 +186,7 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+     private static List<SkillDef> GetRelevantSkills()
+     {
+         var skills = new HashSet<SkillDef>();
+-        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading)
++        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading ?? [])
+         {
+             if (!workType.visible || workType.relevantSkills == null) continue;
+             foreach (var skill in workType.relevantSkills)
+@@ -196,6 +197,11 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+         return [.. skills];
+     }
+ 
++    private static bool IsNightOwl(Pawn pawn)
++    {
++        return NightOwlTrait is { } trait && pawn.story?.traits?.HasTrait(trait) == true;
++    }
++
+     /// <summary>
+     ///     Periodically updates pawn work schedules according to the configured update frequency.
+     /// </summary>
+@@ -204,8 +210,8 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+         base.MapComponentTick();
+         if (!WorkManagerMod.Settings.ManageWorkSchedule) return;
+         if (!WorkManagerGameComponent.Instance!.ScheduleManagementEnabled) return;
+-        if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused ||
+-            (Find.TickManager.TicksGame & UpdateTickMask) != 0) return;
++        if (Find.TickManager is not { CurTimeSpeed: not TimeSpeed.Paused } tickManager ||
++            (tickManager.TicksGame & UpdateTickMask) != 0) return;
+         var time = RimWorldTime.GetHomeTime();
+         var hoursPassed = time - _scheduleUpdateTime;
+         if (hoursPassed < 24f / WorkManagerMod.Settings.ScheduleUpdateFrequency) return;
+@@ -229,10 +235,10 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+         try
+         {
+             _workers.Clear();
+-            var allPawns = map.mapPawns.AllPawnsSpawned.Where(pawn =>
+-                pawn.Faction == Faction.OfPlayer &&
+-                pawn is { story: not null, timetable: not null, skills: not null } &&
+-                !pawn.RaceProps.IsMechanoid).ToList();
++            if (map?.mapPawns?.AllPawnsSpawned is not { } spawnedPawns) return;
++            var allPawns = spawnedPawns.Where(pawn =>
++                pawn is { story: not null, timetable: not null, skills: not null, RaceProps.IsMechanoid: false } &&
++                pawn.Faction == Faction.OfPlayer).ToList();
+ 
+             // Skills relevant to active (visible) work types.
+             var relevantSkills = GetRelevantSkills();
+@@ -244,12 +250,12 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+                 var max = 0;
+                 foreach (var pawn in allPawns)
+                 {
+-                    var level = pawn.skills.GetSkill(skill).Level;
++                    var level = pawn.skills?.GetSkill(skill)?.Level ?? 0;
+                     if (level > max) max = level;
+                 }
+                 maxLevels[skill] = max;
+             }
+-            var colonistCount = allPawns.Count(pawn => !pawn.story.traits.HasTrait(NightOwlTrait));
++            var colonistCount = allPawns.Count(pawn => !IsNightOwl(pawn));
+             var nightOwlCount = allPawns.Count - colonistCount;
+             var scheduled = allPawns
+                 .Where(pawn => WorkManagerGameComponent.Instance!.GetPawnScheduleEnabled(pawn))
+@@ -257,19 +263,20 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+ 
+             // Two independent groups: regular colonists and night owls.
+             AssignGroup(
+-                scheduled.Where(pawn => !pawn.story.traits.HasTrait(NightOwlTrait)).ToList(),
++                scheduled.Where(pawn => !IsNightOwl(pawn)).ToList(),
+                 WorkManagerMod.Settings.ColonistWorkShifts!
+                     .Where(shift => shift.PawnThreshold <= colonistCount).ToList(), relevantSkills,
+                 maxLevels);
+-            AssignGroup(scheduled.Where(pawn => pawn.story.traits.HasTrait(NightOwlTrait)).ToList(),
++            AssignGroup(scheduled.Where(IsNightOwl).ToList(),
+                 WorkManagerMod.Settings.NightOwlWorkShifts!
+                     .Where(shift => shift.PawnThreshold <= nightOwlCount).ToList(), relevantSkills,
+                 maxLevels);
+             foreach (var worker in _workers)
+             {
++                if (worker.Key.timetable is not { } timetable) continue;
+                 for (var hour = 0; hour < 24; hour++)
+                 {
+-                    worker.Key.timetable.SetAssignment(hour, worker.Value.GetTimeAssignment(hour));
++                    timetable.SetAssignment(hour, worker.Value.GetTimeAssignment(hour));
+                 }
+             }
+         }
+@@ -278,4 +285,4 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+             Logger.LogError($"Failed to update work schedule for map {map}.", e);
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/Settings/Settings_Schedules.cs b/Source/WorkManager/Settings/Settings_Schedules.cs
+index 4932b52..0a6ca4c 100644
+--- a/Source/WorkManager/Settings/Settings_Schedules.cs
++++ b/Source/WorkManager/Settings/Settings_Schedules.cs
+@@ -154,7 +154,7 @@ public partial class Settings
+                     "WorkManager.Settings_Schedule_WorkShiftLabel".Translate(i + 1),
+                     () => { ColonistWorkShifts!.Remove(workShift); }));
+             }
+-            Find.WindowStack.Add(new FloatMenu(options));
++            Find.WindowStack?.Add(new FloatMenu(options));
+         }
+         buttonRect = new Rect(buttonRect.xMax + 10f, buttonRect.y, 150f, 35f);
+         if (Widgets.ButtonText(buttonRect, Strings.ResetWorkShifts))
+@@ -212,7 +212,7 @@ public partial class Settings
+                     "WorkManager.Settings_Schedule_WorkShiftLabel".Translate(i + 1),
+                     () => { NightOwlWorkShifts!.Remove(workShift); }));
+             }
+-            Find.WindowStack.Add(new FloatMenu(options));
++            Find.WindowStack?.Add(new FloatMenu(options));
+         }
+         buttonRect = new Rect(buttonRect.xMax + 10f, buttonRect.y, 150f, 35f);
+         if (Widgets.ButtonText(buttonRect, Strings.ResetWorkShifts))
+@@ -288,14 +288,15 @@ public partial class Settings
+ 
+     private static void DoTimeAssignmentSelector(Rect rect)
+     {
+-        var allAssignments = DefDatabase<TimeAssignmentDef>.AllDefsListForReading;
++        if (DefDatabase<TimeAssignmentDef>.AllDefsListForReading is not { } allAssignments) return;
+         var assignments = ScheduleEverything.GetVisibleAssignments(allAssignments);
+         var defCount = assignments.Count;
+         if (defCount == 0) return;
+         var selected = TimeAssignmentSelector.selectedAssignment;
+-        if (defCount < allAssignments.Count && !assignments.Contains(selected) &&
++        if (selected != null && TimeAssignmentDefOf.Work is { } work &&
++            defCount < allAssignments.Count && !assignments.Contains(selected) &&
+             allAssignments.Contains(selected))
+-            TimeAssignmentSelector.selectedAssignment = TimeAssignmentDefOf.Work;
++            TimeAssignmentSelector.selectedAssignment = work;
+ 
+         var buttonWidth = rect.width / defCount;
+         var selectorRect = rect;
+@@ -304,11 +305,11 @@ public partial class Settings
+         {
+             var def = assignments[i];
+             var buttonRect = selectorRect.ContractedBy(2f);
+-            GUI.DrawTexture(buttonRect, def.ColorTexture);
++            if (def.ColorTexture is { } texture) GUI.DrawTexture(buttonRect, texture);
+             if (Widgets.ButtonInvisible(buttonRect))
+             {
+                 TimeAssignmentSelector.selectedAssignment = def;
+-                SoundDefOf.Tick_High.PlayOneShotOnCamera();
++                SoundDefOf.Tick_High?.PlayOneShotOnCamera();
+             }
+             GUI.color = Color.white;
+             if (Mouse.IsOver(buttonRect)) Widgets.DrawHighlight(buttonRect);
+@@ -319,8 +320,8 @@ public partial class Settings
+             Text.Anchor = TextAnchor.UpperLeft;
+             if (TimeAssignmentSelector.selectedAssignment == def)
+                 Widgets.DrawBox(buttonRect, 2);
+-            else
+-                UIHighlighter.HighlightOpportunity(buttonRect, def.cachedHighlightNotSelectedTag);
++            else if (def.cachedHighlightNotSelectedTag is { } tag)
++                UIHighlighter.HighlightOpportunity(buttonRect, tag);
+             selectorRect.x += buttonWidth;
+         }
+     }
+@@ -358,16 +359,16 @@ public partial class Settings
+             var cellRect = new Rect(timeAssignmentRect.x + hour * cellWidth, timeAssignmentRect.y,
+                 cellWidth, timeAssignmentRect.height).ContractedBy(1f);
+             var assignment = workShift.GetTimeAssignment(hour);
+-            GUI.DrawTexture(cellRect, assignment.ColorTexture);
++            if (assignment.ColorTexture is { } texture) GUI.DrawTexture(cellRect, texture);
+             Widgets.Label(cellRect.ContractedBy(2f), hour.ToString("N0"));
+             if (Mouse.IsOver(cellRect))
+             {
+                 Widgets.DrawBox(cellRect, 2);
+-                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 &&
+-                    TimeAssignmentSelector.selectedAssignment != assignment)
++                if (Event.current is { type: EventType.MouseDown, button: 0 } &&
++                    TimeAssignmentSelector.selectedAssignment is { } selected && selected != assignment)
+                 {
+-                    SoundDefOf.Designate_DragStandard_Changed_NoCam.PlayOneShotOnCamera();
+-                    workShift.SetTimeAssignment(hour, TimeAssignmentSelector.selectedAssignment);
++                    SoundDefOf.Designate_DragStandard_Changed_NoCam?.PlayOneShotOnCamera();
++                    workShift.SetTimeAssignment(hour, selected);
+                 }
+             }
+         }
+diff --git a/Source/WorkManager/Settings/Settings_WorkPriorities.cs b/Source/WorkManager/Settings/Settings_WorkPriorities.cs
+index e299a6e..82607d8 100644
+--- a/Source/WorkManager/Settings/Settings_WorkPriorities.cs
++++ b/Source/WorkManager/Settings/Settings_WorkPriorities.cs
+@@ -291,7 +291,7 @@ public partial class Settings
+                 Strings.MajorLearningRatePriorityTooltip, ref MajorLearningRatePriority, 1,
+                 MaxWorkTypePriority, 1, null, out _);
+         }
+-        if (Event.current.type == EventType.Layout) _workPrioritiesContentHeight = y;
++        if (Event.current?.type == EventType.Layout) _workPrioritiesContentHeight = y;
+     }
+ 
+     /// <summary>
+diff --git a/Source/WorkManager/Settings/Settings_WorkTypes.cs b/Source/WorkManager/Settings/Settings_WorkTypes.cs
+index 4c83269..e46bcce 100644
+--- a/Source/WorkManager/Settings/Settings_WorkTypes.cs
++++ b/Source/WorkManager/Settings/Settings_WorkTypes.cs
+@@ -212,7 +212,7 @@ public partial class Settings
+             WorkManagerMod.GetModInputId(AllowedWorkersPawnStatInputLocalId),
+             WorkManagerMod.GetModInputId(AllowedWorkersPawnCapacityInputLocalId),
+             UpdateAllowedWorkers, out _);
+-        if (Event.current.type == EventType.Layout)
++        if (Event.current?.type == EventType.Layout)
+             _allowedWorkersSectionContentHeight = allowedWorkersContentHeight;
+         return y;
+     }
+@@ -274,7 +274,7 @@ public partial class Settings
+                 Strings.AssignEveryonePriorityLabel, Strings.AssignEveryonePriorityTooltip,
+                 ref rule.AssignEveryonePriority, 0, MaxWorkTypePriority, 1, null,
+                 out assignmentRect);
+-        if (Event.current.type == EventType.Layout)
++        if (Event.current?.type == EventType.Layout)
+             _assignmentSectionContentHeight = assignmentContentHeight;
+         return y;
+     }
+@@ -373,7 +373,7 @@ public partial class Settings
+                 var label = resolved
+                     ? limit.Label ?? limit.DefName!
+                     : string.Format(Strings.NeedUnavailableLabel, limit.DefName);
+-                var tooltip = resolved ? limit.Def!.description : Strings.NeedUnavailableTooltip;
++                var tooltip = resolved ? limit.Def!.description ?? string.Empty : Strings.NeedUnavailableTooltip;
+                 var oldLimit = limit.Limit;
+                 contentHeight += Fields.DoLabeledPercentRangeSlider(needsRect,
+                     WorkManagerMod.GetModInputId(NeedLimitsInputLocalId + i), 1,
+@@ -397,7 +397,7 @@ public partial class Settings
+                 {
+                     var addable = GetAddableNeeds(DefProvider.Current.AllDefsListForReading<NeedDef>(),
+                         limits);
+-                    Find.WindowStack.Add(new FloatMenu([
++                    Find.WindowStack?.Add(new FloatMenu([
+                         .. addable.Select(def => new FloatMenuOption(def.GetLabel(),
+                             () =>
+                             {
+@@ -405,14 +405,14 @@ public partial class Settings
+                                 UpdateAllowedWorkers();
+                             })
+                         {
+-                            tooltip = new TipSignal(def.description)
++                            tooltip = new TipSignal(def.description ?? string.Empty)
+                         })
+                     ]));
+                 });
+             }
+         }
+         if (needsChanged) UpdateAllowedWorkers();
+-        if (Event.current.type == EventType.Layout) _needsSectionContentHeight = contentHeight;
++        if (Event.current?.type == EventType.Layout) _needsSectionContentHeight = contentHeight;
+         return y;
+     }
+ 
+@@ -519,7 +519,7 @@ public partial class Settings
+                     throw new ArgumentOutOfRangeException();
+             }
+         }
+-        if (Event.current.type == EventType.Layout)
++        if (Event.current?.type == EventType.Layout)
+             _dedicatedWorkersSectionContentHeight = dedicatedWorkersContentHeight;
+         return y;
+     }
+@@ -556,7 +556,7 @@ public partial class Settings
+     private void DoWorkTypesTab(Rect rect)
+     {
+         var doBottomPart = SelectedWorkTypeRule != null && Find.CurrentMap != null &&
+-                           Find.Maps.Count > 0;
++                           Find.Maps is { Count: > 0 };
+         Tabs.DoTab(rect, _workTypesTopHeight, DoWorkTypesTabTopPart,
+             _workTypesScrollableContentHeight, ref _scrollPosition, DoWorkTypesTabScrollablePart,
+             doBottomPart ? WorkTypesBottomHeight : 0f,
+@@ -592,7 +592,7 @@ public partial class Settings
+             y += DoNoWorkTypeRuleSelectedLabel(rect);
+         else
+             y += DoWorkTypeRule(rect);
+-        if (Event.current.type == EventType.Layout) _workTypesScrollableContentHeight = y;
++        if (Event.current?.type == EventType.Layout) _workTypesScrollableContentHeight = y;
+     }
+ 
+     /// <summary>
+@@ -612,7 +612,7 @@ public partial class Settings
+         var allDefs = DefDatabase<WorkTypeDef>.AllDefsListForReading;
+         List<WorkTypeDef> addableDefs;
+         var canAdd = false;
+-        if (allDefs.Count > 0)
++        if (allDefs is { Count: > 0 })
+         {
+             addableDefs = new List<WorkTypeDef>(allDefs.Count);
+             foreach (var def in allDefs)
+@@ -622,7 +622,7 @@ public partial class Settings
+                 for (var j = 0; j < workTypeRulesCount; j++)
+                 {
+                     var r = workTypeRules[j];
+-                    if (def.defName.Equals(r.DefName, StringComparison.OrdinalIgnoreCase))
++                    if (string.Equals(def.defName, r.DefName, StringComparison.OrdinalIgnoreCase))
+                     {
+                         found = true;
+                         break;
+@@ -658,14 +658,14 @@ public partial class Settings
+         _workTypesTopHeight = Buttons.DoActionButtonGrid(rect, [
+             new ActionButton(Common.Resources.Strings.Actions.Select, () =>
+             {
+-                Find.WindowStack.Add(new FloatMenu([
++                Find.WindowStack?.Add(new FloatMenu([
+                     .. workTypeRules.Select(r =>
+                         new FloatMenuOption(r.Label, () => { SelectedWorkTypeRule = r; }))
+                 ]));
+             }, Strings.SelectWorkTypeTooltip),
+             new ActionButton(Common.Resources.Strings.Actions.Add, () =>
+             {
+-                Find.WindowStack.Add(new FloatMenu([
++                Find.WindowStack?.Add(new FloatMenu([
+                     .. addableDefs.OrderBy(def => def.labelShort, StringComparer.CurrentCulture)
+                         .Select(def => new FloatMenuOption(def.GetLabel(), () =>
+                         {
+@@ -677,7 +677,7 @@ public partial class Settings
+             }, Strings.AddWorkTypeTooltip, canAdd),
+             new ActionButton(Common.Resources.Strings.Actions.Delete, () =>
+             {
+-                Find.WindowStack.Add(new FloatMenu([
++                Find.WindowStack?.Add(new FloatMenu([
+                     .. deletableRules.Select(r => new FloatMenuOption(r.Label, () =>
+                     {
+                         _ = workTypeRules.Remove(r);
+diff --git a/Source/WorkManager/Settings/WorkTypeAssignmentRule.cs b/Source/WorkManager/Settings/WorkTypeAssignmentRule.cs
+index c6976f0..208154d 100644
+--- a/Source/WorkManager/Settings/WorkTypeAssignmentRule.cs
++++ b/Source/WorkManager/Settings/WorkTypeAssignmentRule.cs
+@@ -285,6 +285,11 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+         }
+     ];
+ 
++    private static string ColorizeLabel(string label, Color color)
++    {
++        return label.Colorize(color) ?? label;
++    }
++
+     /// <summary>
+     ///     Gets a detailed description of the rule, including assignment and dedicated worker settings.
+     /// </summary>
+@@ -295,7 +300,7 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+             var stringBuilder = new StringBuilder();
+             stringBuilder.AppendLine(Strings.WorkTypeRuleSummary.AsTipTitle());
+             stringBuilder.AppendLineIndented(
+-                $"{Strings.AssignmentSettingsLabel}".Colorize(ColoredText.ColonistCountColor), 1);
++                ColorizeLabel(Strings.AssignmentSettingsLabel, ColoredText.ColonistCountColor), 1);
+             var anyValue = false;
+             if (EnsureWorkerAssigned.HasValue)
+             {
+@@ -303,15 +308,14 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+                 if (EnsureWorkerAssigned == true)
+                 {
+                     stringBuilder.AppendIndented(
+-                        $"{Strings.MinWorkerNumberLabel}: ".Colorize(ColoredText.ExpectationsColor),
++                        ColorizeLabel($"{Strings.MinWorkerNumberLabel}: ", ColoredText.ExpectationsColor),
+                         2);
+                     stringBuilder.AppendLine(MinWorkerNumber.ToString("N0"));
+                 }
+                 else
+                 {
+                     stringBuilder.AppendIndented(
+-                        $"{Strings.AllowDedicatedWorkerLabel}: ".Colorize(ColoredText
+-                            .ExpectationsColor), 2);
++                        ColorizeLabel($"{Strings.AllowDedicatedWorkerLabel}: ", ColoredText.ExpectationsColor), 2);
+                     stringBuilder.AppendLine(Strings.WorkTypeRuleDisabledSettingTooltip);
+                 }
+             }
+@@ -319,7 +323,7 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+             {
+                 anyValue = true;
+                 stringBuilder.AppendIndented(
+-                    $"{Strings.AssignEveryoneLabel}: ".Colorize(ColoredText.ExpectationsColor), 2);
++                    ColorizeLabel($"{Strings.AssignEveryoneLabel}: ", ColoredText.ExpectationsColor), 2);
+                 stringBuilder.AppendLine(AssignEveryone.Value
+                     ? AssignEveryonePriority.ToString("N0")
+                     : Strings.WorkTypeRuleDisabledSettingTooltip);
+@@ -330,23 +334,20 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+             {
+                 anyValue = false;
+                 stringBuilder.AppendLineIndented(
+-                    $"{Strings.DedicatedWorkerSettingsLabel}".Colorize(ColoredText
+-                        .ColonistCountColor), 1);
++                    ColorizeLabel(Strings.DedicatedWorkerSettingsLabel, ColoredText.ColonistCountColor), 1);
+                 var dedicated = DedicatedWorkerSettings!;
+                 if (dedicated.AllowDedicated.HasValue)
+                 {
+                     anyValue = true;
+                     stringBuilder.AppendIndented(
+-                        $"{Strings.AllowDedicatedWorkerLabel}: ".Colorize(ColoredText
+-                            .ExpectationsColor), 2);
++                        ColorizeLabel($"{Strings.AllowDedicatedWorkerLabel}: ", ColoredText.ExpectationsColor), 2);
+                     stringBuilder.AppendLine(dedicated.AllowDedicated.Value
+                         ? Strings.WorkTypeRuleEnabledSettingTooltip
+                         : Strings.WorkTypeRuleDisabledSettingTooltip);
+                     if (dedicated.AllowDedicated.Value && dedicated.Mode.HasValue)
+                     {
+                         stringBuilder.AppendIndented(
+-                            $"{Strings.DedicatedWorkerModeLabel}: ".Colorize(ColoredText
+-                                .ExpectationsColor), 2);
++                            ColorizeLabel($"{Strings.DedicatedWorkerModeLabel}: ", ColoredText.ExpectationsColor), 2);
+                         stringBuilder.AppendLine(
+                             Resources.Strings.DedicatedWorkerMode.GetDedicatedWorkerModeLabel(
+                                 dedicated.Mode));
+@@ -354,29 +355,25 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+                         {
+                             case DedicatedWorkerMode.Constant:
+                                 stringBuilder.AppendIndented(
+-                                    $"{Strings.ConstantWorkerCountLabel}: ".Colorize(ColoredText
+-                                        .ExpectationsColor), 2);
++                                    ColorizeLabel($"{Strings.ConstantWorkerCountLabel}: ", ColoredText.ExpectationsColor), 2);
+                                 stringBuilder.AppendLine(
+                                     dedicated.ConstantWorkerCount.ToString("N0"));
+                                 break;
+                             case DedicatedWorkerMode.WorkTypeCount:
+                                 stringBuilder.AppendIndented(
+-                                    $"{Strings.WorkTypeCountFactorLabel}: ".Colorize(ColoredText
+-                                        .ExpectationsColor), 2);
++                                    ColorizeLabel($"{Strings.WorkTypeCountFactorLabel}: ", ColoredText.ExpectationsColor), 2);
+                                 stringBuilder.AppendLine(
+                                     dedicated.WorkTypeCountFactor.ToString("F2", CultureInfo.CurrentCulture));
+                                 break;
+                             case DedicatedWorkerMode.CapablePawnRatio:
+                                 stringBuilder.AppendIndented(
+-                                    $"{Strings.CapablePawnRatioFactorLabel}: ".Colorize(ColoredText
+-                                        .ExpectationsColor), 2);
++                                    ColorizeLabel($"{Strings.CapablePawnRatioFactorLabel}: ", ColoredText.ExpectationsColor), 2);
+                                 stringBuilder.AppendLine(
+                                     dedicated.CapablePawnRatioFactor.ToString("F1", CultureInfo.CurrentCulture));
+                                 break;
+                             case DedicatedWorkerMode.PawnCount:
+                                 stringBuilder.AppendIndented(
+-                                    $"{Strings.PawnCountFactorLabel}: ".Colorize(ColoredText
+-                                        .ExpectationsColor), 2);
++                                    ColorizeLabel($"{Strings.PawnCountFactorLabel}: ", ColoredText.ExpectationsColor), 2);
+                                 stringBuilder.AppendLine(
+                                     dedicated.PawnCountFactor.ToString("F1", CultureInfo.CurrentCulture));
+                                 if (dedicated.PawnCountFilter != null)
+@@ -395,11 +392,11 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+                         2);
+             }
+             stringBuilder.AppendLineIndented(
+-                $"{Strings.AllowedWorkersLabel}".Colorize(ColoredText.ColonistCountColor), 1);
++                ColorizeLabel(Strings.AllowedWorkersLabel, ColoredText.ColonistCountColor), 1);
+             if (AllowedWorkers != null)
+                 stringBuilder.AppendLine(AllowedWorkers.GetSummary(2));
+             stringBuilder.AppendLineIndented(
+-                $"{Strings.NeedsLabel}".Colorize(ColoredText.ColonistCountColor), 1);
++                ColorizeLabel(Strings.NeedsLabel, ColoredText.ColonistCountColor), 1);
+             if (!FilterNeeds.HasValue)
+                 stringBuilder.AppendLineIndented(Strings.WorkTypeRuleUndefinedSectionTooltip, 2);
+             else if (!FilterNeeds.Value)
+@@ -534,18 +531,21 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+     /// <summary>
+     ///     Calculates the target number of workers based on the current dedicated worker mode and relevant parameters.
+     /// </summary>
+-    /// <param name="map">The map context used to filter pawns when calculating the worker count in certain modes.</param>
++    /// <param name="map">The map required by pawn-count mode to filter eligible pawns.</param>
+     /// <param name="capablePawnCount">The number of pawns capable of performing work, used in ratio-based calculations.</param>
+     /// <param name="dedicatedWorkTypesCount">The number of dedicated work types, used in work type-based calculations.</param>
+     /// <returns>
+     ///     The calculated target number of workers based on the selected <see cref="DedicatedWorkerMode" /> and the provided
+     ///     parameters.
+     /// </returns>
++    /// <exception cref="ArgumentNullException">
++    ///     Thrown if pawn-count mode is selected and <paramref name="map" /> is null.
++    /// </exception>
+     /// <exception cref="ArgumentOutOfRangeException">
+     ///     Thrown if the <see cref="DedicatedWorkerMode" /> is set to an unsupported
+     ///     value.
+     /// </exception>
+-    public int GetTargetWorkersCount(Map map, int capablePawnCount, int dedicatedWorkTypesCount)
++    public int GetTargetWorkersCount(Map? map, int capablePawnCount, int dedicatedWorkTypesCount)
+     {
+         switch (DedicatedWorkerSettings!.Mode)
+         {
+@@ -558,13 +558,14 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+                 return Mathf.CeilToInt(DedicatedWorkerSettings.CapablePawnRatioFactor *
+                                        ((float)capablePawnCount / dedicatedWorkTypesCount));
+             case DedicatedWorkerMode.PawnCount:
++                ArgumentNullException.ThrowIfNull(map);
+                 var filteredPawns =
+                     DedicatedWorkerSettings.PawnCountFilter!.GetFilteredPawns([map], null);
+ #if DEBUG
+                 var filteredPawnNames = new List<string>(filteredPawns.Count);
+                 foreach (var p in filteredPawns)
+                 {
+-                    filteredPawnNames.Add(p.LabelShort);
++                    filteredPawnNames.Add(p.LabelShort ?? string.Empty);
+                 }
+                 Logger.LogMessage(
+                     $"Pawns eligible for target worker count: {string.Join(", ", filteredPawnNames)}");
+diff --git a/Source/WorkManager/WorkManagerGameComponent.cs b/Source/WorkManager/WorkManagerGameComponent.cs
+index aaac2d2..5081a12 100644
+--- a/Source/WorkManager/WorkManagerGameComponent.cs
++++ b/Source/WorkManager/WorkManagerGameComponent.cs
+@@ -173,7 +173,7 @@ public class WorkManagerGameComponent : GameComponent
+     internal static void ForceUpdateAssignments()
+     {
+         if (Current.Game == null) return;
+-        foreach (var map in Find.Maps)
++        foreach (var map in Find.Maps ?? [])
+         {
+             if (map == null) continue;
+ #if DEBUG
+@@ -195,7 +195,7 @@ public class WorkManagerGameComponent : GameComponent
+     internal static void ForceUpdateSchedules()
+     {
+         if (Current.Game == null) return;
+-        foreach (var map in Find.Maps)
++        foreach (var map in Find.Maps ?? [])
+         {
+             if (map == null) continue;
+ #if DEBUG
+@@ -445,7 +445,7 @@ public class WorkManagerGameComponent : GameComponent
+             if (rule.Def != null && rule.DefName != null)
+                 specialRulesDict[rule.Def] = rule;
+         }
+-        foreach (var def in DefDatabase<WorkTypeDef>.AllDefsListForReading)
++        foreach (var def in DefDatabase<WorkTypeDef>.AllDefsListForReading ?? [])
+         {
+             if (!specialRulesDict.TryGetValue(def, out var specialRule))
+                 specialRule = WorkTypeAssignmentRule.CreateRule(def.defName);
+@@ -503,8 +503,9 @@ public class WorkManagerGameComponent : GameComponent
+     {
+         _disabledPawns?.RemoveWhere(pawn => IsMissingOrDestroyed(pawn));
+         _disabledPawnSchedules?.RemoveWhere(pawn => IsMissingOrDestroyed(pawn));
+-        _disabledWorkTypes?.RemoveWhere(workType =>
+-            !DefDatabase<WorkTypeDef>.AllDefsListForReading.Contains(workType));
++        var knownWorkTypes = DefDatabase<WorkTypeDef>.AllDefsListForReading;
++        if (knownWorkTypes != null)
++            _disabledWorkTypes?.RemoveWhere(workType => !knownWorkTypes.Contains(workType));
+         if (_disabledPawnWorkTypes != null)
+         {
+             var pawnsToRemove = _disabledPawnWorkTypes.Where(kv => IsMissingOrDestroyed(kv.Key))
+@@ -513,10 +514,10 @@ public class WorkManagerGameComponent : GameComponent
+             {
+                 _disabledPawnWorkTypes.Remove(pawn);
+             }
++            if (knownWorkTypes == null) return;
+             foreach (var kv in _disabledPawnWorkTypes)
+             {
+-                kv.Value.RemoveAll(workType =>
+-                    !DefDatabase<WorkTypeDef>.AllDefsListForReading.Contains(workType));
++                kv.Value.RemoveAll(workType => !knownWorkTypes.Contains(workType));
+             }
+         }
+     }
+diff --git a/Source/WorkManager/WorkManagerMod.cs b/Source/WorkManager/WorkManagerMod.cs
+index 3005a8c..4701f8c 100644
+--- a/Source/WorkManager/WorkManagerMod.cs
++++ b/Source/WorkManager/WorkManagerMod.cs
+@@ -1,4 +1,5 @@
+-﻿using System.Reflection;
++﻿using System;
++using System.Reflection;
+ using HarmonyLib;
+ using JetBrains.Annotations;
+ using LordKuper.WorkManager.Compatibility;
+@@ -30,7 +31,8 @@ public class WorkManagerMod : Mod
+     {
+         Logger.LogMessage(
+             $"Initializing (v.{Assembly.GetExecutingAssembly().GetName().Version})...");
+-        Settings = GetSettings<Settings>();
++        Settings = GetSettings<Settings>() ??
++                   throw new InvalidOperationException("Could not load Work Manager settings.");
+         if (!_isPatched)
+         {
+             _isPatched = true;
+@@ -78,7 +80,7 @@ public class WorkManagerMod : Mod
+     /// </summary>
+     internal static void OpenModSettingsWindow()
+     {
+-        Find.WindowStack.Add(new Dialog_ModSettings(Settings.Mod));
++        if (Settings.Mod is { } mod) Find.WindowStack?.Add(new Dialog_ModSettings(mod));
+     }
+ 
+     /// <summary>
+@@ -103,4 +105,4 @@ public class WorkManagerMod : Mod
+             WorkManagerGameComponent.ForceUpdateAssignments();
+         WorkManagerGameComponent.ForceUpdateSchedules();
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/WorkPriorityUpdater.cs b/Source/WorkManager/WorkPriorityUpdater.cs
+index fee0d26..0baaa8b 100644
+--- a/Source/WorkManager/WorkPriorityUpdater.cs
++++ b/Source/WorkManager/WorkPriorityUpdater.cs
+@@ -147,7 +147,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+         var candidates = new List<PawnCache>(pawnScores.Count);
+         foreach (var pair in pawnScores)
+         {
+-            if (pair.Key.IsWorkingHour(hour) && CanCoverDedicatedWorkNow(pair.Key, requireAwake))
++            if (CanCoverDedicatedWorkAtHour(pair.Key, hour, requireAwake))
+                 candidates.Add(pair.Key);
+         }
+         candidates.Sort((a, b) =>
+@@ -241,6 +241,10 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+     ///     Assigns dedicated workers for a single rule using the legacy day-level selection:
+     ///     picks the highest-scoring workers for the whole day, ignoring schedules.
+     /// </summary>
++    /// <remarks>
++    ///     The legacy fallback can override the worker filter. Enabling a minimum skill limits that fallback
++    ///     to otherwise allowed workers, including when the safety valve waives the skill threshold.
++    /// </remarks>
+     /// <param name="rule">The work type assignment rule being satisfied.</param>
+     /// <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
+     private void AssignDedicatedWorkersForDay(WorkTypeAssignmentRule rule,
+@@ -260,9 +264,15 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+         var allowedWorkers = new List<PawnCache>(_capablePawns.Count);
+         foreach (var pc in _capablePawns)
+         {
+-            if (CanCoverDedicatedWorkNow(pc, requireAwake) && IsAllowedWorker(pc, def))
++            if (CanCoverDedicatedWorkNow(pc, requireAwake) && pc.IsAllowedWorker(def))
+                 allowedWorkers.Add(pc);
+         }
++        var enforceMinimumSkill = HasSkillThreshold(def);
++        var minimumSkill = WorkManagerMod.Settings.SkilledWorkMinSkill;
++        if (enforceMinimumSkill && (!WorkManagerMod.Settings.SkilledWorkSafetyValve ||
++                                   allowedWorkers.Any(pc => pc.IsManagedWork(def) &&
++                                                            MeetsSkillThreshold(pc, def, minimumSkill))))
++            allowedWorkers.RemoveAll(pc => !MeetsSkillThreshold(pc, def, minimumSkill));
+ #if DEBUG
+         Logger.LogMessage(
+             $"Allowed workers for '{rule.Label}': {string.Join(", ", allowedWorkers.Select(pc => $"{pc.Pawn.LabelShort}"))}");
+@@ -287,13 +297,11 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+         workerCount = AssignBestDedicatedWorkers(pawnScores, rule, workerCount, targetWorkersCount);
+         if (workerCount >= targetWorkersCount) return;
+         {
+-            var enforceMinimumSkill = HasSkillThreshold(def);
+             IEnumerable<PawnCache> fallbackPool =
+                 enforceMinimumSkill ? allowedWorkers : _capablePawns;
+             var availableWorkers = new List<PawnCache>(_capablePawns.Count);
+             foreach (var pc in fallbackPool)
+             {
+-                // The legacy fallback can override the worker filter. A minimum-skill waiver only waives skill.
+                 if (!IsDedicatedPriority(pc.GetWorkPriority(def)) && !goodWorkers.Contains(pc) &&
+                     CanCoverDedicatedWorkNow(pc, requireAwake) &&
+                     (enforceMinimumSkill || !rule.IsNeedBlocked(pc.Pawn)))
+@@ -443,7 +451,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+         foreach (var pc in _capablePawns)
+         {
+             if (!pc.IsManaged ||
+-                (pc.IdleSince == null && (pc.Pawn.Drafted || !pc.Pawn.mindState.IsIdle))) continue;
++                (pc.IdleSince == null && (pc.Pawn.Drafted || pc.Pawn.mindState?.IsIdle != true))) continue;
+             idlePawns ??= [];
+             idlePawns.Add(pc);
+         }
+@@ -585,11 +593,13 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+         foreach (var rule in relevantRules)
+         {
+             var def = rule.Def!;
++            var enforceMinimumSkill = HasSkillThreshold(def);
+             var allowedWorkers = new List<PawnCache>(_capablePawns.Count);
+             var maxSkillValue = int.MinValue;
+             foreach (var pc in _capablePawns)
+             {
+-                if (!IsAllowedWorker(pc, def)) continue;
++                if (!IsAllowedWorker(pc, def) ||
++                    (enforceMinimumSkill && !IsSuitableWorker(pc, def))) continue;
+                 allowedWorkers.Add(pc);
+                 var skill = pc.GetWorkSkillLevel(def);
+                 if (skill > maxSkillValue) maxSkillValue = skill;
+@@ -608,8 +618,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+                 b.GetWorkSkillLevel(def).CompareTo(a.GetWorkSkillLevel(def)));
+             foreach (var pc in allowedWorkers)
+             {
+-                if (!pc.IsManaged || !pc.IsManagedWork(def) || pc.IsBadWork(def) ||
+-                    pc.IsDangerousWork(def)) continue;
++                if (!IsSuitableWorker(pc, def)) continue;
+                 var skill = pc.GetWorkSkillLevel(def);
+                 if (skill < maxSkillValue && activeWorkerCount != 0) continue;
+ #if DEBUG
+@@ -627,6 +636,11 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+         return !requireAwake || pawn.Pawn.Awake();
+     }
+ 
++    private static bool CanCoverDedicatedWorkAtHour(PawnCache pawn, int hour, bool requireAwake)
++    {
++        return pawn.IsWorkingHour(hour) && CanCoverDedicatedWorkNow(pawn, requireAwake);
++    }
++
+     private static bool IsDedicatedPriority(int priority)
+     {
+         return priority > 0 && priority <= WorkManagerMod.Settings.DedicatedWorkerPriority;
+@@ -645,6 +659,11 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+                MeetsSkillThreshold(pawn, workType, WorkManagerMod.Settings.SkilledWorkMinSkill);
+     }
+ 
++    private static bool IsSuitableWorker(PawnCache pawn, WorkTypeDef workType)
++    {
++        return pawn.IsManagedWork(workType) && !pawn.IsBadWork(workType) && !pawn.IsDangerousWork(workType);
++    }
++
+     private static bool MeetsSkillThreshold(PawnCache pawn, WorkTypeDef workType, int minimumSkill)
+     {
+         return pawn.Pawn.skills == null || pawn.GetWorkSkillLevel(workType) >= minimumSkill;
+@@ -659,7 +678,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+         {
+             if (!HasSkillThreshold(workType)) continue;
+             if (!_capablePawns.Any(pawn =>
+-                    pawn.IsManagedWork(workType) && pawn.IsAllowedWorker(workType) &&
++                    IsSuitableWorker(pawn, workType) && pawn.IsAllowedWorker(workType) &&
+                     MeetsSkillThreshold(pawn, workType, settings.SkilledWorkMinSkill)))
+                 _waivedSkillThresholds.Add(workType);
+         }
+@@ -798,8 +817,8 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+     {
+         base.MapComponentTick();
+         if (!WorkManagerGameComponent.Instance!.PriorityManagementEnabled) return;
+-        if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused ||
+-            (Find.TickManager.TicksGame & UpdateTickMask) != 0) return;
++        if (Find.TickManager is not { CurTimeSpeed: not TimeSpeed.Paused } tickManager ||
++            (tickManager.TicksGame & UpdateTickMask) != 0) return;
+         var time = RimWorldTime.GetHomeTime();
+         var hoursPassed = time - _workUpdateTime;
+         if (hoursPassed < WorkManagerMod.Settings.WorkPrioritiesUpdateFrequency *
+@@ -818,6 +837,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+     ///     each working hour is covered by the most suitable workers available at that time. When fewer
+     ///     than the target good workers are on the clock, allowed-but-bad workers of that hour are used
+     ///     as a fail-safe. Manual workers count toward coverage only during their working hours.
++    ///     The skill waiver checks who can work each hour, with wakefulness required for the current hour only.
+     /// </remarks>
+     /// <param name="rule">The work type assignment rule being satisfied.</param>
+     /// <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
+@@ -831,11 +851,13 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+         List<WorkTypeAssignmentRule> relevantRules, int awakeOnlyHour)
+     {
+         var def = rule.Def!;
+-        var allowedWorkers = new List<PawnCache>(_capablePawns.Count);
+-        foreach (var pc in _capablePawns)
+-        {
+-            if (IsAllowedWorker(pc, def)) allowedWorkers.Add(pc);
+-        }
++        var settings = WorkManagerMod.Settings;
++        var allowedWorkers = _capablePawns.Where(pc => pc.IsAllowedWorker(def)).ToList();
++        var qualifiedWorkers = HasSkillThreshold(def)
++            ? allowedWorkers.Where(pc => MeetsSkillThreshold(pc, def, settings.SkilledWorkMinSkill)).ToList()
++            : allowedWorkers;
++        var canWaiveSkill = settings.SkilledWorkSafetyValve && qualifiedWorkers.Count < allowedWorkers.Count;
++        if (!canWaiveSkill) allowedWorkers = qualifiedWorkers;
+         if (allowedWorkers.Count == 0) return true;
+         var anyWorkHour = false;
+         foreach (var pc in allowedWorkers)
+@@ -850,15 +872,17 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+             if (anyWorkHour) break;
+         }
+         if (!anyWorkHour) return false;
+-        var goodWorkers = new List<PawnCache>(allowedWorkers.Count);
+-        foreach (var pc in allowedWorkers)
+-        {
+-            if (!pc.IsBadWork(def) && !pc.IsDangerousWork(def)) goodWorkers.Add(pc);
+-        }
++        var goodWorkers = allowedWorkers.Where(pc => IsSuitableWorker(pc, def)).ToList();
+         var goodScores = GetDedicatedWorkersScores(goodWorkers, def, relevantRules);
+-        Dictionary<PawnCache, float>? availableScores = null;
++        var qualifiedGoodWorkers = canWaiveSkill
++            ? qualifiedWorkers.Where(pc => IsSuitableWorker(pc, def)).ToList()
++            : goodWorkers;
++        var qualifiedGoodScores = canWaiveSkill
++            ? GetDedicatedWorkersScores(qualifiedGoodWorkers, def, relevantRules)
++            : goodScores;
++        Dictionary<PawnCache, float>? availableScores = null, qualifiedAvailableScores = null;
+         var dedicatedSet = new HashSet<PawnCache>();
+-        for (var hour = 0; hour < 24; hour++)
++        foreach (var hour in Enumerable.Range(0, 24))
+         {
+             var requireAwake = hour == awakeOnlyHour;
+             var capableAtHour = 0;
+@@ -878,23 +902,19 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+             if (rule.EnsureWorkerAssigned == true)
+                 targetWorkersCount = Math.Max(targetWorkersCount, rule.MinWorkerNumber);
+             if (manualCoverage >= targetWorkersCount) continue;
+-            var picked = AssignBestDedicatedWorkersForHour(goodScores, hour, targetWorkersCount,
++            var useQualifiedPool = canWaiveSkill && qualifiedWorkers.Any(pc => pc.IsManagedWork(def) &&
++                CanCoverDedicatedWorkAtHour(pc, hour, requireAwake));
++            var scores = useQualifiedPool ? qualifiedGoodScores : goodScores;
++            var picked = AssignBestDedicatedWorkersForHour(scores, hour, targetWorkersCount,
+                 dedicatedSet, requireAwake, manualCoverage);
+-            if (picked < targetWorkersCount)
+-            {
+-                if (availableScores == null)
+-                {
+-                    var availableWorkers = new List<PawnCache>(allowedWorkers.Count);
+-                    foreach (var pc in allowedWorkers)
+-                    {
+-                        if (!goodWorkers.Contains(pc)) availableWorkers.Add(pc);
+-                    }
+-                    availableScores =
+-                        GetDedicatedWorkersScores(availableWorkers, def, relevantRules);
+-                }
+-                AssignBestDedicatedWorkersForHour(availableScores, hour, targetWorkersCount,
+-                    dedicatedSet, requireAwake, picked);
+-            }
++            if (picked >= targetWorkersCount) continue;
++            scores = useQualifiedPool
++                ? qualifiedAvailableScores ??= GetDedicatedWorkersScores(
++                    qualifiedWorkers.Except(qualifiedGoodWorkers).ToList(), def, relevantRules)
++                : availableScores ??= GetDedicatedWorkersScores(
++                    allowedWorkers.Except(goodWorkers).ToList(), def, relevantRules);
++            AssignBestDedicatedWorkersForHour(scores, hour, targetWorkersCount, dedicatedSet,
++                requireAwake, picked);
+         }
+         foreach (var pc in dedicatedSet)
+         {
+@@ -916,15 +936,13 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+     {
+         try
+         {
+-            if (!Current.Game.playSettings.useWorkPriorities)
++            if (Current.Game?.playSettings is not { } playSettings) return;
++            if (!playSettings.useWorkPriorities)
+             {
+-                Current.Game.playSettings.useWorkPriorities = true;
+-                var pawns = PawnsFinder.AllMapsWorldAndTemporary_Alive;
+-                var count = pawns.Count;
+-                for (var i = 0; i < count; i++)
++                playSettings.useWorkPriorities = true;
++                foreach (var pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive ?? [])
+                 {
+-                    var pawn = pawns[i];
+-                    if (pawn.Faction == Faction.OfPlayer)
++                    if (pawn != null && pawn.Faction == Faction.OfPlayer)
+                         pawn.workSettings?.Notify_UseWorkPrioritiesChanged();
+                 }
+             }
+@@ -981,10 +999,10 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+                 _managedWorkTypeRules.Add(rule.Def!, rule);
+         }
+         _allPawns.Clear();
+-        foreach (var pawn in map.mapPawns.AllPawnsSpawned)
++        foreach (var pawn in map?.mapPawns?.AllPawnsSpawned ?? [])
+         {
+-            if (pawn.Faction != Faction.OfPlayer || pawn.workSettings is not { EverWork: true } ||
+-                pawn.skills == null || pawn.RaceProps.IsMechanoid)
++            if (pawn is not { workSettings.EverWork: true, skills: not null, RaceProps.IsMechanoid: false } ||
++                pawn.Faction != Faction.OfPlayer)
+                 continue;
+             _allPawns.Add(pawn);
+         }
+diff --git a/Source/WorkManager/WorkShift.cs b/Source/WorkManager/WorkShift.cs
+index 8552686..0038219 100644
+--- a/Source/WorkManager/WorkShift.cs
++++ b/Source/WorkManager/WorkShift.cs
+@@ -52,7 +52,8 @@ public class WorkShift : IExposable
+         return hour is < 0 or >= 24
+             ? throw new ArgumentOutOfRangeException(nameof(hour))
+             : DefDatabase<TimeAssignmentDef>.GetNamedSilentFail(_hours[hour]) ??
+-              DefDatabase<TimeAssignmentDef>.GetNamed("Anything");
++              DefDatabase<TimeAssignmentDef>.GetNamed("Anything") ??
++              throw new InvalidOperationException("The default 'Anything' time assignment is unavailable.");
+     }
+ 
+     internal void SetTimeAssignment(int hour, TimeAssignmentDef assignment)
+@@ -60,4 +61,4 @@ public class WorkShift : IExposable
+         if (hour is < 0 or >= 24) return;
+         _hours[hour] = assignment.defName ?? throw new ArgumentNullException(nameof(assignment));
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/scripts/run-resharper.ps1 b/scripts/run-resharper.ps1
+index 1d7b683..f77b539 100644
+--- a/scripts/run-resharper.ps1
++++ b/scripts/run-resharper.ps1
+@@ -14,7 +14,41 @@ if (-not (Test-Path -LiteralPath $toolsetPath -PathType Leaf)) {
+ }
+ 
+ if ($Command -eq 'inspectcode') {
+-    & jb inspectcode 'Source\WorkManager.slnx' '-o=.\TestResults\jb-inspect.sarif' --build "--toolset-path=$toolsetPath"
++    $reportPath = '.\TestResults\jb-inspect.sarif'
++    $resultsDirectory = Join-Path $PWD.Path 'TestResults'
++    $inspectionOutput = Join-Path $resultsDirectory 'jb-build'
++    $inspectionCache = Join-Path $resultsDirectory ('jb-cache-' + [Guid]::NewGuid().ToString('N'))
++    if (Test-Path -LiteralPath $reportPath) {
++        Remove-Item -LiteralPath $reportPath -ErrorAction Stop
++    }
++    try {
++        & jb inspectcode 'Source\WorkManager.slnx' "-o=$reportPath" --build "--toolset-path=$toolsetPath" "--properties:OutDir=$inspectionOutput" "--caches-home=$inspectionCache" '--disable-settings-layers=SolutionPersonal'
++        $inspectionResult = $LASTEXITCODE
++    } finally {
++        if (Test-Path -LiteralPath $inspectionCache -PathType Container) {
++            $resolvedCache = (Resolve-Path -LiteralPath $inspectionCache).ProviderPath
++            $resolvedResults = (Resolve-Path -LiteralPath $resultsDirectory).ProviderPath
++            if ($resolvedCache -eq $inspectionCache -and (Split-Path -Parent $resolvedCache) -eq $resolvedResults) {
++                Remove-Item -LiteralPath $resolvedCache -Recurse -Force
++            }
++        }
++    }
++    if ($inspectionResult -ne 0) { exit $inspectionResult }
++
++    $report = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 -ErrorAction Stop |
++        ConvertFrom-Json -ErrorAction Stop
++    if (-not $report.runs) {
++        Write-Error "No ReSharper inspection runs found in $reportPath."
++        exit 1
++    }
++    $issues = @($report.runs | ForEach-Object { $_.results } | Where-Object {
++        $_ -and (-not $_.level -or $_.level -in 'warning', 'error')
++    })
++    if ($issues.Count -gt 0) {
++        $first = $issues[0]
++        Write-Error "Found $($issues.Count) ReSharper warning/error results in $reportPath. First: $($first.ruleId) $($first.message.text)"
++        exit 1
++    }
+ } else {
+     & jb cleanupcode 'Source\WorkManager.slnx' "--toolset-path=$toolsetPath"
+ }

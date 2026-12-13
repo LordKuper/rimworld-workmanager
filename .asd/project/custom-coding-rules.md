@@ -42,10 +42,10 @@ Inherited from the `LordKuper.Common` parent library and adapted to WorkManager'
 
 ## Testing (NUnit + FluentAssertions)
 
-- Test framework is **NUnit 4.x** (`[Test]`, `[TestCase]`, `[TestFixture]`, `[SetUp]`/`[TearDown]`, `[SetUpFixture]`/`[OneTimeSetUp]`); runner is `NUnit3TestAdapter`; host is `Microsoft.NET.Test.Sdk`. Assertions are **FluentAssertions 7.x** (`.Should()`) — do NOT use NUnit `Assert.*` / `Assert.That`. FluentAssertions is pinned to 7.x (Apache-2.0); never float to 8.x (commercial license).
+- Test framework is **NUnit 5.x** (`[Test]`, `[TestCase]`, `[TestFixture]`, `[SetUp]`/`[TearDown]`, `[SetUpFixture]`/`[OneTimeSetUp]`); runner is `NUnit3TestAdapter`; host is `Microsoft.NET.Test.Sdk`. Assertions are **FluentAssertions 7.x** (`.Should()`) — do NOT use NUnit `Assert.*` / `Assert.That`. FluentAssertions is pinned to 7.x (Apache-2.0); never float to 8.x (commercial license).
 - Use global `<Using Include="NUnit.Framework" />` and `<Using Include="FluentAssertions" />` rather than per-file `using` directives.
-- The existing `WorkShiftTests.Placeholder` uses `Assert.Pass` only because no real assertions exist yet; new and rewritten tests MUST use FluentAssertions, and the FluentAssertions 7.x package MUST be added to `WorkManager.Tests.csproj` on first real test.
+- New and rewritten tests MUST use FluentAssertions.
 - **Static state isolation** — tests mutating global/cached/static state MUST save/restore via per-test `[SetUp]` (snapshot) / `[TearDown]` (restore) on a shared base class. Use per-test `[SetUp]`/`[TearDown]` (not per-class `[OneTimeSetUp]`) so each test gets true isolation. NUnit runs non-parallel by default; mark static-touching classes `[NonParallelizable]` and never add `[assembly: Parallelizable]`.
-- If RimWorld-typed test types are introduced, the RimWorld `AppDomain.AssemblyResolve` handler MUST be registered before any such type loads — house it in a namespace-less (global) `[SetUpFixture]` with `[OneTimeSetUp]`.
+- RimWorld-typed tests must resolve the 1.7 game assemblies during discovery and execution; the test project copies the required local references into its test output, never the mod payload.
 - Do not depend on test execution order.
 - RimWorld APIs requiring live game context must be abstracted or guarded; don't call them directly in unit tests without isolation.

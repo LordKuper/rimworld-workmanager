@@ -1,4 +1,6 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using HarmonyLib;
 using JetBrains.Annotations;
 using LordKuper.Common.UI;
@@ -24,25 +26,35 @@ public static class WorkTabPatch
     /// <param name="harmony">The Harmony instance to use for patching.</param>
     internal static void Apply(Harmony harmony)
     {
+        var tabWindow = AccessTools.TypeByName("WorkTab.MainTabWindow_WorkTab") ??
+                        throw new InvalidOperationException("Could not find the Work Tab window type.");
+        var worker = AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType") ??
+                     throw new InvalidOperationException("Could not find the Work Tab work column type.");
+        var doWindowContents = GetPatchTarget(tabWindow, "DoWindowContents");
+        var getMinHeaderHeight = GetPatchTarget(worker, "GetMinHeaderHeight");
+        var doHeader = GetPatchTarget(worker, "DoHeader");
+        var handleInteractions = GetPatchTarget(worker, "HandleInteractionsDetailed");
+        var drawWorkTypeBox = GetPatchTarget(worker, "DrawWorkTypeBoxFor");
         _ = harmony.Patch(
-            AccessTools.Method(AccessTools.TypeByName("WorkTab.MainTabWindow_WorkTab"),
-                "DoWindowContents"),
+            doWindowContents,
             postfix: new HarmonyMethod(typeof(WorkTabPatch), nameof(DoWindowContentsPostfix)));
         _ = harmony.Patch(
-            AccessTools.Method(AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType"),
-                "GetMinHeaderHeight"),
+            getMinHeaderHeight,
             postfix: new HarmonyMethod(typeof(WorkTabPatch), nameof(GetMinHeaderHeightPostfix)));
         _ = harmony.Patch(
-            AccessTools.Method(AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType"),
-                "DoHeader"), new HarmonyMethod(typeof(WorkTabPatch), nameof(DoHeaderPrefix)));
+            doHeader, new HarmonyMethod(typeof(WorkTabPatch), nameof(DoHeaderPrefix)));
         _ = harmony.Patch(
-            AccessTools.Method(AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType"),
-                "HandleInteractionsDetailed"),
+            handleInteractions,
             new HarmonyMethod(typeof(WorkTabPatch), nameof(HandleInteractionsDetailedPrefix)));
         _ = harmony.Patch(
-            AccessTools.Method(AccessTools.TypeByName("WorkTab.PawnColumnWorker_WorkType"),
-                "DrawWorkTypeBoxFor"),
+            drawWorkTypeBox,
             postfix: new HarmonyMethod(typeof(WorkTabPatch), nameof(DrawWorkTypeBoxForPostfix)));
+    }
+
+    private static MethodInfo GetPatchTarget(Type type, string method)
+    {
+        return AccessTools.Method(type, method) ??
+               throw new InvalidOperationException($"Could not find Work Tab patch target '{type.FullName}.{method}'.");
     }
 
     /// <summary>
@@ -55,14 +67,14 @@ public static class WorkTabPatch
     [SuppressMessage("ReSharper", "PossibleLossOfFraction")]
     public static void DoHeaderPrefix(PawnColumnWorker __instance, ref Rect rect)
     {
-        if (!WorkManagerGameComponent.IsInitialized) return;
+        if (!WorkManagerGameComponent.IsInitialized || __instance.def?.workType is not { } workType) return;
         const int iconSize = 16;
         Rect buttonRect = new(rect.center.x - iconSize / 2, rect.yMax - iconSize - 4, iconSize,
             iconSize);
         var component = WorkManagerGameComponent.Instance!;
         Buttons.DoIconButtonToggle(buttonRect,
-            () => component.GetWorkTypeEnabled(__instance.def.workType),
-            newValue => component.SetWorkTypeEnabled(__instance.def.workType, newValue),
+            () => component.GetWorkTypeEnabled(workType),
+            newValue => component.SetWorkTypeEnabled(workType, newValue),
             Resources.Strings.WorkTypeDisableTooltip,
             Resources.Textures.WorkTypeToggleButtonEnabled, Resources.Strings.WorkTypeEnableTooltip,
             Resources.Textures.WorkTypeToggleButtonDisabled);
@@ -119,7 +131,7 @@ public static class WorkTabPatch
     {
         if (!WorkManagerGameComponent.IsInitialized) return;
         var component = WorkManagerGameComponent.Instance!;
-        if (!component.PriorityManagementEnabled || !Find.PlaySettings.useWorkPriorities) return;
+        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
         var enabled = component.GetPawnWorkTypeEnabled(pawn, worktype);
         if (!enabled)
         {
@@ -158,11 +170,10 @@ public static class WorkTabPatch
     {
         if (!WorkManagerGameComponent.IsInitialized) return;
         var component = WorkManagerGameComponent.Instance!;
-        if (!component.PriorityManagementEnabled || !Find.PlaySettings.useWorkPriorities) return;
-        var workType = __instance.def.workType;
+        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true ||
+            __instance.def?.workType is not { } workType) return;
         var enabled = component.GetPawnWorkTypeEnabled(pawn, workType);
-        if (Event.current.type == EventType.MouseDown && Mouse.IsOver(rect) &&
-            Event.current.button == 2)
+        if (Event.current is { type: EventType.MouseDown, button: 2 } && Mouse.IsOver(rect))
             component.SetPawnWorkTypeEnabled(pawn, workType, !enabled);
     }
 }

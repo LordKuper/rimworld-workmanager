@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using LordKuper.WorkManager.Helpers;
 
 namespace LordKuper.WorkManager.Tests;
@@ -91,8 +90,8 @@ public class WorkTypeAssignmentRuleComparerTests
             }
         };
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
-        combined.DedicatedWorkerSettings.Should().NotBeNull();
-        combined.DedicatedWorkerSettings.AllowDedicated.Should().Be(true);
+        var dedicated = RequiredTestValue.Get(combined.DedicatedWorkerSettings);
+        dedicated.AllowDedicated.Should().Be(true);
     }
 
     /// <summary>
@@ -112,7 +111,7 @@ public class WorkTypeAssignmentRuleComparerTests
             { Mode = DedicatedWorkerMode.WorkTypeCount }
         };
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
-        combined.DefName.Should().Be("Hauling");
+        RequiredTestValue.Get(combined.DefName).Should().Be("Hauling");
     }
 
     /// <summary>
@@ -238,7 +237,7 @@ public class WorkTypeAssignmentRuleComparerTests
         var result = WorkTypeAssignmentRule.Combine(main, fallback);
 
         // Combined result should have main's defName and settings
-        result.DefName.Should().Be("Doctor");
+        RequiredTestValue.Get(result.DefName).Should().Be("Doctor");
         result.EnsureWorkerAssigned.Should().Be(true);
         result.MinWorkerNumber.Should().Be(3);
         result.DedicatedWorkerSettings!.Mode.Should().Be(DedicatedWorkerMode.Constant);

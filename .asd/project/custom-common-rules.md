@@ -14,10 +14,10 @@ WorkManager is a RimWorld mod that automatically assigns pawn work priorities an
 ## Project layout
 
 - All source lives under `Source/`: the solution `Source/WorkManager.slnx`, the shared `Source/Directory.Build.props`, and one folder per project.
-- **Production**: `Source/WorkManager/` (`WorkManager.csproj`). Target framework `net472`. `Nullable enable`, `GenerateDocumentationFile`. References RimWorld `Assembly-CSharp` + Unity modules (via `$(RimWorldManagedDir)`), `Lib.Harmony` 2.4.2 (compile-only: `PrivateAssets=all`, `ExcludeAssets=runtime`), and `LordKuper.Common.dll` (compile-only reference, `Private=False`, resolved via `$(LordKuperCommonAssembliesDir)`). Build output goes to `1.6/Assemblies/`.
-- **Tests**: `Source/WorkManager.Tests/` (`WorkManager.Tests.csproj`). NUnit 4.x + NUnit3TestAdapter + Microsoft.NET.Test.Sdk + **FluentAssertions 7.x**, `net472`, `Nullable enable`. (FluentAssertions is the assertion standard inherited from the parent; the package is added on first real test — see custom-coding-rules.md.)
+- **Production**: `Source/WorkManager/` (`WorkManager.csproj`). Target framework `net10.0`. `Nullable enable`, `GenerateDocumentationFile`. References RimWorld `Assembly-CSharp`, `UnityStubs` and `Waylith` (via `$(RimWorldManagedDir)`), `Lib.Harmony` 3.0.0-rc.11 (compile-only, `PrivateAssets=all`), and `LordKuper.Common.dll` (compile-only reference, `Private=False`, resolved via `$(LordKuperCommonAssembliesDir)`). Both configurations output to `1.7/Assemblies/`; build Release last for packaging.
+- **Tests**: `Source/WorkManager.Tests/` (`WorkManager.Tests.csproj`). NUnit 5.x + NUnit3TestAdapter + Microsoft.NET.Test.Sdk + **FluentAssertions 7.x**, `net10.0`, `Nullable enable`. FluentAssertions remains the assertion standard; see custom-coding-rules.md.
 
 ## Upstream dependency
 
-- `LordKuper.Common` is an upstream integration contract, not editable from here. Consume its public surface; do not fork or reimplement what it already provides. Common is resolved at compile time from `$(LordKuperCommonDir)\1.6\Assemblies` (defaults to `..\..\rimworld-common`, overridable via `LORDKUPER_COMMON_DIR`).
-- RimWorld build requires `RimWorldManagedDir` / `RIMWORLD_DIR` pointing at RimWorld's `Managed` dir.
+- `LordKuper.Common` is an upstream integration contract, not editable from here. Consume its public surface; do not fork or reimplement what it already provides. Common is resolved at compile time from `$(LordKuperCommonDir)\1.7\Assemblies` (defaults to `..\..\rimworld-common`, overridable via `LORDKUPER_COMMON_DIR`).
+- RimWorld build requires `RIMWORLD_DIR` pointing at the RimWorld 1.7 installation root; `RimWorldManagedDir` resolves to that root.
