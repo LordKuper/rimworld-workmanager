@@ -1,0 +1,304 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using LordKuper.Common;
+using LordKuper.WorkManager.Cache;
+using LordKuper.WorkManager.Compatibility;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace LordKuper.WorkManager.Tests;
+
+[TestFixture]
+public class WorkPriorityUpdaterTests : StateIsolationTestBase
+{
+    private const int ShiftHour = 8;
+    private const int MinimumSkill = 10;
+    private const BindingFlags InstanceField = BindingFlags.Instance | BindingFlags.NonPublic;
+    private static readonly PropertyInfo SettingsProperty = typeof(WorkManagerMod)
+        .GetProperty(nameof(WorkManagerMod.Settings), BindingFlags.Static | BindingFlags.NonPublic)!;
+
+    private Settings _settings = null!;
+    private Settings _originalSettings = null!;
+    private IDefProvider _originalDefProvider = null!;
+    private WorkTab.GetPriorityDelegate? _originalWorkTabGetter;
+    private bool _originalWorkTabActive;
+    private WorkTypeDef _workType = null!;
+    private WorkTypeAssignmentRule _rule = null!;
+    private WorkPriorityUpdater _updater = null!;
+    private WorkManagerGameComponent _game = null!;
+    private int _pawnId;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _originalSettings = WorkManagerMod.Settings;
+        _originalDefProvider = DefProvider.Current;
+        _originalWorkTabGetter = WorkTab.GetPriority;
+        _originalWorkTabActive = WorkTab.WorkTabActive;
+
+        _settings = new Settings();
+        SettingsProperty.SetValue(null, _settings);
+        _pawnId = 0;
+        _workType = new WorkTypeDef { defName = "TestWork", relevantSkills = [new SkillDef()] };
+        var defs = new FakeDefProvider();
+        defs.Register(_workType);
+        DefProvider.Current = defs;
+        _rule = new WorkTypeAssignmentRule(_workType.defName)
+        {
+            DedicatedWorkerSettings = new DedicatedWorkerSettings
+            {
+                Mode = DedicatedWorkerMode.Constant,
+                ConstantWorkerCount = 1
+            }
+        };
+        _game = new WorkManagerGameComponent(null!);
+        _game.DedicatedWorkTypes.Add(_workType);
+        _updater = new WorkPriorityUpdater(null!);
+        ReadField<Dictionary<WorkTypeDef, WorkTypeAssignmentRule>>(_updater, "_managedWorkTypeRules")
+            .Add(_workType, _rule);
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        SettingsProperty.SetValue(null, _originalSettings);
+        DefProvider.Current = _originalDefProvider;
+        WorkTab.GetPriority = _originalWorkTabGetter;
+        WorkTab.WorkTabActive = _originalWorkTabActive;
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DedicatedFallback_RequiresMinimumSkillInclusively(bool byHour)
+    {
+        _settings.SkilledWorkMinSkill = MinimumSkill;
+        _settings.SkilledWorkSafetyValve = false;
+        var below = AddPawn(MinimumSkill - 1);
+        var eligible = AddPawn(MinimumSkill, dangerous: true);
+
+        AssignDedicated(byHour);
+
+        below.GetWorkPriority(_workType).Should().Be(0);
+        eligible.GetWorkPriority(_workType).Should().Be(_settings.DedicatedWorkerPriority);
+    }
+
+    [TestCase(false, true, true)]
+    [TestCase(true, false, true)]
+    [TestCase(true, true, false)]
+    public void CommonWork_MinimumSkillAppliesOnlyWhenEnabledAndSkilled(
+        bool enabled, bool skilled, bool expected)
+    {
+        if (enabled) _settings.SkilledWorkMinSkill = MinimumSkill;
+        if (!skilled) _workType.relevantSkills.Clear();
+        _settings.SkilledWorkSafetyValve = false;
+        var commonPriorities = ReadField<Dictionary<WorkTypeDef, int>>(_game, "_assignEveryoneWorkTypes");
+        commonPriorities.Add(_workType, _settings.DedicatedWorkerPriority);
+        var below = AddPawn(MinimumSkill - 1);
+
+        InvokeUpdater("AssignCommonWork");
+
+        below.IsActiveWork(_workType).Should().Be(expected);
+    }
+
+    [TestCase(false, false)]
+    [TestCase(false, true)]
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    public void DedicatedSafetyValve_RespectsWorkerFilterAndManagement(bool byHour, bool valve)
+    {
+        _settings.SkilledWorkMinSkill = MinimumSkill;
+        _settings.SkilledWorkSafetyValve = valve;
+        _rule.DedicatedWorkerSettings!.ConstantWorkerCount = 2;
+        var below = AddPawn(MinimumSkill - 1);
+        var filtered = AddPawn(MinimumSkill + 1, allowed: false);
+        var unmanaged = AddPawn(MinimumSkill + 2, managed: false);
+
+        AssignDedicated(byHour);
+
+        below.IsActiveWork(_workType).Should().Be(valve);
+        filtered.IsActiveWork(_workType).Should().BeFalse();
+        unmanaged.IsActiveWork(_workType).Should().BeFalse();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DedicatedSafetyValve_QualifiedCandidatePreventsWaiver(bool byHour)
+    {
+        _settings.SkilledWorkMinSkill = MinimumSkill;
+        _rule.DedicatedWorkerSettings!.ConstantWorkerCount = 2;
+        var qualified = AddPawn(MinimumSkill);
+        var below = AddPawn(MinimumSkill - 1);
+
+        AssignDedicated(byHour);
+
+        qualified.IsActiveWork(_workType).Should().BeTrue();
+        below.IsActiveWork(_workType).Should().BeFalse();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AwakeDedication_UsesCurrentStateOnEachAssignment(bool byHour)
+    {
+        var higher = AddPawn(MinimumSkill, asleep: true);
+        var lower = AddPawn(MinimumSkill - 1, asleep: false);
+
+        AssignDedicated(byHour);
+        higher.IsActiveWork(_workType).Should().BeTrue();
+        lower.IsActiveWork(_workType).Should().BeFalse();
+
+        _settings.UseAwakeDedicatedWorkers = true;
+        higher.SetWorkPriority(_workType, 0);
+        AssignDedicated(byHour);
+        higher.IsActiveWork(_workType).Should().BeFalse();
+        lower.IsActiveWork(_workType).Should().BeTrue();
+
+        lower.SetWorkPriority(_workType, 0);
+        lower.Pawn.jobs.curDriver.asleep = true;
+        AssignDedicated(byHour);
+        higher.IsActiveWork(_workType).Should().BeFalse();
+        lower.IsActiveWork(_workType).Should().BeFalse();
+
+        higher.Pawn.jobs.curDriver.asleep = false;
+        AssignDedicated(byHour);
+        higher.IsActiveWork(_workType).Should().BeTrue();
+    }
+
+    [Test]
+    public void AwakeDedication_DoesNotFilterFutureShift()
+    {
+        _settings.UseAwakeDedicatedWorkers = true;
+        var laterShift = AddPawn(MinimumSkill, asleep: true, hour: ShiftHour + 1);
+
+        AssignDedicated(byHour: true);
+
+        laterShift.IsActiveWork(_workType).Should().BeTrue();
+    }
+
+    [Test]
+    public void ScheduledDedication_UnmanagedScheduleDoesNotPreventDayFallback()
+    {
+        _settings.UseScheduleForDedicatedWorkers = true;
+        var managed = AddPawn(MinimumSkill, hour: -1);
+        var unmanaged = AddPawn(MinimumSkill + 1, managed: false);
+
+        InvokeUpdater("AssignDedicatedWorkers");
+
+        managed.IsActiveWork(_workType).Should().BeTrue();
+        unmanaged.IsActiveWork(_workType).Should().BeFalse();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DedicatedRanking_UnmanagedPawnDoesNotChangeManagedWinner(bool byHour)
+    {
+        var higherSkill = AddPawn(MinimumSkill, learningRate: 1f);
+        var fasterLearner = AddPawn(MinimumSkill - 1, learningRate: 2f);
+        var unmanaged = AddPawn(MinimumSkill + 10, managed: false, learningRate: 1f);
+
+        AssignDedicated(byHour);
+
+        higherSkill.IsActiveWork(_workType).Should().BeTrue();
+        fasterLearner.IsActiveWork(_workType).Should().BeFalse();
+        unmanaged.IsActiveWork(_workType).Should().BeFalse();
+    }
+
+    [TestCase(ShiftHour, false)]
+    [TestCase(ShiftHour + 1, true)]
+    public void ScheduledDedication_RespectsManualWorkTabPriorityOnlyForCoveredHour(
+        int manualHour, bool expected)
+    {
+        var managed = AddPawn(MinimumSkill);
+        var unmanaged = AddPawn(MinimumSkill + 1, managed: false);
+        MakeWorkSettingsAvailable(unmanaged.Pawn);
+        WorkTab.WorkTabActive = true;
+        WorkTab.GetPriority = (_, _, hour) => hour == manualHour ? _settings.DedicatedWorkerPriority : 0;
+
+        AssignDedicated(byHour: true);
+
+        managed.IsActiveWork(_workType).Should().Be(expected);
+        unmanaged.IsActiveWork(_workType).Should().BeFalse();
+    }
+
+    [Test]
+    public void ScheduledDedication_DoesNotCountPreviousPriorityForManagedPawn()
+    {
+        var managed = AddPawn(MinimumSkill);
+        MakeWorkSettingsAvailable(managed.Pawn);
+        WorkTab.WorkTabActive = true;
+        WorkTab.GetPriority = (_, _, _) => _settings.DedicatedWorkerPriority;
+
+        AssignDedicated(byHour: true);
+
+        managed.IsActiveWork(_workType).Should().BeTrue();
+    }
+
+    private void AssignDedicated(bool byHour)
+    {
+        InvokeUpdater("UpdateSkillThresholdWaivers");
+        List<WorkTypeAssignmentRule> rules = [_rule];
+        if (byHour)
+        {
+            var awakeHour = _settings.UseAwakeDedicatedWorkers ? ShiftHour : -1;
+            InvokeUpdater("TryAssignDedicatedWorkersBySchedule", _rule, rules, awakeHour);
+        }
+        else
+        {
+            InvokeUpdater("AssignDedicatedWorkersForDay", _rule, rules);
+        }
+    }
+
+    // Populate the updater's precomputed input snapshot without starting a game or simulating a tick.
+    private PawnCache AddPawn(int skill, bool managed = true, bool allowed = true, bool dangerous = false,
+        float learningRate = 1f, bool? asleep = null, int hour = ShiftHour)
+    {
+        var pawn = new Pawn
+        {
+            def = new ThingDef { race = new RaceProperties { alwaysAwake = true } },
+            Name = new NameSingle($"Test worker {_pawnId}"),
+            thingIDNumber = _pawnId++
+        };
+        pawn.skills = new Pawn_SkillTracker(pawn);
+        typeof(Pawn).GetField("cachedDisabledWorkTypes", InstanceField)!.SetValue(pawn, new List<WorkTypeDef>());
+        if (asleep is { } sleeping)
+        {
+            pawn.health = new Pawn_HealthTracker(pawn);
+            pawn.jobs = new Pawn_JobTracker(pawn)
+            {
+                curJob = new Job(),
+                curDriver = new JobDriver_Wait { asleep = sleeping }
+            };
+        }
+        var cache = new PawnCache(pawn);
+        typeof(PawnCache).GetProperty(nameof(PawnCache.IsManaged))!.SetValue(cache, managed);
+        typeof(PawnCache).GetProperty(nameof(PawnCache.IsCapable))!.SetValue(cache, true);
+        ReadField<Dictionary<WorkTypeDef, bool>>(cache, "_managedWorkTypes").Add(_workType, managed);
+        ReadField<Dictionary<WorkTypeDef, bool>>(cache, "_allowedWorkTypes").Add(_workType, allowed);
+        if (hour >= 0) ReadField<bool[]>(cache, "_workHours")[hour] = true;
+        var skillCache = typeof(PawnCache).GetProperty("Skill", InstanceField)!.GetValue(cache)!;
+        ReadField<Dictionary<WorkTypeDef, int>>(skillCache, "_workSkillLevels").Add(_workType, skill);
+        ReadField<Dictionary<WorkTypeDef, float>>(skillCache, "_workSkillLearningRates").Add(_workType, learningRate);
+        var workCache = typeof(PawnCache).GetProperty("Work", InstanceField)!.GetValue(cache)!;
+        ReadField<Dictionary<WorkTypeDef, bool>>(workCache, "_dangerousWorkTypes").Add(_workType, dangerous);
+        ReadField<Dictionary<WorkTypeDef, Passion>>(workCache, "_workPassions").Add(_workType, Passion.None);
+
+        ReadField<HashSet<PawnCache>>(_updater, "_capablePawns").Add(cache);
+        ReadField<Dictionary<Pawn, PawnCache>>(_updater, "_pawnCache").Add(pawn, cache);
+        return cache;
+    }
+
+    private static void MakeWorkSettingsAvailable(Pawn pawn)
+    {
+        pawn.workSettings = new Pawn_WorkSettings(pawn);
+        var priorities = RuntimeHelpers.GetUninitializedObject(typeof(DefMap<WorkTypeDef, int>));
+        typeof(Pawn_WorkSettings).GetField("priorities", InstanceField)!.SetValue(pawn.workSettings, priorities);
+    }
+
+    private void InvokeUpdater(string method, params object[] arguments) =>
+        typeof(WorkPriorityUpdater).GetMethod(method, InstanceField)!.Invoke(_updater, arguments);
+
+    private static T ReadField<T>(object instance, string name) =>
+        (T)instance.GetType().GetField(name, InstanceField)!.GetValue(instance)!;
+}
