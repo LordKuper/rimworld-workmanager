@@ -1173,8 +1173,9 @@
         </member>
         <member name="M:LordKuper.WorkManager.Settings.Initialize">
             <summary>
-                Initializes the settings if not already initialized.
+                Initializes settings using the active priority limit or refreshes the limit for initialized settings.
             </summary>
+            <returns>Whether cached assignment rules need to be rebuilt.</returns>
         </member>
         <member name="M:LordKuper.WorkManager.Settings.InitializeTabs">
             <summary>
