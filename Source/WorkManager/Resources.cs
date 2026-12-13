@@ -335,6 +335,30 @@ internal static class Resources
                     $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(UsePawnLearningRateThresholdsTooltip)}"
                         .Translate();
 
+                internal static readonly string SkilledWorkMinSkill =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(SkilledWorkMinSkill)}"
+                        .Translate();
+
+                internal static readonly string SkilledWorkMinSkillTooltip =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(SkilledWorkMinSkillTooltip)}"
+                        .Translate();
+
+                internal static readonly string SkilledWorkSafetyValve =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(SkilledWorkSafetyValve)}"
+                        .Translate();
+
+                internal static readonly string SkilledWorkSafetyValveTooltip =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(SkilledWorkSafetyValveTooltip)}"
+                        .Translate();
+
+                internal static readonly string UseAwakeDedicatedWorkers =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(UseAwakeDedicatedWorkers)}"
+                        .Translate();
+
+                internal static readonly string UseAwakeDedicatedWorkersTooltip =
+                    $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(UseAwakeDedicatedWorkersTooltip)}"
+                        .Translate();
+
                 internal static readonly string UseScheduleForDedicatedWorkers =
                     $"{WorkManagerMod.ModId}.{nameof(Settings)}.{nameof(WorkPriorities)}.{nameof(UseScheduleForDedicatedWorkers)}"
                         .Translate();

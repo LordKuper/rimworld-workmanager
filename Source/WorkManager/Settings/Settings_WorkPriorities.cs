@@ -57,6 +57,8 @@ public partial class Settings
     /// <summary>Minimum allowed score factor.</summary>
     private const float ScoreFactorMin = 0f;
 
+    private const int SkilledWorkMinSkillMax = 20;
+
     /// <summary>Default value for using pawn schedules when selecting dedicated workers.</summary>
     private const bool UseScheduleForDedicatedWorkersDefault = true;
 
@@ -127,6 +129,15 @@ public partial class Settings
     /// </summary>
     public Dictionary<string, int>? PassionPriorities = PassionPrioritiesDefault;
 
+    /// <summary>Minimum average skill for skilled work. Zero disables the threshold.</summary>
+    public int SkilledWorkMinSkill;
+
+    /// <summary>If true, waive the threshold for work that has no qualified worker.</summary>
+    public bool SkilledWorkSafetyValve = true;
+
+    /// <summary>If true, choose awake dedicated workers for current coverage.</summary>
+    public bool UseAwakeDedicatedWorkers;
+
     /// <summary>If true, use dedicated workers logic.</summary>
     public bool UseDedicatedWorkers = true;
 
@@ -196,6 +207,9 @@ public partial class Settings
             y += Fields.DoLabeledCheckbox(remRect, 1, null, ref UseScheduleForDedicatedWorkers,
                 Strings.UseScheduleForDedicatedWorkers,
                 Strings.UseScheduleForDedicatedWorkersTooltip, null, out remRect);
+            y += Fields.DoLabeledCheckbox(remRect, 1, null, ref UseAwakeDedicatedWorkers,
+                Strings.UseAwakeDedicatedWorkers, Strings.UseAwakeDedicatedWorkersTooltip, null,
+                out remRect);
             y += Fields.DoLabeledIntegerSlider(remRect, 1, null, Strings.DedicatedWorkerPriority,
                 Strings.DedicatedWorkerPriorityTooltip, ref DedicatedWorkerPriority, 1,
                 MaxWorkTypePriority, 1, null, out remRect);
@@ -225,6 +239,13 @@ public partial class Settings
                 Strings.HighestSkillPriorityTooltip, ref HighestSkillPriority, 1,
                 MaxWorkTypePriority, 1, null, out remRect);
         }
+        y += Fields.DoLabeledIntegerSlider(remRect, 0, null, Strings.SkilledWorkMinSkill,
+            Strings.SkilledWorkMinSkillTooltip, ref SkilledWorkMinSkill, 0, SkilledWorkMinSkillMax,
+            1, null, out remRect);
+        if (SkilledWorkMinSkill > 0)
+            y += Fields.DoLabeledCheckbox(remRect, 1, null, ref SkilledWorkSafetyValve,
+                Strings.SkilledWorkSafetyValve, Strings.SkilledWorkSafetyValveTooltip, null,
+                out remRect);
         y += Fields.DoLabeledCheckbox(remRect, 0, null, ref AssignAllWorkTypes,
             Strings.AssignAllWorkTypes, Strings.AssignAllWorkTypesTooltip, null, out remRect);
         if (AssignAllWorkTypes)
@@ -284,6 +305,9 @@ public partial class Settings
         Scribe_Values.Look(ref UseDedicatedWorkers, nameof(UseDedicatedWorkers), true);
         Scribe_Values.Look(ref UseScheduleForDedicatedWorkers,
             nameof(UseScheduleForDedicatedWorkers), UseScheduleForDedicatedWorkersDefault);
+        Scribe_Values.Look(ref UseAwakeDedicatedWorkers, nameof(UseAwakeDedicatedWorkers));
+        Scribe_Values.Look(ref SkilledWorkMinSkill, nameof(SkilledWorkMinSkill));
+        Scribe_Values.Look(ref SkilledWorkSafetyValve, nameof(SkilledWorkSafetyValve), true);
         Scribe_Values.Look(ref DedicatedWorkerPriority, nameof(DedicatedWorkerPriority),
             DedicatedWorkerPriorityDefault);
         Scribe_Values.Look(ref DedicatedWorkerSkillScoreFactor,
@@ -326,6 +350,9 @@ public partial class Settings
         WorkPrioritiesUpdateFrequency = WorkPrioritiesUpdateFrequencyDefault;
         UseDedicatedWorkers = true;
         UseScheduleForDedicatedWorkers = UseScheduleForDedicatedWorkersDefault;
+        UseAwakeDedicatedWorkers = false;
+        SkilledWorkMinSkill = 0;
+        SkilledWorkSafetyValve = true;
         DedicatedWorkerPriority = DedicatedWorkerPriorityDefault;
         DedicatedWorkerSkillScoreFactor = DedicatedWorkerSkillScoreFactorDefault;
         DedicatedWorkerPassionScoreFactor = DedicatedWorkerPassionScoreFactorDefault;
@@ -358,6 +385,7 @@ public partial class Settings
     /// </remarks>
     private void ValidateWorkPriorities()
     {
+        SkilledWorkMinSkill = Mathf.Clamp(SkilledWorkMinSkill, 0, SkilledWorkMinSkillMax);
         WorkPrioritiesUpdateFrequency = WorkPrioritiesUpdateFrequency == 0
             ? WorkPrioritiesUpdateFrequencyDefault
             : Mathf.Clamp(WorkPrioritiesUpdateFrequency, WorkPrioritiesUpdateFrequencyMin,
