@@ -55,10 +55,11 @@ Each mutation ran in a scratch source copy and was restored there. No production
 
 - Command: `dotnet test Source/WorkManager.slnx`
 - Scope: full
-- Scope evidence: The shared target, project references and VSTest runtime affect the whole test project. The run used no filter. Source and stub paths were clean before and after the run.
+- Scope evidence: The shared target, project references and VSTest runtime affect the whole test project. The run used no filter and took its sources from an archive of the checked commit so Debug output could not overwrite the shipped DLL.
 - Result: pass — exit 0, 160 passed, 0 failed, 0 skipped.
-- Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` and `dotnet build Source/WorkManager.slnx -c Release` exited 0; build produced 0 warnings and 0 errors.
-- HEAD: 9154cda13bb865179e3c650c6e188b544c4f9b11
+- Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` and `dotnet build Source/WorkManager.slnx -c Release` exited 0 against the same archive. The build reported 0 warnings and 0 errors.
+- ReSharper InspectCode: pass — SDK MSBuild 18.9 from .NET SDK 10.0.405, run from the project checkout with the configured `--build` and an isolated MSBuild `OutputPath`. The SARIF contained 0 warnings and 0 errors, and the shared 1.7 DLL hash matched before and after analysis.
+- HEAD: bf2654dae4c412f2180188a11a25c9ef4125e7e6
 
 Pre-strategy evidence at `5a6462754d9067ecca198154a2c5495dc77856b2`:
 
