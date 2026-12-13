@@ -13,16 +13,15 @@ responsibility:
 | 1 | 1a5d140b | full change surface |
 | 2 | 5c1bce82 | delta since entry 1 |
 | 3 | d16acb00 | delta since entry 2 |
+| 4 | | delta since entry 3 |
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| AC-6: PriorityMaster limit selection | A Work Tab fork, unpatched legacy backend or unrelated transpiler can be mistaken for an active PriorityMaster patch | Keep the six initialization cases and the isolated mismatch scenario | keep | The matrix uses Harmony's actual patch registry and covers absence, matching owner and method, wrong owner, wrong method and the vanilla path. The game evidence exercises the installed packages with different limits. |
-| AC-6: forwarded and saved work priorities | An old saved priority or calculated write can exceed the current backend's limit and be discarded | Keep the seven priority-write and saved-rule cases | keep | The fixtures check 8 → 4, valid and disabled values, and preserving 8 when the backend supports it. The failure proofs are in the preceding segment. |
-| AC-3, AC-4, AC-11: Harmony test dependency and release integrity | A native patch fixture could leak registration into later tests or add a runtime library to the mod payload | Full suite with shared runner, Release output inspection and cold analysis | keep | The fixture removes its method-specific patch in a finally block. The test runner loads Harmony 3.0.0-rc.11. Production keeps its compile-only reference, and cold inspection must preserve the tested package. |
-| AC-6: priority limit changes during a session | A startup snapshot can forward a priority above the current backend limit; an unchanged rule cache can retain an out-of-range value | Exercise the live provider and the shared assignment update in focused fixtures, plus a real Work Tab settings change | add | The bound PriorityMaster getter is exercised for vanilla and for a legacy Work Tab with an actual Harmony patch. Assignment cases verify that the configured value and cache follow a limit decrease while preserving a disabled priority. |
-| AC-4, AC-6: settings outside an active save | A live limit refresh while saving settings in the main menu can modify a stale game component | Verify the actual mod settings write with a stale component and no current game | add | The mod still normalizes the settings, while the stale component's cached assignment remains untouched. |
+| AC-6: dynamic priority limits | Changes in an optional backend can leave WorkManager's settings or assignment cache above the current limit | Keep the five backend and update cases and the isolated Work Tab settings scenario | keep | The cases exercise the bound vanilla and patched legacy PriorityMaster getter, the shared assignment update, the cache, zero priority, and absence of a usable backend. The actual Work Tab UI scenario covers its field binding. Fail-first evidence is in `test-plan.entry-03.md`. |
+| AC-4, AC-6: settings outside an active save | A settings write from the main menu can modify the previous save's stale component | Keep the settings-write regression | keep | The actual write path verifies that the settings are normalized while the previous game's cache is untouched. |
+| AC-1, AC-11: packaged release after the review fix | An isolated Debug build or cold analysis overwrites the approved Release artifact | Full suite, configured Release build/lint, and hash comparison across cold analysis | none | The archive separates Debug output from the workspace. Cold analysis checks the exact packaged DLL and XML copied from the tested revision. |
 
 ## Removed tests
 
@@ -33,26 +32,23 @@ responsibility:
 
 | Test | Gap proof | Regression proof |
 |---|---|---|
-| `Source/WorkManager.Tests/PriorityMasterCompatibilityTests.cs:RefreshingPriorityMasterLimit_UsesLatestValueFromBoundProvider` | `git grep -n RefreshWorkPriorityLimit 71f6a28^ -- Source/WorkManager.Tests` finds no live provider refresh case. The startup tests held the provider value constant. | Mutation bind a delegate that always returns the startup maximum. `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~RefreshingPriorityMasterLimit_UsesLatestValueFromBoundProvider --logger "console;verbosity=normal"` → exit 1 for `RefreshingPriorityMasterLimit_UsesLatestValueFromBoundProvider(False)` and `(True)`; runs: 1. |
-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:UpdatingPriorities_RefreshesBackendLimitAndCachedAssignments` | The pre-fix suite selects a fixed limit, validates saved assignments separately and uses updater subroutines. It never changes the limit during `Update()` with an already-populated game cache. | `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~UpdatingPriorities_RefreshesBackendLimitAndCachedAssignments --logger "console;verbosity=normal"` → exit 1 on updater source from `71f6a28^` for `UpdatingPriorities_RefreshesBackendLimitAndCachedAssignments(8,4)` and `(0,0)` because the maximum stayed at 9. Also exit 1 for `(8,4)` when the refresh updated settings but did not rebuild the cache, which retained 8; runs: 2. |
-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:RefreshingPriorityLimit_WithoutUsableProvider_KeepsVanillaMaximum` | Existing no-Work-Tab coverage activates PriorityMaster. It does not check the default without a backend, or a backend returning an invalid maximum. | Mutation accept a zero maximum from the provider. `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~RefreshingPriorityLimit_WithoutUsableProvider_KeepsVanillaMaximum --logger "console;verbosity=normal"` → exit 1 for `RefreshingPriorityLimit_WithoutUsableProvider_KeepsVanillaMaximum`; runs: 1. |
-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:WritingSettings_WithoutActiveGame_DoesNotRebuildStaleAssignmentCache` | `IsInitializedTests` verifies the initialization predicate, but it does not call the mod's settings writer with a stale component. | `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~WritingSettings_WithoutActiveGame_DoesNotRebuildStaleAssignmentCache --logger "console;verbosity=normal"` → exit 1 for `WritingSettings_WithoutActiveGame_DoesNotRebuildStaleAssignmentCache` with pre-guard source from `0b7c384^`. The stale cache changed from 8 to 4; runs: 1. |
 
 ## Suite run
 
-- Command: `dotnet test Source/WorkManager.slnx`
+- Command: `dotnet test Source/WorkManager.slnx --logger "console;verbosity=normal"`
 - Scope: full
-- Scope evidence: The settings writer, common priority update entry and backend initialization touch shared game/static state. The full test project ran in an archive of the checked source tree.
-- Result: pass — exit 0, 185 passed, 0 failed, 0 skipped, including six added cases.
+- Scope evidence: The settings writer, common priority update entry and backend initialization touch shared game state. The pre-strategy impacted set therefore includes every fixture. The full pre-strategy run from the checked commit's archive is reused for this gate because entry 4 made no test changes.
+- Result: pass — exit 0, 185 passed, 0 failed, 0 skipped. The runner listed all six review-fix cases as passing.
 - Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` and `dotnet build Source/WorkManager.slnx -c Release` exited 0 in the same source copy. The build reported 0 warnings and 0 errors.
 - ReSharper InspectCode: pass — `powershell -NoProfile -File scripts\run-resharper.ps1 -Command inspectcode` exited 0 with a fresh cache, shared settings, and SDK MSBuild 18.9 (.NET SDK 10.0.405). SARIF contained 0 warnings, 0 errors and 12 notes.
-- Artifact preservation: the isolated Release DLL and XML retained their SHA-256 values after cold InspectCode. All builds and runner invocations used the scratch checkout.
+- Artifact preservation: the exact Release DLL and XML from the checked commit retained their SHA-256 values after cold InspectCode. DLL: `A918F4D85396EA1815D626F94A5058A56D0C39BB0C2DEFF9C3A7BBA52199BA32`; XML: `31E21CFDCE4084AC4A81EACC0DCC59B83E0B03D38DC84E10D2351133E7259666`. The workspace's packaged DLL hash also remained unchanged.
 - Actual priority backends: RimWorld 1.7.5028, candidate DLL SHA-256 `8DC958F31CAABACFDFA0857156020222DF4F7264D2E3D027DF3634455994C254`, all available optional mods active. Work Tab had a limit of 4 and PriorityMaster a limit of 9. Work Manager's dedicated and idle settings stopped at 4. In the loaded colony, setting Unay's Cook priority manually from 4 to 3 and selecting Update automatic work assignments restored 4. The isolated log `.asd/tmp/003-game-profile-conflict/final.log` contained no ERROR. Loading the copied save with added mods produced missing think-node warnings.
 - Actual same-session limit change: with the build at `71f6a28`, the installed Work Tab and PriorityMaster were active. Changing the Work Tab limit without restarting changed the Work Manager UI limit from 9 to 4 and back to 9. The focused update and cache cases verify normalization of an above-limit saved priority. Ordinary ticking and Update Now share the tested `WorkPriorityUpdater.Update()` entry.
+- Final Release startup: the packaged DLL above initialized in isolated RimWorld 1.7.5028 with all available optional mods. The game log `.asd/tmp/003-game-profile-conflict/current-out.log` records the active list and contains no ERROR.
 - ReSharper seeded violation: in scratch, removed the explicit guards for `lower.Pawn.jobs.curDriver` in `AwakeDedication_UsesCurrentStateOnEachAssignment`. The same configured command exited 1 with two `PossibleNullReferenceException` warnings on that access while the FluentAssertions return annotations were active. The source change was restored. The earlier capture-warning seed also exited 1 with `AccessToModifiedClosure`.
 - Regression rerun: the five skill-waiver cases added during review still failed against the two scratch variants recorded above.
-- HEAD: 7d7ad3578a183b5ae3e9dc3bcf00e75b26d2aa1b
-- Test project line delta: +901/−145 (net +756), measured with `git diff --numstat f579e13...7d7ad35 -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
+- HEAD: ac26d3ce3b791c835d1deee18f8898e5e65d996e
+- Test project line delta: +901/−145 (net +756), measured with `git diff --numstat f579e13...ac26d3c -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
 - Pre-strategy, entry 2: `dotnet test Source/WorkManager.slnx` at `72815bc11d4b82799066825e3d6f1c138f222bcd` exited 0 with 165 passed, 0 failed, 0 skipped. The shared .NET 10 runner and assertion contracts put every existing fixture in the impacted set.
 - Defect triage: the checks found no new code defect or acceptance deviation.
 
