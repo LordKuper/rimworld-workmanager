@@ -132,3 +132,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — cleanup: removed none; reverted none; verified n/a: no removals. Scanned changed production code and scripts for debugging output, scratch paths, unfinished markers and obsolete residue; no verified removable candidate.
 
 - 2026-12-13 — retrospective.html written: 2 friction entries, 2 covered actions and 6 systemic proposals; nonempty-log branch. Upstream publication skipped: both ASD-side actions are covered by existing rules and no uncovered ASD proposal remains. HTML snapshot bound and checked.
+
+- 2026-12-13 — PR publication: user explicitly requested creation and merge; full suite, review and isolated runtime evidence passed. Opened https://github.com/LordKuper/rimworld-workmanager/pull/25 as ready for review.

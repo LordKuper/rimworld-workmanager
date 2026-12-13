@@ -205,6 +205,14 @@
   "updated_at": "2026-12-12T21:05:05Z",
   "review_fixes_pending": null,
   "test_defects_pending": null,
-  "pr": null,
+  "pr": {
+    "number": 25,
+    "state": "open",
+    "target": "upstream",
+    "repo": "LordKuper/rimworld-workmanager",
+    "base": "master",
+    "head": "sprint/003-rimworld-1-7",
+    "url": "https://github.com/LordKuper/rimworld-workmanager/pull/25"
+  },
   "archived_at": null
 }
