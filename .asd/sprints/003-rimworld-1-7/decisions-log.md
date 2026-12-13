@@ -108,3 +108,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 
 - 2026-12-13 — route impl-test entry 3: standard, dispatch HEAD c48cd3f70e0548ddc4c6b6f969c6e6d88b4cc8cf.
 - 2026-12-13 — impl-test: impacted set green (179 passed), 0 added/0 removed tests
+
+- 2026-12-13 — impl-review wave-1/iter-03: CONCERNS, route finding 1 to impl review-fix. Re-read the active backend priority limit after a runtime change.
