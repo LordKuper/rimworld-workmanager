@@ -44,7 +44,7 @@ internal class PawnWorkCache(Pawn pawn) : TimedCache(RimWorldTime.HoursInDay)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is <see langword="null" />.</exception>
     public Passion GetWorkPassion(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         if (_workPassions.TryGetValue(workType, out var passion)) return passion;
         passion = PawnHelper.GetWorkPassion(pawn, workType);
         _workPassions.Add(workType, passion);
@@ -63,7 +63,7 @@ internal class PawnWorkCache(Pawn pawn) : TimedCache(RimWorldTime.HoursInDay)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is <c>null</c>.</exception>
     public bool IsBadWork(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         if (!MoreThanCapable.MoreThanCapableActive) return false;
         if (_badWorkTypes.TryGetValue(workType, out var work)) return work;
         var value = MoreThanCapable.IsBadWork?.Invoke(pawn, workType) ?? false;
@@ -86,7 +86,7 @@ internal class PawnWorkCache(Pawn pawn) : TimedCache(RimWorldTime.HoursInDay)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is <see langword="null" />.</exception>
     public bool IsDangerousWork(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         if (_dangerousWorkTypes.TryGetValue(workType, out var dangerous)) return dangerous;
         dangerous = pawn.Ideo != null && pawn.Ideo.IsWorkTypeConsideredDangerous(workType);
         _dangerousWorkTypes.Add(workType, dangerous);

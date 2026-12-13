@@ -103,8 +103,8 @@ internal class PawnCache(Pawn pawn)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is null.</exception>
     public int GetWorkPriority(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
-        return _workPriorities.TryGetValue(workType, out var priority) ? priority : 0;
+        ArgumentNullException.ThrowIfNull(workType);
+        return _workPriorities.GetValueOrDefault(workType);
     }
 
     /// <summary>
@@ -127,7 +127,7 @@ internal class PawnCache(Pawn pawn)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is null.</exception>
     public bool IsActiveWork(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         return _workPriorities.TryGetValue(workType, out var priority) && priority > 0;
     }
 
@@ -142,7 +142,7 @@ internal class PawnCache(Pawn pawn)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is <c>null</c>.</exception>
     public bool IsAllowedWorker(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         if (_allowedWorkTypes.TryGetValue(workType, out var allowed)) return allowed;
         if (Pawn.WorkTypeIsDisabled(workType))
             allowed = false;
@@ -193,7 +193,7 @@ internal class PawnCache(Pawn pawn)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is null.</exception>
     public bool IsManagedWork(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         if (_managedWorkTypes.TryGetValue(workType, out var work)) return work;
         var workManager = WorkManagerGameComponent.Instance!;
         var value = IsManaged && workManager.GetWorkTypeEnabled(workType) &&
@@ -231,7 +231,7 @@ internal class PawnCache(Pawn pawn)
     /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="priority" /> is less than 0.</exception>
     public void SetWorkPriority(WorkTypeDef workType, int priority)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         if (priority < 0) throw new ArgumentOutOfRangeException(nameof(priority));
         _workPriorities[workType] = priority;
     }

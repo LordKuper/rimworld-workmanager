@@ -38,7 +38,7 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="skill" /> is null.</exception>
     private float GetSkillLearningRate(SkillDef skill)
     {
-        if (skill == null) throw new ArgumentNullException(nameof(skill));
+        ArgumentNullException.ThrowIfNull(skill);
         if (pawn.skills == null) return 0f;
         if (_skillLearningRates.TryGetValue(skill, out var rate)) return rate;
         var value = pawn.skills.GetSkill(skill).LearnRateFactor();
@@ -54,7 +54,7 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is null.</exception>
     public float GetWorkSkillLearningRate(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         if (_workSkillLearningRates.TryGetValue(workType, out var rate)) return rate;
         var relevantSkills = workType.relevantSkills;
         if (relevantSkills == null || relevantSkills.Count == 0)
@@ -81,7 +81,7 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is null.</exception>
     public int GetWorkSkillLevel(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         if (pawn.skills == null) return 0;
         if (_workSkillLevels.TryGetValue(workType, out var level)) return level;
         var relevantSkills = workType.relevantSkills;

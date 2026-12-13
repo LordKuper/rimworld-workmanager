@@ -219,7 +219,7 @@ public class WorkManagerGameComponent : GameComponent
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="pawn" /> is null.</exception>
     internal bool GetPawnEnabled(Pawn pawn)
     {
-        if (pawn == null) throw new ArgumentNullException(nameof(pawn));
+        ArgumentNullException.ThrowIfNull(pawn);
         _disabledPawns ??= [];
         return !_disabledPawns.Contains(pawn);
     }
@@ -232,7 +232,7 @@ public class WorkManagerGameComponent : GameComponent
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="pawn" /> is null.</exception>
     internal bool GetPawnScheduleEnabled(Pawn pawn)
     {
-        if (pawn == null) throw new ArgumentNullException(nameof(pawn));
+        ArgumentNullException.ThrowIfNull(pawn);
         _disabledPawnSchedules ??= [];
         return !_disabledPawnSchedules.Contains(pawn);
     }
@@ -246,8 +246,8 @@ public class WorkManagerGameComponent : GameComponent
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="pawn" /> or <paramref name="workType" /> is null.</exception>
     internal bool GetPawnWorkTypeEnabled(Pawn pawn, WorkTypeDef workType)
     {
-        if (pawn == null) throw new ArgumentNullException(nameof(pawn));
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(pawn);
+        ArgumentNullException.ThrowIfNull(workType);
         _disabledPawnWorkTypes ??= [];
         return !_disabledPawnWorkTypes.TryGetValue(pawn, out var workTypes) ||
                !workTypes.Contains(workType);
@@ -261,7 +261,7 @@ public class WorkManagerGameComponent : GameComponent
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is null.</exception>
     internal bool GetWorkTypeEnabled(WorkTypeDef workType)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         _disabledWorkTypes ??= [];
         return !_disabledWorkTypes.Contains(workType);
     }
@@ -284,7 +284,7 @@ public class WorkManagerGameComponent : GameComponent
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="pawn" /> is null.</exception>
     internal void SetPawnEnabled(Pawn pawn, bool enabled)
     {
-        if (pawn == null) throw new ArgumentNullException(nameof(pawn));
+        ArgumentNullException.ThrowIfNull(pawn);
         _disabledPawns ??= [];
         var wasEnabled = !_disabledPawns.Contains(pawn);
         if (wasEnabled == enabled) return;
@@ -303,7 +303,7 @@ public class WorkManagerGameComponent : GameComponent
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="pawn" /> is null.</exception>
     internal void SetPawnScheduleEnabled(Pawn pawn, bool enabled)
     {
-        if (pawn == null) throw new ArgumentNullException(nameof(pawn));
+        ArgumentNullException.ThrowIfNull(pawn);
         _disabledPawnSchedules ??= [];
         var wasEnabled = !_disabledPawnSchedules.Contains(pawn);
         if (wasEnabled == enabled) return;
@@ -323,8 +323,8 @@ public class WorkManagerGameComponent : GameComponent
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="pawn" /> or <paramref name="workType" /> is null.</exception>
     internal void SetPawnWorkTypeEnabled(Pawn pawn, WorkTypeDef workType, bool enabled)
     {
-        if (pawn == null) throw new ArgumentNullException(nameof(pawn));
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(pawn);
+        ArgumentNullException.ThrowIfNull(workType);
         _disabledPawnWorkTypes ??= [];
         var wasEnabled = !_disabledPawnWorkTypes.TryGetValue(pawn, out var existingWorkTypes) ||
                          !existingWorkTypes.Contains(workType);
@@ -369,7 +369,7 @@ public class WorkManagerGameComponent : GameComponent
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="workType" /> is null.</exception>
     internal void SetWorkTypeEnabled(WorkTypeDef workType, bool enabled)
     {
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
+        ArgumentNullException.ThrowIfNull(workType);
         _disabledWorkTypes ??= [];
         var wasEnabled = !_disabledWorkTypes.Contains(workType);
         if (wasEnabled == enabled) return;
@@ -501,13 +501,13 @@ public class WorkManagerGameComponent : GameComponent
     /// </remarks>
     private void Validate()
     {
-        _disabledPawns?.RemoveWhere(pawn => pawn?.Destroyed ?? true);
-        _disabledPawnSchedules?.RemoveWhere(pawn => pawn?.Destroyed ?? true);
+        _disabledPawns?.RemoveWhere(pawn => IsMissingOrDestroyed(pawn));
+        _disabledPawnSchedules?.RemoveWhere(pawn => IsMissingOrDestroyed(pawn));
         _disabledWorkTypes?.RemoveWhere(workType =>
             !DefDatabase<WorkTypeDef>.AllDefsListForReading.Contains(workType));
         if (_disabledPawnWorkTypes != null)
         {
-            var pawnsToRemove = _disabledPawnWorkTypes.Where(kv => kv.Key?.Destroyed ?? true)
+            var pawnsToRemove = _disabledPawnWorkTypes.Where(kv => IsMissingOrDestroyed(kv.Key))
                 .Select(kv => kv.Key).ToList();
             foreach (var pawn in pawnsToRemove)
             {
@@ -519,5 +519,10 @@ public class WorkManagerGameComponent : GameComponent
                     !DefDatabase<WorkTypeDef>.AllDefsListForReading.Contains(workType));
             }
         }
+    }
+
+    private static bool IsMissingOrDestroyed(Thing? thing)
+    {
+        return thing?.Destroyed ?? true;
     }
 }

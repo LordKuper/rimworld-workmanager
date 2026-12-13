@@ -463,8 +463,8 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
     public static WorkTypeAssignmentRule Combine(WorkTypeAssignmentRule main,
         WorkTypeAssignmentRule fallback)
     {
-        if (main == null) throw new ArgumentNullException(nameof(main));
-        if (fallback == null) throw new ArgumentNullException(nameof(fallback));
+        ArgumentNullException.ThrowIfNull(main);
+        ArgumentNullException.ThrowIfNull(fallback);
         var needsSource = main.FilterNeeds.HasValue ? main : fallback;
         return new WorkTypeAssignmentRule(main.DefName)
         {
@@ -589,7 +589,7 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="pawn" /> is <see langword="null" />.</exception>
     public bool IsAllowedWorker(Pawn pawn)
     {
-        if (pawn == null) throw new ArgumentNullException(nameof(pawn));
+        ArgumentNullException.ThrowIfNull(pawn);
         return AllowedWorkers!.SatisfiesFilter(pawn, Def) && !IsNeedBlocked(pawn);
     }
 
@@ -638,8 +638,7 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
     {
         NeedLimits ??= [];
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        NeedLimits.RemoveAll(limit =>
-            limit == null || string.IsNullOrEmpty(limit.DefName) || !seen.Add(limit.DefName!));
+        NeedLimits.RemoveAll(limit => IsInvalidLimit(limit));
         foreach (var limit in NeedLimits)
         {
             var min = float.IsNaN(limit.Limit.min) ? NeedLimit.DefaultMin : Mathf.Clamp01(limit.Limit.min);
@@ -647,6 +646,12 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
             limit.Limit = min <= max ? new FloatRange(min, max) : new FloatRange(max, min);
         }
         if (DefName == null) FilterNeeds ??= false;
+        return;
+
+        bool IsInvalidLimit(NeedLimit? limit)
+        {
+            return limit == null || string.IsNullOrEmpty(limit.DefName) || !seen.Add(limit.DefName!);
+        }
     }
 
     /// <summary>

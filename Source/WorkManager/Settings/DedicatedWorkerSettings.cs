@@ -179,8 +179,8 @@ internal class DedicatedWorkerSettings : IExposable
     public static DedicatedWorkerSettings Combine(DedicatedWorkerSettings main,
         DedicatedWorkerSettings fallback)
     {
-        if (main == null) throw new ArgumentNullException(nameof(main));
-        if (fallback == null) throw new ArgumentNullException(nameof(fallback));
+        ArgumentNullException.ThrowIfNull(main);
+        ArgumentNullException.ThrowIfNull(fallback);
         var settings = new DedicatedWorkerSettings
         {
             TriStateMode = false,

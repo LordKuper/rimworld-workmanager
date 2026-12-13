@@ -663,9 +663,9 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         IReadOnlyCollection<PawnCache> pawns, WorkTypeDef workType,
         IReadOnlyCollection<WorkTypeAssignmentRule> rules)
     {
-        if (pawns == null) throw new ArgumentNullException(nameof(pawns));
-        if (workType == null) throw new ArgumentNullException(nameof(workType));
-        if (rules == null) throw new ArgumentNullException(nameof(rules));
+        ArgumentNullException.ThrowIfNull(pawns);
+        ArgumentNullException.ThrowIfNull(workType);
+        ArgumentNullException.ThrowIfNull(rules);
         var count = pawns.Count;
         var pawnScores = new Dictionary<PawnCache, float>(count);
         var pawnSkills = new Dictionary<PawnCache, int>(count);

@@ -1,15 +1,15 @@
 <Project>
 	<PropertyGroup>
-		<TargetFramework>net472</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 	</PropertyGroup>
 	<PropertyGroup>
 		<RimWorldDir Condition="'$(RimWorldDir)' == '' AND '$(RIMWORLD_DIR)' != ''">$(RIMWORLD_DIR)</RimWorldDir>
 		<RimWorldDir Condition="'$(RimWorldDir)' == ''">d:\Games\SteamLibrary\steamapps\common\RimWorld</RimWorldDir>
-		<RimWorldManagedDir>$(RimWorldDir)\RimWorldWin64_Data\Managed</RimWorldManagedDir>
+		<RimWorldManagedDir>$(RimWorldDir)</RimWorldManagedDir>
 	</PropertyGroup>
 	<PropertyGroup>
 		<LordKuperCommonDir Condition="'$(LordKuperCommonDir)' == '' AND '$(LORDKUPER_COMMON_DIR)' != ''">$(LORDKUPER_COMMON_DIR)</LordKuperCommonDir>
 		<LordKuperCommonDir Condition="'$(LordKuperCommonDir)' == ''">$(MSBuildThisFileDirectory)..\..\rimworld-common</LordKuperCommonDir>
-		<LordKuperCommonAssembliesDir>$(LordKuperCommonDir)\1.6\Assemblies</LordKuperCommonAssembliesDir>
+		<LordKuperCommonAssembliesDir>$(LordKuperCommonDir)\1.7\Assemblies</LordKuperCommonAssembliesDir>
 	</PropertyGroup>
 </Project>
