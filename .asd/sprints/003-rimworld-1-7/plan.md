@@ -53,7 +53,7 @@ Material risk: change: broad-reasoning
 
 ### Task 7: Integrate Schedule Everything
 Material risk: change: cross-domain
-- [ ] For AC-10, obtain an authorized Schedule Everything artifact if available, verify package identity and settings contract, then filter only its disabled choices while preserving other mods' choices and saved shift data. If a settings accessor is unavailable, investigate the existing patched game selector only if it preserves those contracts. Do not invent a private API or mark the criterion verified without the real provider.
+- [x] For AC-10, obtain an authorized Schedule Everything artifact if available, verify package identity and settings contract, then filter only its disabled choices while preserving other mods' choices and saved shift data. If a settings accessor is unavailable, investigate the existing patched game selector only if it preserves those contracts. Do not invent a private API or mark the criterion verified without the real provider.
 
 ### Task 8: Resolve existing test inspection findings
 Material risk: change: broad-reasoning
@@ -68,7 +68,7 @@ Orchestrator action before Task 3: copy versioned resources and localizations to
 
 Orchestrator action for AC-11 before Task 9: correct `.asd/project/commands.yaml` and add `scripts/run-resharper.ps1` so the configured cleanup and inspection select the SDK MSBuild matching `dotnet --version`, rather than the incompatible auto-selected Visual Studio toolset. Verify both tools support that option and verify both resulting commands on an isolated copy. The zero-warning gate remains in force.
 
-Orchestrator action after implementation and before review: update the README and record the dependency and license inventory and verification evidence. Design-promote owns reconciliation of living product and architecture facts from legacy `design/` documents into current persistent paths, preserving history without conflicting duplicate authorities.
+Orchestrator action after implementation and before review: update the README and factual platform and test-stack descriptions in `.asd/project/custom-common-rules.md` and `custom-coding-rules.md` to reflect the user-requested .NET 10 and NUnit 5 migration; retain the existing assertion-license and quality requirements. Record the dependency and license inventory and verification evidence. Design-promote owns reconciliation of living product and architecture facts from legacy `design/` documents into current persistent paths, preserving history without conflicting duplicate authorities.
 
 Orchestrator action at verification: execute isolated required-dependency and available optional-integration game profiles with `-mod` and a separate `-savedatafolder`; capture game version, effective mod list, assembly identities and paths, startup log and behavior evidence. Confirm visible UI, priorities and schedules, plus each available integration. The game CLI and dependency details are sourced in `docs/architecture/tech-reference/RimWorld-1.7.5028.md` and `Lib.Harmony-3.0.0-rc.11.md`. Verify both build configurations, then make the final shipped artifact the Release output and commit it. The tester selects and verifies the actual coverage command and records its result in `test-plan.md`; do not assume installed AltCover is already used by the project.
 
