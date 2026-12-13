@@ -120,3 +120,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 
 - 2026-12-13 — impl-review wave-1/iter-04: CONCERNS, one high finding routed to impl review-fix. Settings initialization can clamp a saved valid priority using the stale provider limit.
 - 2026-12-13 — route review-fix wave-1/iter-04: escalated, dispatch HEAD fa704ea; risk change: cross-domain.
+
+- 2026-12-13 — impl fix for wave-1/iter-04: read live priority limits before validation; UI and game-entry regression proofs and 187 tests pass. Release, format and cold InspectCode clean; final DLL BDE46394487E06D04FAD6F6E6D50143D833D42E7FA213F3FDFB0A9147498A48C initialized in isolated 1.7.5028 with available optional mods. Steam Fossilize independently logged a shader-cache ApplicationInfoFilter error. Advance to impl-test entry 5.
