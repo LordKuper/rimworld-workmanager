@@ -15,13 +15,14 @@ internal static class WorkTypePriorityHelper
     /// </summary>
     /// <param name="pawn">The pawn whose work priority is being queried.</param>
     /// <param name="workType">The work type definition.</param>
+    /// <param name="hour">A specific WorkTab hour, or -1 for the usual priority lookup.</param>
     /// <returns>The priority value for the specified work type.</returns>
-    internal static int GetPriority(Pawn pawn, WorkTypeDef workType)
+    internal static int GetPriority(Pawn pawn, WorkTypeDef workType, int hour = -1)
     {
         if (pawn.workSettings is not { EverWork: true })
             return 0;
         return WorkTab.WorkTabActive
-            ? WorkTab.GetPriority!(pawn, workType, -1)
+            ? WorkTab.GetPriority!(pawn, workType, hour)
             : pawn.workSettings.GetPriority(workType);
     }
 

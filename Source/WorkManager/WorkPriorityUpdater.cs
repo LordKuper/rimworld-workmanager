@@ -138,11 +138,11 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     /// <param name="targetWorkersCount">The number of dedicated workers wanted for the hour.</param>
     /// <param name="dedicatedSet">The accumulating set of dedicated workers (mutated).</param>
     /// <param name="requireAwake">Whether candidates must be awake for current coverage.</param>
-    /// <param name="alreadyPicked">Workers already counted toward the hour from a previous pass.</param>
+    /// <param name="alreadyPicked">Workers already covering the hour manually or from a previous pass.</param>
     /// <returns>The number of workers covering the hour after this pass.</returns>
     private static int AssignBestDedicatedWorkersForHour(Dictionary<PawnCache, float> pawnScores,
         int hour, int targetWorkersCount, HashSet<PawnCache> dedicatedSet, bool requireAwake,
-        int alreadyPicked = 0)
+        int alreadyPicked)
     {
         var candidates = new List<PawnCache>(pawnScores.Count);
         foreach (var pair in pawnScores)
@@ -230,10 +230,6 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 : -1;
         foreach (var rule in relevantRules)
         {
-            // Schedule-aware selection picks, for every working hour, the best-suited workers
-            // who are actually on the clock that hour. It returns false only when no allowed
-            // worker has any Work hour for this work type, in which case we fall back to the
-            // legacy day-level selection so the work type is never left without dedicated workers.
             if (settings.UseScheduleForDedicatedWorkers &&
                 TryAssignDedicatedWorkersBySchedule(rule, relevantRules, awakeOnlyHour))
                 continue;
@@ -275,13 +271,15 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         var goodWorkers = new List<PawnCache>(allowedWorkers.Count);
         foreach (var pc in allowedWorkers)
         {
-            if (!pc.IsBadWork(def) && !pc.IsDangerousWork(def)) goodWorkers.Add(pc);
+            if (!IsDedicatedPriority(pc.GetWorkPriority(def)) && !pc.IsBadWork(def) &&
+                !pc.IsDangerousWork(def))
+                goodWorkers.Add(pc);
         }
         var workerCount = 0;
         foreach (var pc in _capablePawns)
         {
-            if (CanCoverDedicatedWorkNow(pc, requireAwake) && pc.IsActiveWork(def) &&
-                pc.GetWorkPriority(def) <= WorkManagerMod.Settings.DedicatedWorkerPriority)
+            if (CanCoverDedicatedWorkNow(pc, requireAwake) &&
+                IsDedicatedPriority(pc.GetWorkPriority(def)))
                 workerCount++;
         }
         if (workerCount >= targetWorkersCount) return;
@@ -296,7 +294,8 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
             foreach (var pc in fallbackPool)
             {
                 // The legacy fallback can override the worker filter. A minimum-skill waiver only waives skill.
-                if (!goodWorkers.Contains(pc) && CanCoverDedicatedWorkNow(pc, requireAwake) &&
+                if (!IsDedicatedPriority(pc.GetWorkPriority(def)) && !goodWorkers.Contains(pc) &&
+                    CanCoverDedicatedWorkNow(pc, requireAwake) &&
                     (enforceMinimumSkill || !rule.IsNeedBlocked(pc.Pawn)))
                     availableWorkers.Add(pc);
             }
@@ -628,6 +627,11 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         return !requireAwake || pawn.Pawn.Awake();
     }
 
+    private static bool IsDedicatedPriority(int priority)
+    {
+        return priority > 0 && priority <= WorkManagerMod.Settings.DedicatedWorkerPriority;
+    }
+
     private static bool HasSkillThreshold(WorkTypeDef workType)
     {
         return WorkManagerMod.Settings.SkilledWorkMinSkill > 0 &&
@@ -728,6 +732,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         float learningMin = float.MaxValue, learningMax = float.MinValue;
         foreach (var pc in pawns)
         {
+            if (!pc.IsManagedWork(workType)) continue;
             var skill = pc.GetWorkSkillLevel(workType);
             pawnSkills[pc] = skill;
             if (skill < skillMin) skillMin = skill;
@@ -735,8 +740,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
             var dedications = 0;
             foreach (var rule in rules)
             {
-                if (pc.IsActiveWork(rule.Def!) && pc.GetWorkPriority(rule.Def!) <=
-                    WorkManagerMod.Settings.DedicatedWorkerPriority)
+                if (IsDedicatedPriority(pc.GetWorkPriority(rule.Def!)))
                     dedications++;
             }
             pawnDedicationsCounts[pc] = dedications;
@@ -750,10 +754,9 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         var skillRange = new FloatRange(skillMin, skillMax);
         var dedicationsRange = new FloatRange(dedicationsMin, dedicationsMax);
         var learningRange = new FloatRange(learningMin, learningMax);
-        foreach (var pc in pawns)
+        foreach ((var pc, var skill) in pawnSkills)
         {
-            if (!pc.IsManagedWork(workType)) continue;
-            var normalizedSkill = MathHelper.NormalizeValue(pawnSkills[pc], skillRange);
+            var normalizedSkill = MathHelper.NormalizeValue(skill, skillRange);
             var normalizedPassion = PassionHelper.GetPassionScore(pc.GetWorkPassion(workType));
             var normalizedLearningRate =
                 MathHelper.NormalizeValue(pawnLearningRates[pc], learningRange);
@@ -814,14 +817,14 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     ///     selected. The union of those workers receives the (whole-day) dedicated worker priority, so
     ///     each working hour is covered by the most suitable workers available at that time. When fewer
     ///     than the target good workers are on the clock, allowed-but-bad workers of that hour are used
-    ///     as a fail-safe.
+    ///     as a fail-safe. Manual workers count toward coverage only during their working hours.
     /// </remarks>
     /// <param name="rule">The work type assignment rule being satisfied.</param>
     /// <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
     /// <param name="awakeOnlyHour">The current map hour if wakefulness is required, or -1 if disabled.</param>
     /// <returns>
     ///     <c>true</c> if the schedule-aware selection was applied (including when there are no allowed
-    ///     workers); <c>false</c> when no allowed worker has any working hour, signalling the caller to
+    ///     workers); <c>false</c> when no allowed managed worker has any working hour, signalling the caller to
     ///     fall back to the legacy day-level selection.
     /// </returns>
     private bool TryAssignDedicatedWorkersBySchedule(WorkTypeAssignmentRule rule,
@@ -837,6 +840,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         var anyWorkHour = false;
         foreach (var pc in allowedWorkers)
         {
+            if (!pc.IsManagedWork(def)) continue;
             for (var hour = 0; hour < 24; hour++)
             {
                 if (!pc.IsWorkingHour(hour)) continue;
@@ -856,19 +860,26 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         var dedicatedSet = new HashSet<PawnCache>();
         for (var hour = 0; hour < 24; hour++)
         {
+            var requireAwake = hour == awakeOnlyHour;
             var capableAtHour = 0;
+            var manualCoverage = 0;
             foreach (var pc in _capablePawns)
             {
-                if (pc.IsWorkingHour(hour)) capableAtHour++;
+                if (!pc.IsWorkingHour(hour)) continue;
+                capableAtHour++;
+                if (!pc.IsManagedWork(def) && CanCoverDedicatedWorkNow(pc, requireAwake) &&
+                    !pc.Pawn.WorkTypeIsDisabled(def) &&
+                    IsDedicatedPriority(WorkTypePriorityHelper.GetPriority(pc.Pawn, def, hour)))
+                    manualCoverage++;
             }
             if (capableAtHour == 0) continue;
             var targetWorkersCount =
                 rule.GetTargetWorkersCount(map, capableAtHour, relevantRules.Count);
             if (rule.EnsureWorkerAssigned == true)
                 targetWorkersCount = Math.Max(targetWorkersCount, rule.MinWorkerNumber);
-            if (targetWorkersCount <= 0) continue;
+            if (manualCoverage >= targetWorkersCount) continue;
             var picked = AssignBestDedicatedWorkersForHour(goodScores, hour, targetWorkersCount,
-                dedicatedSet, hour == awakeOnlyHour);
+                dedicatedSet, requireAwake, manualCoverage);
             if (picked < targetWorkersCount)
             {
                 if (availableScores == null)
@@ -882,7 +893,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                         GetDedicatedWorkersScores(availableWorkers, def, relevantRules);
                 }
                 AssignBestDedicatedWorkersForHour(availableScores, hour, targetWorkersCount,
-                    dedicatedSet, hour == awakeOnlyHour, picked);
+                    dedicatedSet, requireAwake, picked);
             }
         }
         foreach (var pc in dedicatedSet)
