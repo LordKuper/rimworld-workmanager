@@ -92,3 +92,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — Adaptive bounded choice for review-fix #5: retain the project's FluentAssertions 7.2.2 standard and supply narrowly verified ReSharper external return contracts for the actually used overloads. A cold-cache trial annotating `Should(bool)` alone reduced test warnings from 226 to 175; upstream 7.2.2 source confirms that overload returns a new assertion object. This analysis metadata neither suppresses diagnostics nor promises non-null subjects; the tester verifies each further member against the actual library and runs a true-null negative control. Alternative: rewrite tests to NUnit assertions, which conflicts with the existing project rule and expands the diff.
 
 - 2026-12-13 — impl fix for wave-1/iter-01: findings resolved. Orchestrator build and lint exited 0 with no build warnings; cold-cache inspection and artifact preservation verified by tester in 583107b. Packaged candidate B3A7C9BB is the identical isolated startup artifact.
+
+- 2026-12-13 — route impl-test entry 2: standard, dispatch HEAD 2d3166c46bceb377d57ae8d6b3b0246337d401a1.
