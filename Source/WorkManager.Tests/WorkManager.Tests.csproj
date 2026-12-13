@@ -14,6 +14,7 @@
     <PackageReference Include="NUnit" Version="5.0.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
     <PackageReference Include="FluentAssertions" Version="7.2.2" />
+    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.11" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

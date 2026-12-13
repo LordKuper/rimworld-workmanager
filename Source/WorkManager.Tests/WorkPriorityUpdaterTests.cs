@@ -4,9 +4,11 @@ using System.Runtime.CompilerServices;
 using LordKuper.Common;
 using LordKuper.WorkManager.Cache;
 using LordKuper.WorkManager.Compatibility;
+using LordKuper.WorkManager.Helpers;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using WorkTabCompatibility = LordKuper.WorkManager.Compatibility.WorkTab;
 
 namespace LordKuper.WorkManager.Tests;
 
@@ -15,6 +17,9 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
 {
     private const int ShiftHour = 8;
     private const int MinimumSkill = 10;
+    private const int WorkTabLimit = 4;
+    private const int PriorityMasterLimit = 8;
+    private const int ValidPriority = 3;
     private const BindingFlags InstanceField = BindingFlags.Instance | BindingFlags.NonPublic;
     private static readonly PropertyInfo SettingsProperty = typeof(WorkManagerMod)
         .GetProperty(nameof(WorkManagerMod.Settings), BindingFlags.Static | BindingFlags.NonPublic)!;
@@ -22,7 +27,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     private Settings _settings = null!;
     private Settings _originalSettings = null!;
     private IDefProvider _originalDefProvider = null!;
-    private WorkTab.GetPriorityDelegate? _originalWorkTabGetter;
+    private WorkTabCompatibility.GetPriorityDelegate? _originalWorkTabGetter;
+    private WorkTabCompatibility.SetPriorityDelegate? _originalWorkTabSetter;
     private bool _originalWorkTabActive;
     private MoreThanCapable.IsBadWorkDelegate? _originalIsBadWork;
     private bool _originalMoreThanCapableActive;
@@ -37,8 +43,9 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     {
         _originalSettings = WorkManagerMod.Settings;
         _originalDefProvider = DefProvider.Current;
-        _originalWorkTabGetter = WorkTab.GetPriority;
-        _originalWorkTabActive = WorkTab.WorkTabActive;
+        _originalWorkTabGetter = WorkTabCompatibility.GetPriority;
+        _originalWorkTabSetter = WorkTabCompatibility.SetPriority;
+        _originalWorkTabActive = WorkTabCompatibility.WorkTabActive;
         _originalIsBadWork = MoreThanCapable.IsBadWork;
         _originalMoreThanCapableActive = MoreThanCapable.MoreThanCapableActive;
 
@@ -69,8 +76,9 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     {
         SettingsProperty.SetValue(null, _originalSettings);
         DefProvider.Current = _originalDefProvider;
-        WorkTab.GetPriority = _originalWorkTabGetter;
-        WorkTab.WorkTabActive = _originalWorkTabActive;
+        WorkTabCompatibility.GetPriority = _originalWorkTabGetter;
+        WorkTabCompatibility.SetPriority = _originalWorkTabSetter;
+        WorkTabCompatibility.WorkTabActive = _originalWorkTabActive;
         MoreThanCapable.IsBadWork = _originalIsBadWork;
         MoreThanCapable.MoreThanCapableActive = _originalMoreThanCapableActive;
     }
@@ -280,8 +288,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         var managed = AddPawn(MinimumSkill);
         var unmanaged = AddPawn(MinimumSkill + 1, false);
         MakeWorkSettingsAvailable(unmanaged.Pawn);
-        WorkTab.WorkTabActive = true;
-        WorkTab.GetPriority = (_, _, hour) => hour == manualHour ? _settings.DedicatedWorkerPriority : 0;
+        WorkTabCompatibility.WorkTabActive = true;
+        WorkTabCompatibility.GetPriority = (_, _, hour) => hour == manualHour ? _settings.DedicatedWorkerPriority : 0;
 
         AssignDedicated(true);
 
@@ -294,12 +302,48 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     {
         var managed = AddPawn(MinimumSkill);
         MakeWorkSettingsAvailable(managed.Pawn);
-        WorkTab.WorkTabActive = true;
-        WorkTab.GetPriority = (_, _, _) => _settings.DedicatedWorkerPriority;
+        WorkTabCompatibility.WorkTabActive = true;
+        WorkTabCompatibility.GetPriority = (_, _, _) => _settings.DedicatedWorkerPriority;
 
         AssignDedicated(true);
 
         managed.IsActiveWork(_workType).Should().BeTrue();
+    }
+
+    [TestCase(PriorityMasterLimit, WorkTabLimit)]
+    [TestCase(ValidPriority, ValidPriority)]
+    [TestCase(0, 0)]
+    public void ApplyingWorkTabPriority_RespectsBackendLimit(int requested, int expected)
+    {
+        _settings.MaxWorkTypePriority = WorkTabLimit;
+        var pawn = AddPawn(MinimumSkill).Pawn;
+        MakeWorkSettingsAvailable(pawn);
+        WorkTabCompatibility.WorkTabActive = true;
+        var delivered = -1;
+        WorkTabCompatibility.SetPriority = (_, _, priority, _) => delivered = priority;
+
+        WorkTypePriorityHelper.SetPriority(pawn, _workType, requested);
+
+        delivered.Should().Be(expected);
+    }
+
+    [TestCase(WorkTabLimit, PriorityMasterLimit, WorkTabLimit)]
+    [TestCase(WorkTabLimit, ValidPriority, ValidPriority)]
+    [TestCase(WorkTabLimit, 0, 0)]
+    [TestCase(PriorityMasterLimit, PriorityMasterLimit, PriorityMasterLimit)]
+    public void ValidatingSavedAssignEveryonePriority_UsesSelectedBackendLimit(int maxPriority,
+        int savedPriority, int expected)
+    {
+        _settings.Version = 1;
+        _settings.MaxWorkTypePriority = maxPriority;
+        _rule.AssignEveryone = true;
+        _rule.AssignEveryonePriority = savedPriority;
+        RequiredTestValue.Get(typeof(Settings).GetField("_workTypeRules", InstanceField))
+            .SetValue(_settings, new List<WorkTypeAssignmentRule> { _rule });
+
+        _settings.Validate();
+
+        _rule.AssignEveryonePriority.Should().Be(expected);
     }
 
     private void AssignDedicated(bool byHour)
