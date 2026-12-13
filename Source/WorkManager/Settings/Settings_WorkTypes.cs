@@ -288,7 +288,7 @@ public partial class Settings
     ///     The addable needs, excluding mechanoid-only needs, the Authority need and already listed needs, sorted by
     ///     list priority (descending) and then by label.
     /// </returns>
-    internal static List<NeedDef> GetAddableNeeds(IEnumerable<NeedDef> all,
+    internal static IEnumerable<NeedDef> GetAddableNeeds(IEnumerable<NeedDef> all,
         IReadOnlyList<NeedLimit> existing)
     {
         return all
@@ -666,8 +666,8 @@ public partial class Settings
             new ActionButton(Common.Resources.Strings.Actions.Add, () =>
             {
                 Find.WindowStack.Add(new FloatMenu([
-                    .. addableDefs.OrderBy(def => def.labelShort).Select(def =>
-                        new FloatMenuOption(def.GetLabel(), () =>
+                    .. addableDefs.OrderBy(def => def.labelShort, StringComparer.CurrentCulture)
+                        .Select(def => new FloatMenuOption(def.GetLabel(), () =>
                         {
                             var rule = WorkTypeAssignmentRule.CreateRule(def.defName);
                             workTypeRules.Add(rule);

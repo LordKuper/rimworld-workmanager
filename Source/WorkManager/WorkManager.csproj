@@ -12,6 +12,8 @@
     <Copyright>Copyright ©LordKuper</Copyright>
     <NeutralLanguage>en-US</NeutralLanguage>
     <Nullable>enable</Nullable>
+    <!-- Let design-time builds resolve the mod project under .NET Framework. -->
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
   </PropertyGroup>
 

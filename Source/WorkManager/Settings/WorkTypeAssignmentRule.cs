@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using JetBrains.Annotations;
 using LordKuper.Common.Cache;
@@ -363,20 +364,21 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
                                     $"{Strings.WorkTypeCountFactorLabel}: ".Colorize(ColoredText
                                         .ExpectationsColor), 2);
                                 stringBuilder.AppendLine(
-                                    dedicated.WorkTypeCountFactor.ToString("F2"));
+                                    dedicated.WorkTypeCountFactor.ToString("F2", CultureInfo.CurrentCulture));
                                 break;
                             case DedicatedWorkerMode.CapablePawnRatio:
                                 stringBuilder.AppendIndented(
                                     $"{Strings.CapablePawnRatioFactorLabel}: ".Colorize(ColoredText
                                         .ExpectationsColor), 2);
                                 stringBuilder.AppendLine(
-                                    dedicated.CapablePawnRatioFactor.ToString("F1"));
+                                    dedicated.CapablePawnRatioFactor.ToString("F1", CultureInfo.CurrentCulture));
                                 break;
                             case DedicatedWorkerMode.PawnCount:
                                 stringBuilder.AppendIndented(
                                     $"{Strings.PawnCountFactorLabel}: ".Colorize(ColoredText
                                         .ExpectationsColor), 2);
-                                stringBuilder.AppendLine(dedicated.PawnCountFactor.ToString("F1"));
+                                stringBuilder.AppendLine(
+                                    dedicated.PawnCountFactor.ToString("F1", CultureInfo.CurrentCulture));
                                 if (dedicated.PawnCountFilter != null)
                                     stringBuilder.AppendLine(
                                         dedicated.PawnCountFilter.GetSummary(2));
@@ -399,26 +401,18 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
             stringBuilder.AppendLineIndented(
                 $"{Strings.NeedsLabel}".Colorize(ColoredText.ColonistCountColor), 1);
             if (!FilterNeeds.HasValue)
-            {
                 stringBuilder.AppendLineIndented(Strings.WorkTypeRuleUndefinedSectionTooltip, 2);
-            }
             else if (!FilterNeeds.Value)
-            {
                 stringBuilder.AppendLineIndented(Strings.WorkTypeRuleDisabledSettingTooltip, 2);
-            }
             else if (NeedLimits == null || NeedLimits.Count == 0)
-            {
                 stringBuilder.AppendLineIndented(Strings.NeedsEmptyLabel, 2);
-            }
             else
-            {
                 foreach (var limit in NeedLimits)
                 {
                     stringBuilder.AppendLineIndented(
                         $"{limit.Label} [{limit.Limit.min.ToStringPercent()}..{limit.Limit.max.ToStringPercent()}]",
                         2);
                 }
-            }
             return stringBuilder.ToString();
         }
     }
