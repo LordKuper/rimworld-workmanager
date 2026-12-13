@@ -398,8 +398,8 @@
                 Initializes PriorityMaster compatibility by reading the mod's configured maximum work priority.
             </summary>
             <remarks>
-                PriorityMaster only widens the vanilla priority range; it keeps the vanilla pawn work settings priority
-                API, so no custom get/set delegates are required. Only the maximum priority value needs to be imported.
+                PriorityMaster's maximum applies to vanilla priorities and to Work Tab only if PriorityMaster patched
+                the work giver priority setter used by that Work Tab assembly.
             </remarks>
         </member>
         <member name="T:LordKuper.WorkManager.Compatibility.WorkTab">
@@ -545,6 +545,7 @@
             <summary>
                 Sets the priority of the specified work type for the given pawn.
                 Uses WorkTab if it is active; otherwise, sets the priority in the pawn's work settings.
+                Limits the value to the maximum accepted by the active priority backend.
             </summary>
             <param name="pawn">The pawn whose work priority is being set.</param>
             <param name="workType">The work type definition.</param>
