@@ -97,7 +97,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         bool enabled, bool skilled, bool expected)
     {
         if (enabled) _settings.SkilledWorkMinSkill = MinimumSkill;
-        if (!skilled) _workType.relevantSkills.Clear();
+        if (!skilled) _workType.relevantSkills = [];
         _settings.SkilledWorkSafetyValve = false;
         var commonPriorities = ReadField<Dictionary<WorkTypeDef, int>>(_game, "_assignEveryoneWorkTypes");
         commonPriorities.Add(_workType, _settings.DedicatedWorkerPriority);
@@ -161,12 +161,12 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         lower.IsActiveWork(_workType).Should().BeTrue();
 
         lower.SetWorkPriority(_workType, 0);
-        lower.Pawn.jobs.curDriver.asleep = true;
+        RequiredTestValue.Get(RequiredTestValue.Get(lower.Pawn.jobs).curDriver).asleep = true;
         AssignDedicated(byHour);
         higher.IsActiveWork(_workType).Should().BeFalse();
         lower.IsActiveWork(_workType).Should().BeFalse();
 
-        higher.Pawn.jobs.curDriver.asleep = false;
+        RequiredTestValue.Get(RequiredTestValue.Get(higher.Pawn.jobs).curDriver).asleep = false;
         AssignDedicated(byHour);
         higher.IsActiveWork(_workType).Should().BeTrue();
     }
@@ -183,7 +183,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     }
 
     /// <summary>
-    ///     Covers AC-7 and AC-8 when wakefulness excludes the only qualified worker from the current assignment.
+    ///     The waiver keeps the slot covered when sleep excludes the only worker who meets the threshold.
     /// </summary>
     [TestCase(false)]
     [TestCase(true)]
@@ -202,7 +202,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     }
 
     /// <summary>
-    ///     Covers AC-7 and AC-8 when a currently sleeping qualified worker is eligible for a future assignment.
+    ///     A worker who meets the threshold can still cover a future slot while currently asleep.
     /// </summary>
     [Test]
     public void DedicatedSafetyValve_FutureShiftKeepsQualifiedSleeperEligible()
@@ -220,7 +220,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     }
 
     /// <summary>
-    ///     Covers AC-7 when the non-dedicated skill assignment rejects an otherwise qualified worker.
+    ///     The waiver accounts for workers disqualified by the assignment's work filters.
     /// </summary>
     [TestCase(false)]
     [TestCase(true)]

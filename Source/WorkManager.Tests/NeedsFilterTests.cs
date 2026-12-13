@@ -153,10 +153,11 @@ public class NeedsFilterTests : StateIsolationTestBase
 
         rule.ValidateNeedsFilter();
 
-        rule.NeedLimits.Should().HaveCount(2);
-        rule.NeedLimits![0].DefName.Should().Be("Hunger");
-        rule.NeedLimits[0].Limit.min.Should().Be(0.3f);
-        rule.NeedLimits[1].DefName.Should().Be("Beauty");
+        var limits = RequiredTestValue.Get(rule.NeedLimits);
+        limits.Should().HaveCount(2);
+        RequiredTestValue.Get(limits[0].DefName).Should().Be("Hunger");
+        limits[0].Limit.min.Should().Be(0.3f);
+        RequiredTestValue.Get(limits[1].DefName).Should().Be("Beauty");
     }
 
     [Test]
@@ -174,9 +175,10 @@ public class NeedsFilterTests : StateIsolationTestBase
 
         rule.ValidateNeedsFilter();
 
-        rule.NeedLimits.Should().HaveCount(2);
-        rule.NeedLimits![0].DefName.Should().Be("Hunger");
-        rule.NeedLimits[1].DefName.Should().Be("Beauty");
+        var limits = RequiredTestValue.Get(rule.NeedLimits);
+        limits.Should().HaveCount(2);
+        RequiredTestValue.Get(limits[0].DefName).Should().Be("Hunger");
+        RequiredTestValue.Get(limits[1].DefName).Should().Be("Beauty");
     }
 
     [Test]
@@ -195,9 +197,10 @@ public class NeedsFilterTests : StateIsolationTestBase
 
         rule.ValidateNeedsFilter();
 
-        rule.NeedLimits.Should().HaveCount(2);
-        rule.NeedLimits![0].DefName.Should().Be("Hunger");
-        rule.NeedLimits[1].DefName.Should().Be("Beauty");
+        var limits = RequiredTestValue.Get(rule.NeedLimits);
+        limits.Should().HaveCount(2);
+        RequiredTestValue.Get(limits[0].DefName).Should().Be("Hunger");
+        RequiredTestValue.Get(limits[1].DefName).Should().Be("Beauty");
     }
 
     [Test]
@@ -210,7 +213,9 @@ public class NeedsFilterTests : StateIsolationTestBase
 
         rule.ValidateNeedsFilter();
 
-        rule.NeedLimits.Should().ContainSingle().Which.DefName.Should().Be("NeedFromRemovedMod");
+        var limits = RequiredTestValue.Get(rule.NeedLimits);
+        limits.Should().ContainSingle();
+        RequiredTestValue.Get(limits[0].DefName).Should().Be("NeedFromRemovedMod");
     }
 
     [Test]
@@ -251,7 +256,7 @@ public class NeedsFilterTests : StateIsolationTestBase
 
         rule.ValidateNeedsFilter();
 
-        rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
+        RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
     }
 
     [Test]
@@ -263,7 +268,7 @@ public class NeedsFilterTests : StateIsolationTestBase
         rule.ValidateNeedsFilter();
 
         rule.FilterNeeds.Should().Be(false);
-        rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
+        RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
     }
 
     // ==================== Shipped and newly created rules ====================
@@ -273,7 +278,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     {
         var defaultRule = WorkTypeAssignmentRule.DefaultRules.First(r => r.DefName == null);
 
-        defaultRule.NeedLimits.Should().NotBeNull().And.BeEmpty();
+        RequiredTestValue.Get(defaultRule.NeedLimits).Should().BeEmpty();
     }
 
     [Test]
@@ -289,7 +294,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     {
         foreach (var rule in WorkTypeAssignmentRule.DefaultRules)
         {
-            rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
+            RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
             rule.FilterNeeds.Should().NotBe(true);
         }
     }
@@ -300,7 +305,7 @@ public class NeedsFilterTests : StateIsolationTestBase
         var rule = WorkTypeAssignmentRule.CreateRule("Mining");
 
         rule.FilterNeeds.Should().BeNull();
-        rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
+        RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
     }
 
     [Test]
@@ -309,7 +314,7 @@ public class NeedsFilterTests : StateIsolationTestBase
         var rule = WorkTypeAssignmentRule.CreateRule(null);
 
         rule.FilterNeeds.Should().Be(false);
-        rule.NeedLimits.Should().NotBeNull().And.BeEmpty();
+        RequiredTestValue.Get(rule.NeedLimits).Should().BeEmpty();
     }
 
     // ==================== Combine ====================
@@ -338,7 +343,7 @@ public class NeedsFilterTests : StateIsolationTestBase
 
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
 
-        combined.NeedLimits.Should().Equal(hunger, rest);
+        RequiredTestValue.Get(combined.NeedLimits).Should().Equal(hunger, rest);
     }
 
     [Test]
@@ -349,10 +354,11 @@ public class NeedsFilterTests : StateIsolationTestBase
         fallback.NeedLimits = [new NeedLimit("Hunger")];
 
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
-        combined.NeedLimits!.Add(new NeedLimit("Rest"));
+        var limits = RequiredTestValue.Get(combined.NeedLimits);
+        limits.Add(new NeedLimit("Rest"));
 
-        combined.NeedLimits.Should().NotBeSameAs(fallback.NeedLimits);
-        fallback.NeedLimits.Should().ContainSingle();
+        limits.Should().NotBeSameAs(fallback.NeedLimits);
+        RequiredTestValue.Get(fallback.NeedLimits).Should().ContainSingle();
     }
 
     [Test]
@@ -363,7 +369,7 @@ public class NeedsFilterTests : StateIsolationTestBase
 
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
 
-        combined.NeedLimits.Should().NotBeNull().And.BeEmpty();
+        RequiredTestValue.Get(combined.NeedLimits).Should().BeEmpty();
     }
 
     [Test]
@@ -377,7 +383,7 @@ public class NeedsFilterTests : StateIsolationTestBase
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
 
         combined.FilterNeeds.Should().Be(false);
-        combined.NeedLimits.Should().BeEmpty();
+        RequiredTestValue.Get(combined.NeedLimits).Should().BeEmpty();
     }
 
     [Test]
@@ -393,8 +399,8 @@ public class NeedsFilterTests : StateIsolationTestBase
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
 
         combined.FilterNeeds.Should().Be(true);
-        combined.NeedLimits.Should().Equal(hunger);
-        combined.NeedLimits.Should().NotBeSameAs(main.NeedLimits);
+        RequiredTestValue.Get(combined.NeedLimits).Should().Equal(hunger);
+        RequiredTestValue.Get(combined.NeedLimits).Should().NotBeSameAs(main.NeedLimits);
     }
 
     [Test]
@@ -408,7 +414,7 @@ public class NeedsFilterTests : StateIsolationTestBase
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
 
         combined.FilterNeeds.Should().Be(true);
-        combined.NeedLimits.Should().BeEmpty();
+        RequiredTestValue.Get(combined.NeedLimits).Should().BeEmpty();
     }
 
     // ==================== IsNeedBlocked ====================

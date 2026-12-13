@@ -1860,13 +1860,16 @@
             <summary>
                 Calculates the target number of workers based on the current dedicated worker mode and relevant parameters.
             </summary>
-            <param name="map">The map context used to filter pawns when calculating the worker count in certain modes.</param>
+            <param name="map">The map required by pawn-count mode to filter eligible pawns.</param>
             <param name="capablePawnCount">The number of pawns capable of performing work, used in ratio-based calculations.</param>
             <param name="dedicatedWorkTypesCount">The number of dedicated work types, used in work type-based calculations.</param>
             <returns>
                 The calculated target number of workers based on the selected <see cref="T:LordKuper.WorkManager.DedicatedWorkerMode" /> and the provided
                 parameters.
             </returns>
+            <exception cref="T:System.ArgumentNullException">
+                Thrown if pawn-count mode is selected and <paramref name="map" /> is null.
+            </exception>
             <exception cref="T:System.ArgumentOutOfRangeException">
                 Thrown if the <see cref="T:LordKuper.WorkManager.DedicatedWorkerMode" /> is set to an unsupported
                 value.
@@ -2365,6 +2368,10 @@
                 Assigns dedicated workers for a single rule using the legacy day-level selection:
                 picks the highest-scoring workers for the whole day, ignoring schedules.
             </summary>
+            <remarks>
+                The legacy fallback can override the worker filter. Enabling a minimum skill limits that fallback
+                to otherwise allowed workers, including when the safety valve waives the skill threshold.
+            </remarks>
             <param name="rule">The work type assignment rule being satisfied.</param>
             <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
         </member>
@@ -2494,6 +2501,7 @@
                 each working hour is covered by the most suitable workers available at that time. When fewer
                 than the target good workers are on the clock, allowed-but-bad workers of that hour are used
                 as a fail-safe. Manual workers count toward coverage only during their working hours.
+                The skill waiver checks who can work each hour, with wakefulness required for the current hour only.
             </remarks>
             <param name="rule">The work type assignment rule being satisfied.</param>
             <param name="relevantRules">All dedicated rules, used for scoring (dedication counts).</param>
