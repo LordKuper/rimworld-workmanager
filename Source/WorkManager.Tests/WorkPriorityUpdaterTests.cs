@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -114,7 +113,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         _rule.DedicatedWorkerSettings!.ConstantWorkerCount = 2;
         var below = AddPawn(MinimumSkill - 1);
         var filtered = AddPawn(MinimumSkill + 1, allowed: false);
-        var unmanaged = AddPawn(MinimumSkill + 2, managed: false);
+        var unmanaged = AddPawn(MinimumSkill + 2, false);
 
         AssignDedicated(byHour);
 
@@ -172,7 +171,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         _settings.UseAwakeDedicatedWorkers = true;
         var laterShift = AddPawn(MinimumSkill, asleep: true, hour: ShiftHour + 1);
 
-        AssignDedicated(byHour: true);
+        AssignDedicated(true);
 
         laterShift.IsActiveWork(_workType).Should().BeTrue();
     }
@@ -182,7 +181,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     {
         _settings.UseScheduleForDedicatedWorkers = true;
         var managed = AddPawn(MinimumSkill, hour: -1);
-        var unmanaged = AddPawn(MinimumSkill + 1, managed: false);
+        var unmanaged = AddPawn(MinimumSkill + 1, false);
 
         InvokeUpdater("AssignDedicatedWorkers");
 
@@ -196,7 +195,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     {
         var higherSkill = AddPawn(MinimumSkill, learningRate: 1f);
         var fasterLearner = AddPawn(MinimumSkill - 1, learningRate: 2f);
-        var unmanaged = AddPawn(MinimumSkill + 10, managed: false, learningRate: 1f);
+        var unmanaged = AddPawn(MinimumSkill + 10, false, learningRate: 1f);
 
         AssignDedicated(byHour);
 
@@ -211,12 +210,12 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         int manualHour, bool expected)
     {
         var managed = AddPawn(MinimumSkill);
-        var unmanaged = AddPawn(MinimumSkill + 1, managed: false);
+        var unmanaged = AddPawn(MinimumSkill + 1, false);
         MakeWorkSettingsAvailable(unmanaged.Pawn);
         WorkTab.WorkTabActive = true;
         WorkTab.GetPriority = (_, _, hour) => hour == manualHour ? _settings.DedicatedWorkerPriority : 0;
 
-        AssignDedicated(byHour: true);
+        AssignDedicated(true);
 
         managed.IsActiveWork(_workType).Should().Be(expected);
         unmanaged.IsActiveWork(_workType).Should().BeFalse();
@@ -230,7 +229,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         WorkTab.WorkTabActive = true;
         WorkTab.GetPriority = (_, _, _) => _settings.DedicatedWorkerPriority;
 
-        AssignDedicated(byHour: true);
+        AssignDedicated(true);
 
         managed.IsActiveWork(_workType).Should().BeTrue();
     }
@@ -296,9 +295,13 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         typeof(Pawn_WorkSettings).GetField("priorities", InstanceField)!.SetValue(pawn.workSettings, priorities);
     }
 
-    private void InvokeUpdater(string method, params object[] arguments) =>
+    private void InvokeUpdater(string method, params object[] arguments)
+    {
         typeof(WorkPriorityUpdater).GetMethod(method, InstanceField)!.Invoke(_updater, arguments);
+    }
 
-    private static T ReadField<T>(object instance, string name) =>
-        (T)instance.GetType().GetField(name, InstanceField)!.GetValue(instance)!;
+    private static T ReadField<T>(object instance, string name)
+    {
+        return (T)instance.GetType().GetField(name, InstanceField)!.GetValue(instance)!;
+    }
 }
