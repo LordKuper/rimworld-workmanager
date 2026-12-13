@@ -1,0 +1,564 @@
+diff --git a/.asd/sprints/003-rimworld-1-7/test-plan.entry-02.md b/.asd/sprints/003-rimworld-1-7/test-plan.entry-02.md
+new file mode 100644
+index 0000000..5128771
+--- /dev/null
++++ b/.asd/sprints/003-rimworld-1-7/test-plan.entry-02.md
+@@ -0,0 +1,24 @@
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| AC-2, AC-4, AC-11: single .NET 10 test path and cold analysis | Removing the intermediate resolver might break discovery. An incorrect dependency annotation might hide real null warnings. | Full suite, configured lint/build and cold SARIF with a real-null control | keep | Every fixture shares the runner and assertion contracts. The review-fix exit-status control confirms that actual nullable game input still fails inspection. |
++| AC-1, AC-6: package metadata and Work Tab compatibility | The fork can start without WorkManager's patches or hourly integration | Compare metadata, keep the hourly-input fixture and use the accepted isolated game evidence | keep | Startup and priority writes depend on the actual optional mod; reflection doubles would omit that interface. |
++| AC-7, AC-8: assignment-specific waiver | An asleep or unsuitable high-skilled worker suppresses a waiver, or the current sleep state contaminates future assignments | Keep the five fail-first cases added during review | keep | Existing review-fix tests cover both dedicated modes, the future shift and both non-dedicated filters. |
++| AC-4: missing game/API data | Guard placement changes a valid assignment, crashes on absent game state or makes absent arguments silently succeed | Keep the PawnCount boundary case, both suites' original assertions, and the isolated startup/in-game results | keep | PawnCount checks the exact new failure contract; other modes check that null is still accepted. The UI, asset resolution and runtime patches require the actual game. |
++| AC-10: Schedule Everything missing definition name | A provider-owned entry without a name causes the dictionary lookup to throw and disables filtering for the whole selector | Extend the existing provider-boundary matrix | add | Hide only provider entries named and explicitly disabled by its settings. Keep the unnamed entry visible without interrupting filtering of the other entries. The prior matrix covers only named entries. |
++| AC-6: PriorityMaster and Work Tab priority limits | PriorityMaster may advertise values that an unpatched Work Tab converts to zero, including values saved with a different backend | Test compatibility initialization against Harmony's actual patch registry, forwarded priorities and saved-rule validation. Check the installed mods together with different limits. | add | Existing hourly coverage fixtures read manually assigned priorities. They do not select a limit, forward a priority write, or validate a saved rule against the active limit. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
++| `Source/WorkManager.Tests/ScheduleEverythingTests.cs:ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments` (extended) | The matrix at `72815bc` covers named provider, unlisted and foreign options only. Removing the null-name guard left the five existing cases green. | Mutation remove the null-name guard before the provider dictionary lookup. `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments --logger "console;verbosity=normal"` → exit 1 for `ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments(null,"Mazo.Schedules",True)` with `ArgumentNullException` for `key`. The same run passed the five existing cases; runs: 1. |
++| `Source/WorkManager.Tests/PriorityMasterCompatibilityTests.cs:InitializingPriorityMaster_UsesLimitForActiveBackend` | `git grep -n -E 'PriorityMaster\|MaxWorkTypePriority' da0dc48^ -- Source/WorkManager.Tests` finds no backend-limit selection test. | Pre-fix source from `da0dc48^`: `dotnet test Source/WorkManager.slnx --filter "FullyQualifiedName~PriorityMasterCompatibilityTests\|FullyQualifiedName~ApplyingWorkTabPriority_RespectsBackendLimit\|FullyQualifiedName~ValidatingSavedAssignEveryonePriority_UsesSelectedBackendLimit" --logger "console;verbosity=normal"` → exit 1. `InitializingPriorityMaster_UsesLimitForActiveBackend` failed for the fork without a patch, legacy without a patch, legacy with a different patch owner, and legacy with a different patch method. Vanilla and legacy with the expected registered Harmony patch stayed green; runs: 1. |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ApplyingWorkTabPriority_RespectsBackendLimit` | The existing hourly cases supply a Work Tab getter and never invoke its setter. | The same pre-fix run exited 1 for `ApplyingWorkTabPriority_RespectsBackendLimit(8,4)` because the forwarded value was 8. Priorities 0 and 3 passed as controls; runs: 1 (shared). |
++| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ValidatingSavedAssignEveryonePriority_UsesSelectedBackendLimit` | Existing rule tests check inheritance and merge results. They do not validate saved priorities after selecting a backend. | The same pre-fix run exited 1 for `ValidatingSavedAssignEveryonePriority_UsesSelectedBackendLimit(4,8,4)` because the saved value remained 8. In-range and disabled values passed as controls; runs: 1 (shared). |
+diff --git a/.asd/sprints/003-rimworld-1-7/test-plan.md b/.asd/sprints/003-rimworld-1-7/test-plan.md
+index 01fda1a..12651ac 100644
+--- a/.asd/sprints/003-rimworld-1-7/test-plan.md
++++ b/.asd/sprints/003-rimworld-1-7/test-plan.md
+@@ -12,16 +12,15 @@ responsibility:
+ |---|---|---|
+ | 1 | 1a5d140b | full change surface |
+ | 2 | 5c1bce82 | delta since entry 1 |
++| 3 | d16acb00 | delta since entry 2 |
+ 
+ ## Risk → check decisions
+ 
+ | Change | Material risk | Chosen check | Decision | Reason |
+ |---|---|---|---|---|
+-| AC-2, AC-4, AC-11: single .NET 10 test path and cold analysis | Removing the intermediate resolver might break discovery. An incorrect dependency annotation might hide real null warnings. | Full suite, configured lint/build and cold SARIF with a real-null control | keep | Every fixture shares the runner and assertion contracts. The review-fix exit-status control confirms that actual nullable game input still fails inspection. |
+-| AC-1, AC-6: package metadata and Work Tab compatibility | The fork can start without WorkManager's patches or hourly integration | Compare metadata, keep the hourly-input fixture and use the accepted isolated game evidence | keep | Startup and priority writes depend on the actual optional mod; reflection doubles would omit that interface. |
+-| AC-7, AC-8: assignment-specific waiver | An asleep or unsuitable high-skilled worker suppresses a waiver, or the current sleep state contaminates future assignments | Keep the five fail-first cases added during review | keep | Existing review-fix tests cover both dedicated modes, the future shift and both non-dedicated filters. |
+-| AC-4: missing game/API data | Guard placement changes a valid assignment, crashes on absent game state or makes absent arguments silently succeed | Keep the PawnCount boundary case, both suites' original assertions, and the isolated startup/in-game results | keep | PawnCount checks the exact new failure contract; other modes check that null is still accepted. The UI, asset resolution and runtime patches require the actual game. |
+-| AC-10: Schedule Everything missing definition name | A provider-owned entry without a name causes the dictionary lookup to throw and disables filtering for the whole selector | Extend the existing provider-boundary matrix | add | Hide only provider entries named and explicitly disabled by its settings. Keep the unnamed entry visible without interrupting filtering of the other entries. The prior matrix covers only named entries. |
++| AC-6: PriorityMaster limit selection | A Work Tab fork, unpatched legacy backend or unrelated transpiler can be mistaken for an active PriorityMaster patch | Keep the six initialization cases and the isolated mismatch scenario | keep | The matrix uses Harmony's actual patch registry and covers absence, matching owner and method, wrong owner, wrong method and the vanilla path. The game evidence exercises the installed packages with different limits. |
++| AC-6: forwarded and saved work priorities | An old saved priority or calculated write can exceed the current backend's limit and be discarded | Keep the seven priority-write and saved-rule cases | keep | The fixtures check 8 → 4, valid and disabled values, and preserving 8 when the backend supports it. The failure proofs are in the preceding segment. |
++| AC-3, AC-4, AC-11: Harmony test dependency and release integrity | A native patch fixture could leak registration into later tests or add a runtime library to the mod payload | Full suite with shared runner, Release output inspection and cold analysis | keep | The fixture removes its method-specific patch in a finally block. The test runner loads Harmony 3.0.0-rc.11. Production keeps its compile-only reference, and cold inspection must preserve the tested package. |
+ 
+ ## Removed tests
+ 
+@@ -32,21 +31,21 @@ responsibility:
+ 
+ | Test | Gap proof | Regression proof |
+ |---|---|---|
+-| `Source/WorkManager.Tests/ScheduleEverythingTests.cs:ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments` (extended) | The matrix at `72815bc` covers named provider, unlisted and foreign options only. Removing the null-name guard left the five existing cases green. | Mutation remove the null-name guard before the provider dictionary lookup. `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments --logger "console;verbosity=normal"` → exit 1 for `ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments(null,"Mazo.Schedules",True)` with `ArgumentNullException` for `key`. The same run passed the five existing cases; runs: 1. |
+ 
+ ## Suite run
+ 
+-- Command: `dotnet test Source/WorkManager.slnx`
++- Command: `dotnet test Source/WorkManager.slnx --logger "console;verbosity=normal"`
+ - Scope: full
+-- Scope evidence: Removing the legacy resolver and changing the shared assertion analysis affect all fixtures. The safety valve selects a full suite after the single provider case was added. The archived checkout isolates Debug output from the shipped assembly.
+-- Result: pass — exit 0, 166 passed, 0 failed, 0 skipped.
++- Scope evidence: The Harmony test runtime changes the test project's shared dependencies. The pre-strategy impacted set therefore includes every fixture. The full run from the checked commit's archive is reused for this gate because entry 3 made no test changes. Harmony was copied to the test output only.
++- Result: pass — exit 0, 179 passed, 0 failed, 0 skipped. The runner listed all 13 priority backend cases as passing.
+ - Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` and `dotnet build Source/WorkManager.slnx -c Release` exited 0 in the same source copy. The build reported 0 warnings and 0 errors.
+-- ReSharper InspectCode: pass — `powershell -NoProfile -File scripts\run-resharper.ps1 -Command inspectcode` exited 0 with a fresh cache, shared settings, and SDK MSBuild 18.9 (.NET SDK 10.0.405). SARIF contained 0 warnings, 0 errors and 8 notes.
+-- Artifact preservation: the Release files archived from the checked commit retained their SHA-256 values after cold InspectCode. DLL: `B3A7C9BBC94EEB93781B8C00B8FAEF9D87296BE27ED1A99C58E602AA4D6868B9`; XML: `00C50BBD5C2D96631E5F26F8B54EE275F2B48034B372ED9E5FEC42C59B4D432B`.
++- ReSharper InspectCode: pass — `powershell -NoProfile -File scripts\run-resharper.ps1 -Command inspectcode` exited 0 with a fresh cache, shared settings, and SDK MSBuild 18.9 (.NET SDK 10.0.405). SARIF contained 0 warnings, 0 errors and 14 notes.
++- Artifact preservation: the checked commit's exact packaged DLL and XML retained their SHA-256 values after cold InspectCode. DLL: `8DC958F31CAABACFDFA0857156020222DF4F7264D2E3D027DF3634455994C254`; XML: `269EC942810A1B530C52F9FA86B62C37AF0C523A2DBAEA7E769933FE70F3A51E`. The workspace's packaged DLL hash also remained unchanged.
++- Actual priority backends: RimWorld 1.7.5028, candidate DLL SHA-256 `8DC958F31CAABACFDFA0857156020222DF4F7264D2E3D027DF3634455994C254`, all available optional mods active. Work Tab had a limit of 4 and PriorityMaster a limit of 9. Work Manager's dedicated and idle settings stopped at 4. In the loaded colony, setting Unay's Cook priority manually from 4 to 3 and selecting Update automatic work assignments restored 4. The isolated log `.asd/tmp/003-game-profile-conflict/final.log` contained no ERROR. Loading the copied save with added mods produced missing think-node warnings.
+ - ReSharper seeded violation: in scratch, removed the explicit guards for `lower.Pawn.jobs.curDriver` in `AwakeDedication_UsesCurrentStateOnEachAssignment`. The same configured command exited 1 with two `PossibleNullReferenceException` warnings on that access while the FluentAssertions return annotations were active. The source change was restored. The earlier capture-warning seed also exited 1 with `AccessToModifiedClosure`.
+ - Regression rerun: the five skill-waiver cases added during review still failed against the two scratch variants recorded above.
+-- HEAD: b00379fa5baccee4f205488447a518869cab298c
+-- Test project line delta: +569/−145 (net +424), measured with `git diff --numstat f579e13...b00379f -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
++- HEAD: 8f3f8989a4a35ab5efe9aeaea7aa71acec506e3a
++- Test project line delta: +777/−145 (net +632), measured with `git diff --numstat f579e13...8f3f898 -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
+ - Pre-strategy, entry 2: `dotnet test Source/WorkManager.slnx` at `72815bc11d4b82799066825e3d6f1c138f222bcd` exited 0 with 165 passed, 0 failed, 0 skipped. The shared .NET 10 runner and assertion contracts put every existing fixture in the impacted set.
+ - Defect triage: the checks found no new code defect or acceptance deviation.
+ 
+@@ -55,7 +54,7 @@ Pre-strategy evidence at `5a6462754d9067ecca198154a2c5495dc77856b2`:
+ - `dotnet test Source/WorkManager.slnx` exited 0 with 134 passed, 0 failed, 0 skipped. The shared target and test project put every existing fixture in scope.
+ - `dotnet test Source/WorkManager.slnx --collect "Code Coverage" --results-directory .asd/tmp/003-coverage` exited 0 with 134 passed, 0 failed, 0 skipped and a `.coverage` attachment. Uses Microsoft.CodeCoverage 18.13.0 from Microsoft.NET.Test.Sdk and the VSTest host.
+ - Both checks used the installed RimWorld 1.7 references and sibling Common 1.7.
+-- Line delta: tests +0/−0 (net 0); other +4753/−490 (net 4263)
++- Line delta: tests +0/−0 (net 0); other +5027/−495 (net 4532)
+ 
+ ## Defects
+ 
+diff --git a/1.7/Assemblies/LordKuper.WorkManager.dll b/1.7/Assemblies/LordKuper.WorkManager.dll
+index 38b6c23..be6893a 100644
+Binary files a/1.7/Assemblies/LordKuper.WorkManager.dll and b/1.7/Assemblies/LordKuper.WorkManager.dll differ
+diff --git a/1.7/Assemblies/LordKuper.WorkManager.xml b/1.7/Assemblies/LordKuper.WorkManager.xml
+index dd8d5a5..5762466 100644
+--- a/1.7/Assemblies/LordKuper.WorkManager.xml
++++ b/1.7/Assemblies/LordKuper.WorkManager.xml
+@@ -398,8 +398,8 @@
+                 Initializes PriorityMaster compatibility by reading the mod's configured maximum work priority.
+             </summary>
+             <remarks>
+-                PriorityMaster only widens the vanilla priority range; it keeps the vanilla pawn work settings priority
+-                API, so no custom get/set delegates are required. Only the maximum priority value needs to be imported.
++                PriorityMaster's maximum applies to vanilla priorities and to Work Tab only if PriorityMaster patched
++                the work giver priority setter used by that Work Tab assembly.
+             </remarks>
+         </member>
+         <member name="T:LordKuper.WorkManager.Compatibility.WorkTab">
+@@ -545,6 +545,7 @@
+             <summary>
+                 Sets the priority of the specified work type for the given pawn.
+                 Uses WorkTab if it is active; otherwise, sets the priority in the pawn's work settings.
++                Limits the value to the maximum accepted by the active priority backend.
+             </summary>
+             <param name="pawn">The pawn whose work priority is being set.</param>
+             <param name="workType">The work type definition.</param>
+diff --git a/Source/WorkManager.Tests/PriorityBackendContracts.cs b/Source/WorkManager.Tests/PriorityBackendContracts.cs
+new file mode 100644
+index 0000000..1403045
+--- /dev/null
++++ b/Source/WorkManager.Tests/PriorityBackendContracts.cs
+@@ -0,0 +1,39 @@
++using System;
++using System.Diagnostics.CodeAnalysis;
++using LordKuper.WorkManager.Tests;
++using RimWorld;
++
++namespace PriorityMod.Core
++{
++    /// <summary>
++    ///     Provides the reflected settings shape of PriorityMaster for tests that do not load optional mods.
++    /// </summary>
++    internal static class PriorityMaster
++    {
++        [SuppressMessage("ReSharper", "InconsistentNaming",
++            Justification = "PriorityMaster exposes this exact field name to the compatibility code.")]
++        public static readonly BackendSettings settings = new();
++
++        internal sealed class BackendSettings
++        {
++            public int GetMaxPriority()
++            {
++                return PriorityMasterCompatibilityTests.PriorityMasterLimit;
++            }
++        }
++    }
++}
++
++namespace WorkTab
++{
++    /// <summary>
++    ///     Provides the legacy Work Tab tracker signature as an isolated Harmony patch target.
++    /// </summary>
++    internal sealed class PriorityTracker
++    {
++        public void SetPriority(WorkGiverDef workGiver, int priority, int hour, bool increment)
++        {
++            ArgumentOutOfRangeException.ThrowIfNegative(priority);
++        }
++    }
++}
+diff --git a/Source/WorkManager.Tests/PriorityMasterCompatibilityTests.cs b/Source/WorkManager.Tests/PriorityMasterCompatibilityTests.cs
+new file mode 100644
+index 0000000..90d6ef3
+--- /dev/null
++++ b/Source/WorkManager.Tests/PriorityMasterCompatibilityTests.cs
+@@ -0,0 +1,124 @@
++using System;
++using System.Collections.Generic;
++using System.Reflection;
++using System.Runtime.CompilerServices;
++using HarmonyLib;
++using LordKuper.WorkManager.Compatibility;
++using Verse;
++using WorkTabCompatibility = LordKuper.WorkManager.Compatibility.WorkTab;
++
++namespace LordKuper.WorkManager.Tests;
++
++[TestFixture]
++public class PriorityMasterCompatibilityTests : StateIsolationTestBase
++{
++    internal const int PriorityMasterLimit = 8;
++    private const int WorkTabLimit = 4;
++    private const string PriorityMasterPackage = "Lauriichan.PriorityMaster";
++    private const string LegacyWorkTab = "fluffy.worktab";
++    private const string WorkTabFork = "mbesh.WorkTab";
++    private const string DifferentPatchOwner = "test.different-priority-owner";
++    private const BindingFlags StaticNonPublic = BindingFlags.Static | BindingFlags.NonPublic;
++    private static readonly PropertyInfo SettingsProperty = RequiredTestValue.Get(typeof(WorkManagerMod)
++        .GetProperty(nameof(WorkManagerMod.Settings), StaticNonPublic));
++    private static readonly FieldInfo PriorityMasterInitialized = RequiredTestValue.Get(
++        typeof(PriorityMaster).GetField("_isInitialized", StaticNonPublic));
++    private static readonly FieldInfo PriorityMasterActive = RequiredTestValue.Get(
++        typeof(PriorityMaster).GetField("_priorityMasterActive", StaticNonPublic));
++    private static readonly MethodInfo TrackerSetter = RequiredTestValue.Get(
++        typeof(WorkTab.PriorityTracker).GetMethod(nameof(WorkTab.PriorityTracker.SetPriority)));
++
++    private Settings? _originalSettings;
++    private object? _originalPriorityMasterInitialized;
++    private object? _originalPriorityMasterActive;
++    private bool _originalWorkTabActive;
++    private WorkTabCompatibility.SetPriorityDelegate? _originalWorkTabSetter;
++    private List<ModContentPack> _runningMods = null!;
++    private readonly List<ModContentPack> _addedMods = [];
++
++    [SetUp]
++    public void SetUp()
++    {
++        _originalSettings = WorkManagerMod.Settings;
++        _originalPriorityMasterInitialized = PriorityMasterInitialized.GetValue(null);
++        _originalPriorityMasterActive = PriorityMasterActive.GetValue(null);
++        _originalWorkTabActive = WorkTabCompatibility.WorkTabActive;
++        _originalWorkTabSetter = WorkTabCompatibility.SetPriority;
++        _runningMods = RequiredTestValue.Get(LoadedModManager.RunningModsListForReading);
++        SettingsProperty.SetValue(null, new Settings { MaxWorkTypePriority = WorkTabLimit });
++        PriorityMasterInitialized.SetValue(null, false);
++        AddMod(PriorityMasterPackage);
++    }
++
++    [TearDown]
++    public void TearDown()
++    {
++        foreach (var mod in _addedMods)
++        {
++            _runningMods.Remove(mod);
++        }
++        _addedMods.Clear();
++        SettingsProperty.SetValue(null, _originalSettings);
++        PriorityMasterInitialized.SetValue(null, _originalPriorityMasterInitialized);
++        PriorityMasterActive.SetValue(null, _originalPriorityMasterActive);
++        WorkTabCompatibility.WorkTabActive = _originalWorkTabActive;
++        WorkTabCompatibility.SetPriority = _originalWorkTabSetter;
++    }
++
++    [TestCase(null, null, null, PriorityMasterLimit)]
++    [TestCase(WorkTabFork, null, null, WorkTabLimit)]
++    [TestCase(LegacyWorkTab, null, null, WorkTabLimit)]
++    [TestCase(LegacyWorkTab, PriorityMasterPackage, nameof(PriorityRedirectTranspiler), PriorityMasterLimit)]
++    [TestCase(LegacyWorkTab, DifferentPatchOwner, nameof(PriorityRedirectTranspiler), WorkTabLimit)]
++    [TestCase(LegacyWorkTab, PriorityMasterPackage, nameof(UnrelatedTranspiler), WorkTabLimit)]
++    public void InitializingPriorityMaster_UsesLimitForActiveBackend(string? workTabPackage, string? patchOwner,
++        string? patchMethod, int expected)
++    {
++        WorkTabCompatibility.WorkTabActive = workTabPackage != null;
++        WorkTabCompatibility.SetPriority = workTabPackage == null ? null : WriteThroughFixture;
++        if (workTabPackage != null) AddMod(workTabPackage);
++        var harmony = patchOwner == null ? null : new Harmony(patchOwner);
++        var transpiler = patchMethod == null
++            ? null
++            : RequiredTestValue.Get(typeof(PriorityMasterCompatibilityTests).GetMethod(patchMethod, StaticNonPublic));
++
++        try
++        {
++            if (harmony != null && transpiler != null)
++                _ = harmony.Patch(TrackerSetter, transpiler: new HarmonyMethod(transpiler));
++
++            PriorityMaster.Initialize();
++
++            WorkManagerMod.Settings.MaxWorkTypePriority.Should().Be(expected);
++        }
++        finally
++        {
++            if (harmony != null && transpiler != null)
++                harmony.Unpatch(TrackerSetter, transpiler);
++        }
++    }
++
++    private void AddMod(string packageId)
++    {
++        var mod = (ModContentPack)RuntimeHelpers.GetUninitializedObject(typeof(ModContentPack));
++        RequiredTestValue.Get(typeof(ModContentPack).GetField("packageIdInt",
++            BindingFlags.Instance | BindingFlags.NonPublic)).SetValue(mod, packageId);
++        _runningMods.Add(mod);
++        _addedMods.Add(mod);
++    }
++
++    private static void WriteThroughFixture(Pawn pawn, WorkTypeDef workType, int priority, List<int>? hours)
++    {
++        throw new InvalidOperationException("This fixture exercises backend discovery without writing a priority.");
++    }
++
++    private static IEnumerable<CodeInstruction> PriorityRedirectTranspiler(IEnumerable<CodeInstruction> instructions)
++    {
++        return instructions;
++    }
++
++    private static IEnumerable<CodeInstruction> UnrelatedTranspiler(IEnumerable<CodeInstruction> instructions)
++    {
++        return instructions;
++    }
++}
+diff --git a/Source/WorkManager.Tests/WorkManager.Tests.csproj b/Source/WorkManager.Tests/WorkManager.Tests.csproj
+index f9d4052..dc6d761 100644
+--- a/Source/WorkManager.Tests/WorkManager.Tests.csproj
++++ b/Source/WorkManager.Tests/WorkManager.Tests.csproj
+@@ -14,6 +14,7 @@
+     <PackageReference Include="NUnit" Version="5.0.0" />
+     <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+     <PackageReference Include="FluentAssertions" Version="7.2.2" />
++    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.11" PrivateAssets="all" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+diff --git a/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs b/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
+index c2feb86..24fcf6a 100644
+--- a/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
++++ b/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
+@@ -4,9 +4,11 @@ using System.Runtime.CompilerServices;
+ using LordKuper.Common;
+ using LordKuper.WorkManager.Cache;
+ using LordKuper.WorkManager.Compatibility;
++using LordKuper.WorkManager.Helpers;
+ using RimWorld;
+ using Verse;
+ using Verse.AI;
++using WorkTabCompatibility = LordKuper.WorkManager.Compatibility.WorkTab;
+ 
+ namespace LordKuper.WorkManager.Tests;
+ 
+@@ -15,6 +17,9 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+ {
+     private const int ShiftHour = 8;
+     private const int MinimumSkill = 10;
++    private const int WorkTabLimit = 4;
++    private const int PriorityMasterLimit = 8;
++    private const int ValidPriority = 3;
+     private const BindingFlags InstanceField = BindingFlags.Instance | BindingFlags.NonPublic;
+     private static readonly PropertyInfo SettingsProperty = typeof(WorkManagerMod)
+         .GetProperty(nameof(WorkManagerMod.Settings), BindingFlags.Static | BindingFlags.NonPublic)!;
+@@ -22,7 +27,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+     private Settings _settings = null!;
+     private Settings _originalSettings = null!;
+     private IDefProvider _originalDefProvider = null!;
+-    private WorkTab.GetPriorityDelegate? _originalWorkTabGetter;
++    private WorkTabCompatibility.GetPriorityDelegate? _originalWorkTabGetter;
++    private WorkTabCompatibility.SetPriorityDelegate? _originalWorkTabSetter;
+     private bool _originalWorkTabActive;
+     private MoreThanCapable.IsBadWorkDelegate? _originalIsBadWork;
+     private bool _originalMoreThanCapableActive;
+@@ -37,8 +43,9 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+     {
+         _originalSettings = WorkManagerMod.Settings;
+         _originalDefProvider = DefProvider.Current;
+-        _originalWorkTabGetter = WorkTab.GetPriority;
+-        _originalWorkTabActive = WorkTab.WorkTabActive;
++        _originalWorkTabGetter = WorkTabCompatibility.GetPriority;
++        _originalWorkTabSetter = WorkTabCompatibility.SetPriority;
++        _originalWorkTabActive = WorkTabCompatibility.WorkTabActive;
+         _originalIsBadWork = MoreThanCapable.IsBadWork;
+         _originalMoreThanCapableActive = MoreThanCapable.MoreThanCapableActive;
+ 
+@@ -69,8 +76,9 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+     {
+         SettingsProperty.SetValue(null, _originalSettings);
+         DefProvider.Current = _originalDefProvider;
+-        WorkTab.GetPriority = _originalWorkTabGetter;
+-        WorkTab.WorkTabActive = _originalWorkTabActive;
++        WorkTabCompatibility.GetPriority = _originalWorkTabGetter;
++        WorkTabCompatibility.SetPriority = _originalWorkTabSetter;
++        WorkTabCompatibility.WorkTabActive = _originalWorkTabActive;
+         MoreThanCapable.IsBadWork = _originalIsBadWork;
+         MoreThanCapable.MoreThanCapableActive = _originalMoreThanCapableActive;
+     }
+@@ -280,8 +288,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+         var managed = AddPawn(MinimumSkill);
+         var unmanaged = AddPawn(MinimumSkill + 1, false);
+         MakeWorkSettingsAvailable(unmanaged.Pawn);
+-        WorkTab.WorkTabActive = true;
+-        WorkTab.GetPriority = (_, _, hour) => hour == manualHour ? _settings.DedicatedWorkerPriority : 0;
++        WorkTabCompatibility.WorkTabActive = true;
++        WorkTabCompatibility.GetPriority = (_, _, hour) => hour == manualHour ? _settings.DedicatedWorkerPriority : 0;
+ 
+         AssignDedicated(true);
+ 
+@@ -294,14 +302,50 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+     {
+         var managed = AddPawn(MinimumSkill);
+         MakeWorkSettingsAvailable(managed.Pawn);
+-        WorkTab.WorkTabActive = true;
+-        WorkTab.GetPriority = (_, _, _) => _settings.DedicatedWorkerPriority;
++        WorkTabCompatibility.WorkTabActive = true;
++        WorkTabCompatibility.GetPriority = (_, _, _) => _settings.DedicatedWorkerPriority;
+ 
+         AssignDedicated(true);
+ 
+         managed.IsActiveWork(_workType).Should().BeTrue();
+     }
+ 
++    [TestCase(PriorityMasterLimit, WorkTabLimit)]
++    [TestCase(ValidPriority, ValidPriority)]
++    [TestCase(0, 0)]
++    public void ApplyingWorkTabPriority_RespectsBackendLimit(int requested, int expected)
++    {
++        _settings.MaxWorkTypePriority = WorkTabLimit;
++        var pawn = AddPawn(MinimumSkill).Pawn;
++        MakeWorkSettingsAvailable(pawn);
++        WorkTabCompatibility.WorkTabActive = true;
++        var delivered = -1;
++        WorkTabCompatibility.SetPriority = (_, _, priority, _) => delivered = priority;
++
++        WorkTypePriorityHelper.SetPriority(pawn, _workType, requested);
++
++        delivered.Should().Be(expected);
++    }
++
++    [TestCase(WorkTabLimit, PriorityMasterLimit, WorkTabLimit)]
++    [TestCase(WorkTabLimit, ValidPriority, ValidPriority)]
++    [TestCase(WorkTabLimit, 0, 0)]
++    [TestCase(PriorityMasterLimit, PriorityMasterLimit, PriorityMasterLimit)]
++    public void ValidatingSavedAssignEveryonePriority_UsesSelectedBackendLimit(int maxPriority,
++        int savedPriority, int expected)
++    {
++        _settings.Version = 1;
++        _settings.MaxWorkTypePriority = maxPriority;
++        _rule.AssignEveryone = true;
++        _rule.AssignEveryonePriority = savedPriority;
++        RequiredTestValue.Get(typeof(Settings).GetField("_workTypeRules", InstanceField))
++            .SetValue(_settings, new List<WorkTypeAssignmentRule> { _rule });
++
++        _settings.Validate();
++
++        _rule.AssignEveryonePriority.Should().Be(expected);
++    }
++
+     private void AssignDedicated(bool byHour)
+     {
+         InvokeUpdater("UpdateSkillThresholdWaivers");
+diff --git a/Source/WorkManager/Compatibility/PriorityMaster.cs b/Source/WorkManager/Compatibility/PriorityMaster.cs
+index c25044d..01e1319 100644
+--- a/Source/WorkManager/Compatibility/PriorityMaster.cs
++++ b/Source/WorkManager/Compatibility/PriorityMaster.cs
+@@ -1,5 +1,8 @@
+ using System;
++using System.Linq;
++using System.Reflection;
+ using HarmonyLib;
++using RimWorld;
+ using Verse;
+ 
+ namespace LordKuper.WorkManager.Compatibility;
+@@ -9,6 +12,8 @@ namespace LordKuper.WorkManager.Compatibility;
+ /// </summary>
+ internal static class PriorityMaster
+ {
++    private const string ModId = "Lauriichan.PriorityMaster";
++
+     /// <summary>
+     ///     Indicates whether the PriorityMaster mod is active.
+     /// </summary>
+@@ -23,21 +28,23 @@ internal static class PriorityMaster
+     ///     Initializes PriorityMaster compatibility by reading the mod's configured maximum work priority.
+     /// </summary>
+     /// <remarks>
+-    ///     PriorityMaster only widens the vanilla priority range; it keeps the vanilla pawn work settings priority
+-    ///     API, so no custom get/set delegates are required. Only the maximum priority value needs to be imported.
++    ///     PriorityMaster's maximum applies to vanilla priorities and to Work Tab only if PriorityMaster patched
++    ///     the work giver priority setter used by that Work Tab assembly.
+     /// </remarks>
+     internal static void Initialize()
+     {
+         if (_isInitialized) return;
+         _isInitialized = true;
+         _priorityMasterActive = LoadedModManager.RunningModsListForReading?.Any(m =>
+-            "Lauriichan.PriorityMaster".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
++            ModId.Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
+         if (!_priorityMasterActive) return;
+ #if DEBUG
+         Logger.LogMessage("PriorityMaster detected.");
+ #endif
+         try
+         {
++            var workTabAssembly = WorkTab.SetPriority?.Method.DeclaringType?.Assembly;
++            if (!CanUsePriorityMasterLimit(WorkTab.WorkTabActive, workTabAssembly)) return;
+             var modType = AccessTools.TypeByName("PriorityMod.Core.PriorityMaster") ??
+                           throw new InvalidOperationException(
+                               "Could not find 'PriorityMod.Core.PriorityMaster' type.");
+@@ -58,4 +65,16 @@ internal static class PriorityMaster
+         Logger.LogMessage($"Max priority is {WorkManagerMod.Settings.MaxWorkTypePriority}.");
+ #endif
+     }
++
++    private static bool CanUsePriorityMasterLimit(bool workTabActive, Assembly? workTabAssembly)
++    {
++        if (!workTabActive) return true;
++        var tracker = workTabAssembly?.GetType("WorkTab.PriorityTracker");
++        if (tracker == null) return false;
++        var target = AccessTools.Method(tracker, "SetPriority",
++            [typeof(WorkGiverDef), typeof(int), typeof(int), typeof(bool)]);
++        if (target == null) return false;
++        return Harmony.GetPatchInfo(target)?.Transpilers?.Any(patch =>
++            patch is { owner: ModId, PatchMethod.Name: "PriorityRedirectTranspiler" }) == true;
++    }
+ }
+diff --git a/Source/WorkManager/Helpers/WorkTypePriorityHelper.cs b/Source/WorkManager/Helpers/WorkTypePriorityHelper.cs
+index 8d4f9c5..785a1ab 100644
+--- a/Source/WorkManager/Helpers/WorkTypePriorityHelper.cs
++++ b/Source/WorkManager/Helpers/WorkTypePriorityHelper.cs
+@@ -1,4 +1,5 @@
+-﻿using LordKuper.WorkManager.Compatibility;
++﻿using System;
++using LordKuper.WorkManager.Compatibility;
+ using Verse;
+ 
+ namespace LordKuper.WorkManager.Helpers;
+@@ -29,6 +30,7 @@ internal static class WorkTypePriorityHelper
+     /// <summary>
+     ///     Sets the priority of the specified work type for the given pawn.
+     ///     Uses WorkTab if it is active; otherwise, sets the priority in the pawn's work settings.
++    ///     Limits the value to the maximum accepted by the active priority backend.
+     /// </summary>
+     /// <param name="pawn">The pawn whose work priority is being set.</param>
+     /// <param name="workType">The work type definition.</param>
+@@ -37,6 +39,7 @@ internal static class WorkTypePriorityHelper
+     {
+         if (pawn.workSettings is not { EverWork: true })
+             return;
++        priority = Math.Min(priority, WorkManagerMod.Settings.MaxWorkTypePriority);
+         if (WorkTab.WorkTabActive)
+         {
+             WorkTab.SetPriority!(pawn, workType, priority, null);
+diff --git a/Source/WorkManager/Settings/Settings_WorkTypes.cs b/Source/WorkManager/Settings/Settings_WorkTypes.cs
+index e46bcce..9824fcc 100644
+--- a/Source/WorkManager/Settings/Settings_WorkTypes.cs
++++ b/Source/WorkManager/Settings/Settings_WorkTypes.cs
+@@ -744,5 +744,9 @@ public partial class Settings
+     private void ValidateWorkTypes()
+     {
+         _workTypeRules ??= [.. WorkTypeAssignmentRule.DefaultRules];
++        foreach (var rule in _workTypeRules)
++        {
++            rule.ClampAssignEveryonePriority(MaxWorkTypePriority);
++        }
+     }
+ }
+diff --git a/Source/WorkManager/Settings/WorkTypeAssignmentRule.cs b/Source/WorkManager/Settings/WorkTypeAssignmentRule.cs
+index 208154d..f5f0730 100644
+--- a/Source/WorkManager/Settings/WorkTypeAssignmentRule.cs
++++ b/Source/WorkManager/Settings/WorkTypeAssignmentRule.cs
+@@ -655,6 +655,11 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+         }
+     }
+ 
++    internal void ClampAssignEveryonePriority(int maxPriority)
++    {
++        AssignEveryonePriority = Mathf.Clamp(AssignEveryonePriority, 0, maxPriority);
++    }
++
+     /// <summary>
+     ///     Validates and normalizes the rule's settings, ensuring all values are within allowed ranges.
+     /// </summary>
+@@ -674,8 +679,7 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
+             AllowedWorkers.AllowedPawnPrimaryWeaponTypes.Count == 0)
+             AllowedWorkers.AllowedPawnPrimaryWeaponTypes =
+                 [.. defaultRule.AllowedWorkers!.AllowedPawnPrimaryWeaponTypes];
+-        AssignEveryonePriority = Mathf.Clamp(AssignEveryonePriority, 0,
+-            WorkManagerMod.Settings.MaxWorkTypePriority);
++        ClampAssignEveryonePriority(WorkManagerMod.Settings.MaxWorkTypePriority);
+         if (DefName == null)
+         {
+             AllowedWorkers.TriStateMode = false;

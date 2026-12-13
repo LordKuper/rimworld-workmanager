@@ -155,7 +155,7 @@
       "wave": 1,
       "waves": [
         {
-          "iteration": 2,
+          "iteration": 3,
           "verdicts": {
             "iter-01": {
               "combined": "CONCERNS"
@@ -166,7 +166,8 @@
           },
           "iteration_heads": {
             "iter-01": "f4f998c876202f2ad6393eccbeb27b6d7b7548cf",
-            "iter-02": "90d82bee7164b49e0b2f3791096f7e85f6366c4e"
+            "iter-02": "90d82bee7164b49e0b2f3791096f7e85f6366c4e",
+            "iter-03": "b880b36a774e6a3d2a8687ab3cffdec3d805350e"
           },
           "latched": {}
         }
