@@ -15,10 +15,11 @@ if (-not (Test-Path -LiteralPath $toolsetPath -PathType Leaf)) {
 
 if ($Command -eq 'inspectcode') {
     $reportPath = '.\TestResults\jb-inspect.sarif'
+    $inspectionOutput = Join-Path $PWD.Path 'TestResults\jb-build'
     if (Test-Path -LiteralPath $reportPath) {
         Remove-Item -LiteralPath $reportPath -ErrorAction Stop
     }
-    & jb inspectcode 'Source\WorkManager.slnx' "-o=$reportPath" --build "--toolset-path=$toolsetPath"
+    & jb inspectcode 'Source\WorkManager.slnx' "-o=$reportPath" --build "--toolset-path=$toolsetPath" "--properties:OutDir=$inspectionOutput"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     $report = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 -ErrorAction Stop |
