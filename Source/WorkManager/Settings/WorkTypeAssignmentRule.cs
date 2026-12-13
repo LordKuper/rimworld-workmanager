@@ -285,6 +285,11 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
         }
     ];
 
+    private static string ColorizeLabel(string label, Color color)
+    {
+        return label.Colorize(color) ?? label;
+    }
+
     /// <summary>
     ///     Gets a detailed description of the rule, including assignment and dedicated worker settings.
     /// </summary>
@@ -295,7 +300,7 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
             var stringBuilder = new StringBuilder();
             stringBuilder.AppendLine(Strings.WorkTypeRuleSummary.AsTipTitle());
             stringBuilder.AppendLineIndented(
-                $"{Strings.AssignmentSettingsLabel}".Colorize(ColoredText.ColonistCountColor), 1);
+                ColorizeLabel(Strings.AssignmentSettingsLabel, ColoredText.ColonistCountColor), 1);
             var anyValue = false;
             if (EnsureWorkerAssigned.HasValue)
             {
@@ -303,15 +308,14 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
                 if (EnsureWorkerAssigned == true)
                 {
                     stringBuilder.AppendIndented(
-                        $"{Strings.MinWorkerNumberLabel}: ".Colorize(ColoredText.ExpectationsColor),
+                        ColorizeLabel($"{Strings.MinWorkerNumberLabel}: ", ColoredText.ExpectationsColor),
                         2);
                     stringBuilder.AppendLine(MinWorkerNumber.ToString("N0"));
                 }
                 else
                 {
                     stringBuilder.AppendIndented(
-                        $"{Strings.AllowDedicatedWorkerLabel}: ".Colorize(ColoredText
-                            .ExpectationsColor), 2);
+                        ColorizeLabel($"{Strings.AllowDedicatedWorkerLabel}: ", ColoredText.ExpectationsColor), 2);
                     stringBuilder.AppendLine(Strings.WorkTypeRuleDisabledSettingTooltip);
                 }
             }
@@ -319,7 +323,7 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
             {
                 anyValue = true;
                 stringBuilder.AppendIndented(
-                    $"{Strings.AssignEveryoneLabel}: ".Colorize(ColoredText.ExpectationsColor), 2);
+                    ColorizeLabel($"{Strings.AssignEveryoneLabel}: ", ColoredText.ExpectationsColor), 2);
                 stringBuilder.AppendLine(AssignEveryone.Value
                     ? AssignEveryonePriority.ToString("N0")
                     : Strings.WorkTypeRuleDisabledSettingTooltip);
@@ -330,23 +334,20 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
             {
                 anyValue = false;
                 stringBuilder.AppendLineIndented(
-                    $"{Strings.DedicatedWorkerSettingsLabel}".Colorize(ColoredText
-                        .ColonistCountColor), 1);
+                    ColorizeLabel(Strings.DedicatedWorkerSettingsLabel, ColoredText.ColonistCountColor), 1);
                 var dedicated = DedicatedWorkerSettings!;
                 if (dedicated.AllowDedicated.HasValue)
                 {
                     anyValue = true;
                     stringBuilder.AppendIndented(
-                        $"{Strings.AllowDedicatedWorkerLabel}: ".Colorize(ColoredText
-                            .ExpectationsColor), 2);
+                        ColorizeLabel($"{Strings.AllowDedicatedWorkerLabel}: ", ColoredText.ExpectationsColor), 2);
                     stringBuilder.AppendLine(dedicated.AllowDedicated.Value
                         ? Strings.WorkTypeRuleEnabledSettingTooltip
                         : Strings.WorkTypeRuleDisabledSettingTooltip);
                     if (dedicated.AllowDedicated.Value && dedicated.Mode.HasValue)
                     {
                         stringBuilder.AppendIndented(
-                            $"{Strings.DedicatedWorkerModeLabel}: ".Colorize(ColoredText
-                                .ExpectationsColor), 2);
+                            ColorizeLabel($"{Strings.DedicatedWorkerModeLabel}: ", ColoredText.ExpectationsColor), 2);
                         stringBuilder.AppendLine(
                             Resources.Strings.DedicatedWorkerMode.GetDedicatedWorkerModeLabel(
                                 dedicated.Mode));
@@ -354,29 +355,25 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
                         {
                             case DedicatedWorkerMode.Constant:
                                 stringBuilder.AppendIndented(
-                                    $"{Strings.ConstantWorkerCountLabel}: ".Colorize(ColoredText
-                                        .ExpectationsColor), 2);
+                                    ColorizeLabel($"{Strings.ConstantWorkerCountLabel}: ", ColoredText.ExpectationsColor), 2);
                                 stringBuilder.AppendLine(
                                     dedicated.ConstantWorkerCount.ToString("N0"));
                                 break;
                             case DedicatedWorkerMode.WorkTypeCount:
                                 stringBuilder.AppendIndented(
-                                    $"{Strings.WorkTypeCountFactorLabel}: ".Colorize(ColoredText
-                                        .ExpectationsColor), 2);
+                                    ColorizeLabel($"{Strings.WorkTypeCountFactorLabel}: ", ColoredText.ExpectationsColor), 2);
                                 stringBuilder.AppendLine(
                                     dedicated.WorkTypeCountFactor.ToString("F2", CultureInfo.CurrentCulture));
                                 break;
                             case DedicatedWorkerMode.CapablePawnRatio:
                                 stringBuilder.AppendIndented(
-                                    $"{Strings.CapablePawnRatioFactorLabel}: ".Colorize(ColoredText
-                                        .ExpectationsColor), 2);
+                                    ColorizeLabel($"{Strings.CapablePawnRatioFactorLabel}: ", ColoredText.ExpectationsColor), 2);
                                 stringBuilder.AppendLine(
                                     dedicated.CapablePawnRatioFactor.ToString("F1", CultureInfo.CurrentCulture));
                                 break;
                             case DedicatedWorkerMode.PawnCount:
                                 stringBuilder.AppendIndented(
-                                    $"{Strings.PawnCountFactorLabel}: ".Colorize(ColoredText
-                                        .ExpectationsColor), 2);
+                                    ColorizeLabel($"{Strings.PawnCountFactorLabel}: ", ColoredText.ExpectationsColor), 2);
                                 stringBuilder.AppendLine(
                                     dedicated.PawnCountFactor.ToString("F1", CultureInfo.CurrentCulture));
                                 if (dedicated.PawnCountFilter != null)
@@ -395,11 +392,11 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
                         2);
             }
             stringBuilder.AppendLineIndented(
-                $"{Strings.AllowedWorkersLabel}".Colorize(ColoredText.ColonistCountColor), 1);
+                ColorizeLabel(Strings.AllowedWorkersLabel, ColoredText.ColonistCountColor), 1);
             if (AllowedWorkers != null)
                 stringBuilder.AppendLine(AllowedWorkers.GetSummary(2));
             stringBuilder.AppendLineIndented(
-                $"{Strings.NeedsLabel}".Colorize(ColoredText.ColonistCountColor), 1);
+                ColorizeLabel(Strings.NeedsLabel, ColoredText.ColonistCountColor), 1);
             if (!FilterNeeds.HasValue)
                 stringBuilder.AppendLineIndented(Strings.WorkTypeRuleUndefinedSectionTooltip, 2);
             else if (!FilterNeeds.Value)
@@ -534,18 +531,21 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
     /// <summary>
     ///     Calculates the target number of workers based on the current dedicated worker mode and relevant parameters.
     /// </summary>
-    /// <param name="map">The map context used to filter pawns when calculating the worker count in certain modes.</param>
+    /// <param name="map">The map required by pawn-count mode to filter eligible pawns.</param>
     /// <param name="capablePawnCount">The number of pawns capable of performing work, used in ratio-based calculations.</param>
     /// <param name="dedicatedWorkTypesCount">The number of dedicated work types, used in work type-based calculations.</param>
     /// <returns>
     ///     The calculated target number of workers based on the selected <see cref="DedicatedWorkerMode" /> and the provided
     ///     parameters.
     /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     Thrown if pawn-count mode is selected and <paramref name="map" /> is null.
+    /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     ///     Thrown if the <see cref="DedicatedWorkerMode" /> is set to an unsupported
     ///     value.
     /// </exception>
-    public int GetTargetWorkersCount(Map map, int capablePawnCount, int dedicatedWorkTypesCount)
+    public int GetTargetWorkersCount(Map? map, int capablePawnCount, int dedicatedWorkTypesCount)
     {
         switch (DedicatedWorkerSettings!.Mode)
         {
@@ -558,13 +558,14 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
                 return Mathf.CeilToInt(DedicatedWorkerSettings.CapablePawnRatioFactor *
                                        ((float)capablePawnCount / dedicatedWorkTypesCount));
             case DedicatedWorkerMode.PawnCount:
+                ArgumentNullException.ThrowIfNull(map);
                 var filteredPawns =
                     DedicatedWorkerSettings.PawnCountFilter!.GetFilteredPawns([map], null);
 #if DEBUG
                 var filteredPawnNames = new List<string>(filteredPawns.Count);
                 foreach (var p in filteredPawns)
                 {
-                    filteredPawnNames.Add(p.LabelShort);
+                    filteredPawnNames.Add(p.LabelShort ?? string.Empty);
                 }
                 Logger.LogMessage(
                     $"Pawns eligible for target worker count: {string.Join(", ", filteredPawnNames)}");

@@ -248,7 +248,7 @@ internal class PawnCache(Pawn pawn)
         _workPriorities.Clear();
         _managedWorkTypes.Clear();
         _allowedWorkTypes.Clear();
-        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading)
+        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading ?? [])
         {
             _workPriorities.Add(workType,
                 IsManagedWork(workType) ? 0 : WorkTypePriorityHelper.GetPriority(Pawn, workType));

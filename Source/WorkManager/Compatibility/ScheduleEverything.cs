@@ -14,12 +14,12 @@ internal static class ScheduleEverything
 
     private static (FieldInfo? Settings, FieldInfo? WorkTypes) FindFields()
     {
-        var mod = LoadedModManager.RunningModsListForReading.Find(pack =>
-            PackageId.Equals(pack.PackageIdPlayerFacing, StringComparison.OrdinalIgnoreCase));
+        var mod = LoadedModManager.RunningModsListForReading?.Find(pack =>
+            PackageId.Equals(pack?.PackageIdPlayerFacing, StringComparison.OrdinalIgnoreCase));
         if (mod == null) return default;
         try
         {
-            foreach (var assembly in mod.assemblies.loadedAssemblies)
+            foreach (var assembly in mod.assemblies?.loadedAssemblies ?? [])
             {
                 var settings = assembly.GetType("MazoScheduleMod.MazoScheduleMod")
                     ?.GetField("Settings", BindingFlags.Public | BindingFlags.Static);
@@ -65,6 +65,7 @@ internal static class ScheduleEverything
     {
         return !PackageId.Equals(assignment.modContentPack?.PackageIdPlayerFacing,
                    StringComparison.OrdinalIgnoreCase) ||
-               !enabled.TryGetValue(assignment.defName, out var isEnabled) || isEnabled;
+               assignment.defName is not { } defName ||
+               !enabled.TryGetValue(defName, out var isEnabled) || isEnabled;
     }
 }

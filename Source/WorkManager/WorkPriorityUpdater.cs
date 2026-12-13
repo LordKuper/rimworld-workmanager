@@ -451,7 +451,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
         foreach (var pc in _capablePawns)
         {
             if (!pc.IsManaged ||
-                (pc.IdleSince == null && (pc.Pawn.Drafted || !pc.Pawn.mindState.IsIdle))) continue;
+                (pc.IdleSince == null && (pc.Pawn.Drafted || pc.Pawn.mindState?.IsIdle != true))) continue;
             idlePawns ??= [];
             idlePawns.Add(pc);
         }
@@ -817,8 +817,8 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     {
         base.MapComponentTick();
         if (!WorkManagerGameComponent.Instance!.PriorityManagementEnabled) return;
-        if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused ||
-            (Find.TickManager.TicksGame & UpdateTickMask) != 0) return;
+        if (Find.TickManager is not { CurTimeSpeed: not TimeSpeed.Paused } tickManager ||
+            (tickManager.TicksGame & UpdateTickMask) != 0) return;
         var time = RimWorldTime.GetHomeTime();
         var hoursPassed = time - _workUpdateTime;
         if (hoursPassed < WorkManagerMod.Settings.WorkPrioritiesUpdateFrequency *
@@ -936,15 +936,13 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     {
         try
         {
-            if (!Current.Game.playSettings.useWorkPriorities)
+            if (Current.Game?.playSettings is not { } playSettings) return;
+            if (!playSettings.useWorkPriorities)
             {
-                Current.Game.playSettings.useWorkPriorities = true;
-                var pawns = PawnsFinder.AllMapsWorldAndTemporary_Alive;
-                var count = pawns.Count;
-                for (var i = 0; i < count; i++)
+                playSettings.useWorkPriorities = true;
+                foreach (var pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive ?? [])
                 {
-                    var pawn = pawns[i];
-                    if (pawn.Faction == Faction.OfPlayer)
+                    if (pawn != null && pawn.Faction == Faction.OfPlayer)
                         pawn.workSettings?.Notify_UseWorkPrioritiesChanged();
                 }
             }
@@ -1001,10 +999,10 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 _managedWorkTypeRules.Add(rule.Def!, rule);
         }
         _allPawns.Clear();
-        foreach (var pawn in map.mapPawns.AllPawnsSpawned)
+        foreach (var pawn in map?.mapPawns?.AllPawnsSpawned ?? [])
         {
-            if (pawn.Faction != Faction.OfPlayer || pawn.workSettings is not { EverWork: true } ||
-                pawn.skills == null || pawn.RaceProps.IsMechanoid)
+            if (pawn is not { workSettings.EverWork: true, skills: not null, RaceProps.IsMechanoid: false } ||
+                pawn.Faction != Faction.OfPlayer)
                 continue;
             _allPawns.Add(pawn);
         }

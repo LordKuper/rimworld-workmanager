@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System;
+using System.Reflection;
 using HarmonyLib;
 using JetBrains.Annotations;
 using LordKuper.WorkManager.Compatibility;
@@ -30,7 +31,8 @@ public class WorkManagerMod : Mod
     {
         Logger.LogMessage(
             $"Initializing (v.{Assembly.GetExecutingAssembly().GetName().Version})...");
-        Settings = GetSettings<Settings>();
+        Settings = GetSettings<Settings>() ??
+                   throw new InvalidOperationException("Could not load Work Manager settings.");
         if (!_isPatched)
         {
             _isPatched = true;
@@ -78,7 +80,7 @@ public class WorkManagerMod : Mod
     /// </summary>
     internal static void OpenModSettingsWindow()
     {
-        Find.WindowStack.Add(new Dialog_ModSettings(Settings.Mod));
+        if (Settings.Mod is { } mod) Find.WindowStack?.Add(new Dialog_ModSettings(mod));
     }
 
     /// <summary>

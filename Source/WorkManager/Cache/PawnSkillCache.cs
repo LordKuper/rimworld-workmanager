@@ -39,9 +39,9 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
     private float GetSkillLearningRate(SkillDef skill)
     {
         ArgumentNullException.ThrowIfNull(skill);
-        if (pawn.skills == null) return 0f;
+        if (pawn.skills is not { } skills) return 0f;
         if (_skillLearningRates.TryGetValue(skill, out var rate)) return rate;
-        var value = pawn.skills.GetSkill(skill).LearnRateFactor();
+        var value = skills.GetSkill(skill)?.LearnRateFactor() ?? 0f;
         _skillLearningRates.Add(skill, value);
         return value;
     }
@@ -66,7 +66,8 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
         var count = relevantSkills.Count;
         for (var i = 0; i < count; i++)
         {
-            sum += GetSkillLearningRate(relevantSkills[i]);
+            if (relevantSkills[i] is { } skill)
+                sum += GetSkillLearningRate(skill);
         }
         var value = sum / count;
         _workSkillLearningRates.Add(workType, value);
@@ -82,7 +83,7 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
     public int GetWorkSkillLevel(WorkTypeDef workType)
     {
         ArgumentNullException.ThrowIfNull(workType);
-        if (pawn.skills == null) return 0;
+        if (pawn.skills is not { } skills) return 0;
         if (_workSkillLevels.TryGetValue(workType, out var level)) return level;
         var relevantSkills = workType.relevantSkills;
         if (relevantSkills == null || relevantSkills.Count == 0)
@@ -94,7 +95,8 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
         var count = relevantSkills.Count;
         for (var i = 0; i < count; i++)
         {
-            sum += pawn.skills.GetSkill(relevantSkills[i]).Level;
+            if (relevantSkills[i] is { } skill)
+                sum += skills.GetSkill(skill)?.Level ?? 0;
         }
         var value = (int)Math.Floor((double)sum / count);
         _workSkillLevels.Add(workType, value);
@@ -113,16 +115,14 @@ internal class PawnSkillCache(Pawn pawn) : TimedCache(1f)
         if (!base.Update(time)) return false;
         _workSkillLearningRates.Clear();
         _workSkillLevels.Clear();
-        if (WorkManagerMod.Settings.UsePawnLearningRateThresholds)
+        if (!WorkManagerMod.Settings.UsePawnLearningRateThresholds) return true;
+        _skillLearningRates.Clear();
+        if (pawn.skills is not { } skills || DefDatabase<SkillDef>.AllDefsListForReading is not { } allSkills)
+            return true;
+        foreach (var skill in allSkills)
         {
-            _skillLearningRates.Clear();
-            var allSkills = DefDatabase<SkillDef>.AllDefsListForReading;
-            var count = allSkills.Count;
-            for (var i = 0; i < count; i++)
-            {
-                var skill = allSkills[i];
-                _skillLearningRates.Add(skill, pawn.skills.GetSkill(skill).LearnRateFactor());
-            }
+            if (skill != null && skills.GetSkill(skill) is { } record)
+                _skillLearningRates.Add(skill, record.LearnRateFactor());
         }
         return true;
     }

@@ -52,7 +52,8 @@ public class WorkShift : IExposable
         return hour is < 0 or >= 24
             ? throw new ArgumentOutOfRangeException(nameof(hour))
             : DefDatabase<TimeAssignmentDef>.GetNamedSilentFail(_hours[hour]) ??
-              DefDatabase<TimeAssignmentDef>.GetNamed("Anything");
+              DefDatabase<TimeAssignmentDef>.GetNamed("Anything") ??
+              throw new InvalidOperationException("The default 'Anything' time assignment is unavailable.");
     }
 
     internal void SetTimeAssignment(int hour, TimeAssignmentDef assignment)

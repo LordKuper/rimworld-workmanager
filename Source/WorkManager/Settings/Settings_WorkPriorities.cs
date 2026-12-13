@@ -291,7 +291,7 @@ public partial class Settings
                 Strings.MajorLearningRatePriorityTooltip, ref MajorLearningRatePriority, 1,
                 MaxWorkTypePriority, 1, null, out _);
         }
-        if (Event.current.type == EventType.Layout) _workPrioritiesContentHeight = y;
+        if (Event.current?.type == EventType.Layout) _workPrioritiesContentHeight = y;
     }
 
     /// <summary>

@@ -154,7 +154,7 @@ public partial class Settings
                     "WorkManager.Settings_Schedule_WorkShiftLabel".Translate(i + 1),
                     () => { ColonistWorkShifts!.Remove(workShift); }));
             }
-            Find.WindowStack.Add(new FloatMenu(options));
+            Find.WindowStack?.Add(new FloatMenu(options));
         }
         buttonRect = new Rect(buttonRect.xMax + 10f, buttonRect.y, 150f, 35f);
         if (Widgets.ButtonText(buttonRect, Strings.ResetWorkShifts))
@@ -212,7 +212,7 @@ public partial class Settings
                     "WorkManager.Settings_Schedule_WorkShiftLabel".Translate(i + 1),
                     () => { NightOwlWorkShifts!.Remove(workShift); }));
             }
-            Find.WindowStack.Add(new FloatMenu(options));
+            Find.WindowStack?.Add(new FloatMenu(options));
         }
         buttonRect = new Rect(buttonRect.xMax + 10f, buttonRect.y, 150f, 35f);
         if (Widgets.ButtonText(buttonRect, Strings.ResetWorkShifts))
@@ -288,14 +288,15 @@ public partial class Settings
 
     private static void DoTimeAssignmentSelector(Rect rect)
     {
-        var allAssignments = DefDatabase<TimeAssignmentDef>.AllDefsListForReading;
+        if (DefDatabase<TimeAssignmentDef>.AllDefsListForReading is not { } allAssignments) return;
         var assignments = ScheduleEverything.GetVisibleAssignments(allAssignments);
         var defCount = assignments.Count;
         if (defCount == 0) return;
         var selected = TimeAssignmentSelector.selectedAssignment;
-        if (defCount < allAssignments.Count && !assignments.Contains(selected) &&
+        if (selected != null && TimeAssignmentDefOf.Work is { } work &&
+            defCount < allAssignments.Count && !assignments.Contains(selected) &&
             allAssignments.Contains(selected))
-            TimeAssignmentSelector.selectedAssignment = TimeAssignmentDefOf.Work;
+            TimeAssignmentSelector.selectedAssignment = work;
 
         var buttonWidth = rect.width / defCount;
         var selectorRect = rect;
@@ -304,11 +305,11 @@ public partial class Settings
         {
             var def = assignments[i];
             var buttonRect = selectorRect.ContractedBy(2f);
-            GUI.DrawTexture(buttonRect, def.ColorTexture);
+            if (def.ColorTexture is { } texture) GUI.DrawTexture(buttonRect, texture);
             if (Widgets.ButtonInvisible(buttonRect))
             {
                 TimeAssignmentSelector.selectedAssignment = def;
-                SoundDefOf.Tick_High.PlayOneShotOnCamera();
+                SoundDefOf.Tick_High?.PlayOneShotOnCamera();
             }
             GUI.color = Color.white;
             if (Mouse.IsOver(buttonRect)) Widgets.DrawHighlight(buttonRect);
@@ -319,8 +320,8 @@ public partial class Settings
             Text.Anchor = TextAnchor.UpperLeft;
             if (TimeAssignmentSelector.selectedAssignment == def)
                 Widgets.DrawBox(buttonRect, 2);
-            else
-                UIHighlighter.HighlightOpportunity(buttonRect, def.cachedHighlightNotSelectedTag);
+            else if (def.cachedHighlightNotSelectedTag is { } tag)
+                UIHighlighter.HighlightOpportunity(buttonRect, tag);
             selectorRect.x += buttonWidth;
         }
     }
@@ -358,16 +359,16 @@ public partial class Settings
             var cellRect = new Rect(timeAssignmentRect.x + hour * cellWidth, timeAssignmentRect.y,
                 cellWidth, timeAssignmentRect.height).ContractedBy(1f);
             var assignment = workShift.GetTimeAssignment(hour);
-            GUI.DrawTexture(cellRect, assignment.ColorTexture);
+            if (assignment.ColorTexture is { } texture) GUI.DrawTexture(cellRect, texture);
             Widgets.Label(cellRect.ContractedBy(2f), hour.ToString("N0"));
             if (Mouse.IsOver(cellRect))
             {
                 Widgets.DrawBox(cellRect, 2);
-                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 &&
-                    TimeAssignmentSelector.selectedAssignment != assignment)
+                if (Event.current is { type: EventType.MouseDown, button: 0 } &&
+                    TimeAssignmentSelector.selectedAssignment is { } selected && selected != assignment)
                 {
-                    SoundDefOf.Designate_DragStandard_Changed_NoCam.PlayOneShotOnCamera();
-                    workShift.SetTimeAssignment(hour, TimeAssignmentSelector.selectedAssignment);
+                    SoundDefOf.Designate_DragStandard_Changed_NoCam?.PlayOneShotOnCamera();
+                    workShift.SetTimeAssignment(hour, selected);
                 }
             }
         }

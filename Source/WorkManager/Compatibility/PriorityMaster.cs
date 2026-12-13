@@ -30,8 +30,8 @@ internal static class PriorityMaster
     {
         if (_isInitialized) return;
         _isInitialized = true;
-        _priorityMasterActive = LoadedModManager.RunningModsListForReading.Any(m =>
-            "Lauriichan.PriorityMaster".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase));
+        _priorityMasterActive = LoadedModManager.RunningModsListForReading?.Any(m =>
+            "Lauriichan.PriorityMaster".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
         if (!_priorityMasterActive) return;
 #if DEBUG
         Logger.LogMessage("PriorityMaster detected.");
@@ -44,7 +44,7 @@ internal static class PriorityMaster
             var settings = AccessTools.Field(modType, "settings")?.GetValue(null) ??
                            throw new InvalidOperationException(
                                "PriorityMaster settings are not loaded.");
-            var maxPriority = Traverse.Create(settings).Method("GetMaxPriority").GetValue<int>();
+            var maxPriority = Traverse.Create(settings)?.Method("GetMaxPriority")?.GetValue<int>() ?? 0;
             if (maxPriority <= 0)
                 throw new InvalidOperationException("Invalid max priority.");
             WorkManagerMod.Settings.MaxWorkTypePriority = maxPriority;
