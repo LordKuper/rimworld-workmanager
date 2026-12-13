@@ -115,3 +115,4 @@
 {"op":"close","id":"suite impl-test#20","kind":"suite","parent":"asd-tester impl-test#3","start":"2026-12-13T01:28:15.351Z","end":"2026-12-13T01:28:18.633Z","outcome":"done","attrs":{"scope":"full"}}
 {"op":"close","id":"asd-tester impl-test#3","kind":"dispatch","parent":"impl-test#1","start":"2026-12-13T01:26:48.554Z","end":"2026-12-13T01:31:49.852Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":68626}}
 {"op":"open","id":"wait manual-verification","kind":"user-wait","parent":"impl-test#1","start":"2026-12-13T01:37:19.434Z","attrs":{"gate":"manual-verification"}}
+{"op":"close","id":"wait issue-11-scope","kind":"user-wait","parent":"impl-test#1","start":"2026-12-13T01:17:52.549Z","end":"2026-12-13T04:45:01.972Z","outcome":"done","attrs":{"gate":"issue-11-scope"}}
