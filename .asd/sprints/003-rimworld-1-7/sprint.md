@@ -23,6 +23,7 @@ Update Work Manager for RimWorld 1.7 while preserving its existing content and s
 - AC-8: Provide an awake-aware dedicated-worker option, disabled by default. When enabled, normal priority updates account for currently awake eligible pawns without rewriting player timetables; verify shift changes, sleeping and awake candidates, and no eligible awake pawn. Existing behavior remains the default. (issue #14)
 - AC-9: Investigate and reproduce the reported unassigned-pawn problem using available evidence. Verify and correct any confirmed WorkManager defect, including whether unmanaged pawns incorrectly consume dedicated slots; add regression coverage. Distinguish a confirmed fix from the unverified historical cause; if the reported case cannot be resolved, stop for a scope decision before closing the issue. (issue #11)
 - AC-10: Integrate with Schedule Everything so its disabled work-type options do not clutter the schedule selector, while enabled options and unrelated assignments remain available and saved shifts remain intact. Verify the actual mod's settings contract and behavior on 1.7; if its artifact or contract cannot be obtained, surface the limitation before declaring the criterion complete. (issue #10)
+- AC-11: Resolve the existing ReSharper warning-level findings in production and test code without weakening test assertions or introducing unjustified suppressions; restore meaningful formatting and inspection checks and keep the configured zero-warning gate for both the intermediate and final builds.
 
 ## Out of scope
 

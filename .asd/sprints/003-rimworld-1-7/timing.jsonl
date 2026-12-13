@@ -26,3 +26,11 @@
 {"op":"open","id":"wait plan acceptance","kind":"user-wait","parent":"plan#1","start":"2026-12-12T22:17:20.569Z","attrs":{"gate":"plan acceptance"}}
 {"op":"close","id":"wait plan acceptance","kind":"user-wait","parent":"plan#1","start":"2026-12-12T22:17:20.569Z","end":"2026-12-12T22:21:02.088Z","outcome":"done","attrs":{"gate":"plan acceptance"}}
 {"op":"close","id":"plan#1","kind":"phase","parent":null,"start":"2026-12-12T22:08:34.371Z","end":"2026-12-12T22:21:02.088Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl#1","kind":"phase","parent":null,"start":"2026-12-12T22:21:36.802Z","attrs":{}}
+{"op":"open","id":"Task 1","kind":"dispatch","parent":"impl#1","start":"2026-12-12T22:21:51.047Z","attrs":{"agent":"asd-dev-escalated","impl_wave":"1","tier":"escalated","model":"gpt-6.2-sol","context_bytes":77222,"context_digest":"cd1dd3924c0db70192b4dcb369498e8dcd2a2631796f8896f72e45eb2421ac4d"}}
+{"op":"close","id":"Task 1","kind":"dispatch","parent":"impl#1","start":"2026-12-12T22:21:51.047Z","end":"2026-12-12T22:26:05.080Z","outcome":"interrupted","attrs":{"agent":"asd-dev-escalated","impl_wave":"1","tier":"escalated","model":"gpt-6.2-sol","context_bytes":77222,"context_digest":"cd1dd3924c0db70192b4dcb369498e8dcd2a2631796f8896f72e45eb2421ac4d"}}
+{"op":"open","id":"asd-advisor impl#1","kind":"dispatch","parent":"impl#1","start":"2026-12-12T22:26:15.241Z","attrs":{"agent":"asd-advisor","tier":"standard","model":"astra","context_bytes":17167}}
+{"op":"close","id":"asd-advisor impl#1","kind":"dispatch","parent":"impl#1","start":"2026-12-12T22:26:15.241Z","end":"2026-12-12T22:28:03.724Z","outcome":"done","attrs":{"agent":"asd-advisor","tier":"standard","model":"astra","context_bytes":17167}}
+{"op":"close","id":"impl#1","kind":"phase","parent":null,"start":"2026-12-12T22:21:36.802Z","end":"2026-12-12T22:28:11.222Z","outcome":"interrupted","attrs":{}}
+{"op":"open","id":"wait analyzer baseline","kind":"user-wait","parent":null,"start":"2026-12-12T22:28:14.791Z","attrs":{"gate":"analyzer baseline"}}
+{"op":"close","id":"wait analyzer baseline","kind":"user-wait","parent":null,"start":"2026-12-12T22:28:14.791Z","end":"2026-12-13T00:17:08.202Z","outcome":"done","attrs":{"gate":"analyzer baseline"}}

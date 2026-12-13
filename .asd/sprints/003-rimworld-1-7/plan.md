@@ -55,6 +55,15 @@ Material risk: change: broad-reasoning
 Material risk: change: cross-domain
 - [ ] For AC-10, obtain an authorized Schedule Everything artifact if available, verify package identity and settings contract, then filter only its disabled choices while preserving other mods' choices and saved shift data. If a settings accessor is unavailable, investigate the existing patched game selector only if it preserves those contracts. Do not invent a private API or mark the criterion verified without the real provider.
 
+### Task 8: Resolve existing test inspection findings
+Material risk: change: broad-reasoning
+Test-only: Source/WorkManager.Tests/**
+- [ ] For AC-11, investigate and resolve warning-level ReSharper findings in test files using the recorded baseline SARIF, without weakening assertions or introducing unjustified suppressions. Confirm actual analyzer configuration and assembly resolution before editing; preserve test behavior and report remaining production findings separately.
+
+### Task 9: Resolve existing production inspection findings
+Material risk: change: broad-reasoning
+- [ ] For AC-11, investigate and resolve remaining warning-level ReSharper findings in production files after Task 8, preserving behavior and avoiding unjustified suppressions. Diagnose the dotnet format project-reference warning. Run configured build, lint and ReSharper inspection with the verified 1.6 references and reach the project's zero-warning gate.
+
 Orchestrator action before Task 3: copy versioned resources and localizations to `1.7/` and update `About/About.xml` for 1.7 and dependency ordering. After Task 5 add the new keys to the three 1.7 locales. Validate XML parsing, key coverage and placeholder parity, and compare `1.1/` through `1.6/` with the base commit. Commit only these authorized product-resource paths, preserving existing contents.
 
 Orchestrator action after implementation and before review: update the README and record the dependency and license inventory and verification evidence. Design-promote owns reconciliation of living product and architecture facts from legacy `design/` documents into current persistent paths, preserving history without conflicting duplicate authorities.
@@ -65,15 +74,18 @@ Orchestrator action at verification: execute isolated required-dependency and av
 
 | Wave | Tasks |
 |---|---|
-| 1 | Task 1 |
-| 2 | Task 2 |
-| 3 | Task 3 |
-| 4 | Task 4 |
-| 5 | Task 5 |
-| 6 | Task 6 |
-| 7 | Task 7 |
+| 2 | Task 8 |
+| 3 | Task 9 |
+| 4 | Task 1 |
+| 5 | Task 2 |
+| 6 | Task 3 |
+| 7 | Task 4 |
+| 8 | Task 5 |
+| 9 | Task 6 |
+| 10 | Task 7 |
 
 - Task 2 depends on Task 1's shared property and keeps net472 buildable. Task 3 switches both projects together; validate prepared test callers against the planned switch before dispatch and resolve any incompatibility without weakening tests. Task 4 is the immediate follow-up for any remaining compile-only test callers; arrange an intermediate compatible contract if the combined build would otherwise fail.
+- Task 1 was already committed in its original wave but remains unticked because the pre-existing analyzer gate failed. Resolve test findings in Task 8 and production findings in Task 9 before revalidating Task 1. The first new wave is 2 because wave 1 was already dispatched.
 - Tasks 5 and 6 are ordered because they both touch dedicated-worker assignment code; Task 7 follows the core changes. Each wave is verified on its combined tree; the developer's required build and lint must pass before its Task completes.
 
 ## Decision coverage
@@ -84,6 +96,7 @@ Orchestrator action at verification: execute isolated required-dependency and av
 | Include issues #21, #14, #11 and #10 | AC-7–AC-10; Tasks 5–7 |
 | Awake check is opt-in and runs at the normal update cadence | AC-8; Task 5 |
 | Use existing game controls and test in game without an HTML mockup | AC-6–AC-8; Task 5 and orchestrator verification |
+| Resolve all existing analyzer warnings instead of waiving the quality gate | AC-11; Tasks 8–9 |
 
 ## Out of scope
 

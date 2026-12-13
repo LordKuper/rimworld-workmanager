@@ -39,3 +39,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 <!-- entries appended below this line -->
 
 - 2026-12-13 — plan.md accepted by user; proceed to implementation using the recorded isolated baseline and migration spike.
+- 2026-12-13 — route Task 1: escalated, dispatch HEAD 576196399a66e41111ac8e0d99dd35943691df9f; risk change: broad-reasoning.
+- 2026-12-13 — Task 1 committed b186d01 but returned FAILED: builds green, `dotnet format` reports a project-reference metadata warning, and ReSharper reported 446 warnings on both baseline and task with no differences. The diagnostic also occurs in the real worktree. A scratch 1.7 migration with SDK MSBuild selected produced 391 warning-level findings and one compiler warning in a test. Advisor recommends an explicit user decision on any quality-gate exception; Task 1 remains unticked.
+- 2026-12-13 — scope amendment approved by user: resolve all existing analyzer warnings rather than waiving the quality gate. AC-11 added, covered by Task 8 (wave 2, tests) and Task 9 (wave 3, production); Task 1 is revalidated in wave 4 before the remaining planned work. AC-11 review iterations 0, fix rounds 0; audit remains enabled.
