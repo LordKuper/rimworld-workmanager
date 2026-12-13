@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using HarmonyLib;
 using LordKuper.Common;
+using LordKuper.Common.UI;
 using LordKuper.WorkManager.Cache;
 using LordKuper.WorkManager.Compatibility;
 using LordKuper.WorkManager.Helpers;
@@ -349,6 +352,72 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
 
         _rule.AssignEveryonePriority.Should().Be(expected);
     }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void FirstSettingsInitialization_PreservesPriorityUnderLiveBackendLimit(bool enterGame)
+    {
+        SetAssignEveryoneRule(PriorityMasterLimit);
+        _settings.DedicatedWorkerPriority = PriorityMasterLimit;
+        var currentLimit = new PriorityLimit { Value = RaisedBackendLimit };
+        _settings.SetWorkPriorityLimitProvider(() => currentLimit.Value, WorkTabLimit);
+        var originalGame = Current.Game;
+
+        try
+        {
+            if (enterGame)
+            {
+                Current.Game = (Game)RuntimeHelpers.GetUninitializedObject(typeof(Game));
+                _game.LoadedGame();
+                _game.AssignEveryoneWorkTypes[_workType].Should().Be(PriorityMasterLimit);
+            }
+            else
+            {
+                OpenSettingsWithoutDrawing();
+            }
+
+            _settings.MaxWorkTypePriority.Should().Be(RaisedBackendLimit);
+            _settings.DedicatedWorkerPriority.Should().Be(PriorityMasterLimit);
+            _rule.AssignEveryonePriority.Should().Be(PriorityMasterLimit);
+
+            currentLimit.Value = WorkTabLimit;
+            OpenSettingsWithoutDrawing();
+
+            _settings.MaxWorkTypePriority.Should().Be(WorkTabLimit);
+            _settings.DedicatedWorkerPriority.Should().Be(WorkTabLimit);
+            _rule.AssignEveryonePriority.Should().Be(WorkTabLimit);
+            if (enterGame) _game.AssignEveryoneWorkTypes[_workType].Should().Be(WorkTabLimit);
+        }
+        finally
+        {
+            RequiredTestValue.Get(typeof(Current).GetProperty(nameof(Current.Game))).SetValue(null, originalGame);
+        }
+    }
+
+    private void OpenSettingsWithoutDrawing()
+    {
+        var target = RequiredTestValue.Get(typeof(Tabs).GetMethod(nameof(Tabs.DoTabs)));
+        var hook = RequiredTestValue.Get(typeof(WorkPriorityUpdaterTests).GetMethod(nameof(StopBeforeDraw),
+            BindingFlags.Static | BindingFlags.NonPublic));
+        var harmony = new Harmony("workmanager.tests.settings-initialization");
+        try
+        {
+            _ = harmony.Patch(target, prefix: new HarmonyMethod(hook));
+            Action open = () => _settings.DoWindowContents(default);
+            open.Should().ThrowExactly<DrawBoundaryReachedException>();
+        }
+        finally
+        {
+            harmony.Unpatch(target, hook);
+        }
+    }
+
+    private static void StopBeforeDraw()
+    {
+        throw new DrawBoundaryReachedException();
+    }
+
+    private sealed class DrawBoundaryReachedException : Exception;
 
     [TestCase(PriorityMasterLimit, WorkTabLimit)]
     [TestCase(0, 0)]
