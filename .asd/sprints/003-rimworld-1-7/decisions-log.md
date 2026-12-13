@@ -86,3 +86,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — Review-fix #5 follow-up: a cold InspectCode cache with SolutionPersonal disabled reported 382 warnings (156 production, 226 tests), whereas the prior warm-cache run reported none. Retain the shared pessimistic analysis and fix the findings; enforce an isolated fresh cache so the gate cannot reuse the stale result. The agent's OutDir fix `a6d4f1a` preserves packaged output.
 
 - 2026-12-13 — route review-fix cold analysis test findings: standard, dispatch HEAD d48bb4e50a0176a64c2de1ff0bd25c1279ec82d3.
+
+- 2026-12-13 — After production null-safety corrections, isolated startup passed again on RimWorld 1.7.5028 with every available optional package and required dependencies together. Candidate Release SHA-256 `B3A7C9BBC94EEB93781B8C00B8FAEF9D87296BE27ED1A99C58E602AA4D6868B9`; log `.asd/tmp/003-game-profile-fix/final-stdout.log` records dependency identities, initialization and no error-level entries. This was startup only; the earlier Work Tab interaction used candidate `152A...`.
