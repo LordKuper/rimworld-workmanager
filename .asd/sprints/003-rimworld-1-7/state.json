@@ -1,7 +1,7 @@
 {
   "sprint_id": "003-rimworld-1-7",
   "branch": "sprint/003-rimworld-1-7",
-  "phase": "impl-review",
+  "phase": "impl",
   "workflow": "lite",
   "documents": {
     "audit": true,
@@ -149,6 +149,13 @@
       "reason": "risk:cross-domain",
       "raise_effort": false,
       "resolved_model": "gpt-6.2-sol"
+    },
+    "review-fix wave-1/iter-04": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:cross-domain",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
     }
   },
   "skipped_phases": [],
@@ -162,7 +169,7 @@
       "wave": 1,
       "waves": [
         {
-          "iteration": 3,
+          "iteration": 4,
           "verdicts": {
             "iter-01": {
               "combined": "CONCERNS"
@@ -172,12 +179,16 @@
             },
             "iter-03": {
               "combined": "CONCERNS"
+            },
+            "iter-04": {
+              "combined": "CONCERNS"
             }
           },
           "iteration_heads": {
             "iter-01": "f4f998c876202f2ad6393eccbeb27b6d7b7548cf",
             "iter-02": "90d82bee7164b49e0b2f3791096f7e85f6366c4e",
-            "iter-03": "b880b36a774e6a3d2a8687ab3cffdec3d805350e"
+            "iter-03": "b880b36a774e6a3d2a8687ab3cffdec3d805350e",
+            "iter-04": "fa704ea9efa07980a950d88508f5df3c561d7561"
           },
           "latched": {}
         }
@@ -186,7 +197,7 @@
   },
   "created_at": "2026-12-12T20:34:44Z",
   "updated_at": "2026-12-12T21:05:05Z",
-  "review_fixes_pending": null,
+  "review_fixes_pending": "wave-1/iter-04",
   "test_defects_pending": null,
   "pr": null,
   "archived_at": null

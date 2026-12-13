@@ -117,3 +117,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 
 - 2026-12-13 — impl fix for wave-1/iter-03: dynamic backend limits refresh before use; six regression cases passed, Release and format green, cold InspectCode clean. Advance to impl-test entry 4.
 - 2026-12-13 — impl-test: impacted set green (185 passed), 0 added/0 removed tests
+
+- 2026-12-13 — impl-review wave-1/iter-04: CONCERNS, one high finding routed to impl review-fix. Settings initialization can clamp a saved valid priority using the stale provider limit.
+- 2026-12-13 — route review-fix wave-1/iter-04: escalated, dispatch HEAD fa704ea; risk change: cross-domain.
