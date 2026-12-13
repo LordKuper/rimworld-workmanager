@@ -13,6 +13,7 @@ responsibility:
 
 ## API surface used in project
 - Common supplies shared game helpers, UI controls and filtering; each helper operates on its supplied game or UI objects and may mutate those objects where its API specifies.
+- `LordKuper.Common.UI.Tabs.DoTabs(Rect container, List<TabRecord> tabs)` draws the supplied tabs using `TabDrawer` and returns the contracted active-tab rectangle. The settings initialization fixture intercepts this call before drawing and removes its Harmony patch in `finally`; this fixture does not test rendering.
 
 ## Version-specific notes
 - The sibling repository has a 1.7 assembly and the 1.7 update PR is merged. Match the build reference to the actual loaded mod assembly.
