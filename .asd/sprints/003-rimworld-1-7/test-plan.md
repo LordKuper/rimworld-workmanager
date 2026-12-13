@@ -38,15 +38,17 @@ responsibility:
 
 - Command: `dotnet test Source/WorkManager.slnx`
 - Scope: full
-- Scope evidence: The review fix removes the unused legacy runner path and updates assertion nullability shared across fixtures. The remaining .NET 10 project ran without a filter from an archive of the checked commit so Debug output was isolated from the shipped assembly.
-- Result: pass — exit 0, 165 passed, 0 failed, 0 skipped.
+- Scope evidence: Removing the legacy resolver and changing the shared assertion analysis affect all fixtures. The safety valve selects a full suite after the single provider case was added. The archived checkout isolates Debug output from the shipped assembly.
+- Result: pass — exit 0, 166 passed, 0 failed, 0 skipped.
 - Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` and `dotnet build Source/WorkManager.slnx -c Release` exited 0 in the same source copy. The build reported 0 warnings and 0 errors.
 - ReSharper InspectCode: pass — `powershell -NoProfile -File scripts\run-resharper.ps1 -Command inspectcode` exited 0 with a fresh cache, shared settings, and SDK MSBuild 18.9 (.NET SDK 10.0.405). SARIF contained 0 warnings, 0 errors and 8 notes.
 - Artifact preservation: the Release files archived from the checked commit retained their SHA-256 values after cold InspectCode. DLL: `B3A7C9BBC94EEB93781B8C00B8FAEF9D87296BE27ED1A99C58E602AA4D6868B9`; XML: `00C50BBD5C2D96631E5F26F8B54EE275F2B48034B372ED9E5FEC42C59B4D432B`.
 - ReSharper seeded violation: in scratch, removed the explicit guards for `lower.Pawn.jobs.curDriver` in `AwakeDedication_UsesCurrentStateOnEachAssignment`. The same configured command exited 1 with two `PossibleNullReferenceException` warnings on that access while the FluentAssertions return annotations were active. The source change was restored. The earlier capture-warning seed also exited 1 with `AccessToModifiedClosure`.
 - Regression rerun: the five skill-waiver cases added during review still failed against the two scratch variants recorded above.
-- HEAD: 1c6f2276577f5656670ea083ee457415ff3561a5
-- Line delta: test project +566/−145 (net +421), measured with `git diff --numstat f579e13...1c6f227 -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
+- HEAD: b00379fa5baccee4f205488447a518869cab298c
+- Test project line delta: +569/−145 (net +424), measured with `git diff --numstat f579e13...b00379f -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
+- Pre-strategy, entry 2: `dotnet test Source/WorkManager.slnx` at `72815bc11d4b82799066825e3d6f1c138f222bcd` exited 0 with 165 passed, 0 failed, 0 skipped. The shared .NET 10 runner and assertion contracts put every existing fixture in the impacted set.
+- Defect triage: the checks found no new code defect or acceptance deviation.
 
 Pre-strategy evidence at `5a6462754d9067ecca198154a2c5495dc77856b2`:
 
