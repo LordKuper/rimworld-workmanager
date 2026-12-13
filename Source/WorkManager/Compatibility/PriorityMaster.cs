@@ -43,7 +43,8 @@ internal static class PriorityMaster
 #endif
         try
         {
-            if (!CanUsePriorityMasterLimit(WorkTab.WorkTabActive, WorkTab.SetPriority?.Method)) return;
+            var workTabAssembly = WorkTab.SetPriority?.Method.DeclaringType?.Assembly;
+            if (!CanUsePriorityMasterLimit(WorkTab.WorkTabActive, workTabAssembly)) return;
             var modType = AccessTools.TypeByName("PriorityMod.Core.PriorityMaster") ??
                           throw new InvalidOperationException(
                               "Could not find 'PriorityMod.Core.PriorityMaster' type.");
@@ -65,10 +66,10 @@ internal static class PriorityMaster
 #endif
     }
 
-    private static bool CanUsePriorityMasterLimit(bool workTabActive, MethodInfo? workTabSetPriority)
+    private static bool CanUsePriorityMasterLimit(bool workTabActive, Assembly? workTabAssembly)
     {
         if (!workTabActive) return true;
-        var tracker = workTabSetPriority?.DeclaringType?.Assembly.GetType("WorkTab.PriorityTracker");
+        var tracker = workTabAssembly?.GetType("WorkTab.PriorityTracker");
         if (tracker == null) return false;
         var target = AccessTools.Method(tracker, "SetPriority",
             [typeof(WorkGiverDef), typeof(int), typeof(int), typeof(bool)]);
