@@ -14,6 +14,7 @@ responsibility:
 ## API surface used in project
 - `jb cleanupcode <solution>` applies a cleanup profile to the specified solution and can modify source files; absent a profile it uses the full cleanup profile.
 - `jb inspectcode <solution> -o=<path> --build` inspects the specified solution and writes the report at the specified path. Help on the locally installed tool identifies SARIF as the default output format.
+- `--properties:OutDir=<absolute-directory>` passes a global MSBuild output directory to the inspection build. The build writes assemblies there instead of the packaged release directory; without the property the project output path is used. See https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-properties.
 - InspectCode's SARIF results are post-processed by the configured PowerShell wrapper. `Get-Content -Raw` reads the named report, `ConvertFrom-Json` parses it, and filtering `runs[].results[].level` for `warning` or `error` gates the command's exit status. These operations read the report and do not modify source files. Sources: https://www.jetbrains.com/help/resharper/InspectCode.html and https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-json.
 
 ## Version-specific notes
