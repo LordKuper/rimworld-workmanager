@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using LordKuper.Common;
@@ -317,7 +318,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     [TestCase(false)]
     public void Combine_MainInherit_TakesFallbackState(bool fallbackState)
     {
-        var (main, fallback) = CreateCombinablePair();
+        (var main, var fallback) = CreateCombinablePair();
         fallback.FilterNeeds = fallbackState;
 
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
@@ -328,7 +329,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     [Test]
     public void Combine_MainInherit_TakesFallbackEntries()
     {
-        var (main, fallback) = CreateCombinablePair();
+        (var main, var fallback) = CreateCombinablePair();
         var hunger = new NeedLimit("Hunger") { Limit = new FloatRange(0.5f, 1f) };
         var rest = new NeedLimit("Rest") { Limit = new FloatRange(0.2f, 1f) };
         main.NeedLimits = [new NeedLimit("Beauty") { Limit = new FloatRange(0.9f, 1f) }];
@@ -343,7 +344,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     [Test]
     public void Combine_MainInherit_CopiesFallbackList()
     {
-        var (main, fallback) = CreateCombinablePair();
+        (var main, var fallback) = CreateCombinablePair();
         fallback.FilterNeeds = true;
         fallback.NeedLimits = [new NeedLimit("Hunger")];
 
@@ -357,7 +358,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     [Test]
     public void Combine_MainInheritFallbackListNull_EmptyEntries()
     {
-        var (main, fallback) = CreateCombinablePair();
+        (var main, var fallback) = CreateCombinablePair();
         fallback.NeedLimits = null;
 
         var combined = WorkTypeAssignmentRule.Combine(main, fallback);
@@ -368,7 +369,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     [Test]
     public void Combine_MainOff_IgnoresFallback()
     {
-        var (main, fallback) = CreateCombinablePair();
+        (var main, var fallback) = CreateCombinablePair();
         main.FilterNeeds = false;
         fallback.FilterNeeds = true;
         fallback.NeedLimits = [new NeedLimit("Hunger") { Limit = new FloatRange(0.5f, 1f) }];
@@ -382,7 +383,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     [Test]
     public void Combine_MainOn_UsesMainEntriesOnly()
     {
-        var (main, fallback) = CreateCombinablePair();
+        (var main, var fallback) = CreateCombinablePair();
         var hunger = new NeedLimit("Hunger") { Limit = new FloatRange(0.3f, 1f) };
         main.FilterNeeds = true;
         main.NeedLimits = [hunger];
@@ -399,7 +400,7 @@ public class NeedsFilterTests : StateIsolationTestBase
     [Test]
     public void Combine_MainOnWithNoEntries_DoesNotInheritFallbackEntries()
     {
-        var (main, fallback) = CreateCombinablePair();
+        (var main, var fallback) = CreateCombinablePair();
         main.FilterNeeds = true;
         fallback.FilterNeeds = true;
         fallback.NeedLimits = [new NeedLimit("Hunger") { Limit = new FloatRange(0.5f, 1f) }];
@@ -602,11 +603,12 @@ public class NeedsFilterTests : StateIsolationTestBase
     {
         var rest = RegisterNeed("Rest");
         var limits = new List<NeedLimit> { new(rest) { Limit = new FloatRange(0.5f, 1f) } };
-        var level = 0.2f;
+        var levels = new Dictionary<NeedDef, float> { [rest] = 0.2f };
+        Func<NeedDef, float?> getLevel = need => levels[need];
 
-        var firstVerdict = WorkTypeAssignmentRule.IsNeedBlocked(true, limits, _ => level);
-        level = 0.8f;
-        var secondVerdict = WorkTypeAssignmentRule.IsNeedBlocked(true, limits, _ => level);
+        var firstVerdict = WorkTypeAssignmentRule.IsNeedBlocked(true, limits, getLevel);
+        levels[rest] = 0.8f;
+        var secondVerdict = WorkTypeAssignmentRule.IsNeedBlocked(true, limits, getLevel);
 
         firstVerdict.Should().BeTrue();
         secondVerdict.Should().BeFalse();

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using LordKuper.WorkManager.Helpers;
 
 namespace LordKuper.WorkManager.Tests;
