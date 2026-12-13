@@ -1,3 +1,4 @@
+#if NETFRAMEWORK
 using System;
 using System.IO;
 using System.Reflection;
@@ -53,3 +54,4 @@ public class RimWorldAssemblyResolverFixture
         };
     }
 }
+#endif
