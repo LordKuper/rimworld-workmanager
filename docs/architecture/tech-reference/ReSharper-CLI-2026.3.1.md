@@ -14,6 +14,7 @@ responsibility:
 ## API surface used in project
 - `jb cleanupcode <solution>` applies a cleanup profile to the specified solution and can modify source files; absent a profile it uses the full cleanup profile.
 - `jb inspectcode <solution> -o=<path> --build` inspects the specified solution and writes the report at the specified path. Help on the locally installed tool identifies SARIF as the default output format.
+- InspectCode's SARIF results are post-processed by the configured PowerShell wrapper. `Get-Content -Raw` reads the named report, `ConvertFrom-Json` parses it, and filtering `runs[].results[].level` for `warning` or `error` gates the command's exit status. These operations read the report and do not modify source files. Sources: https://www.jetbrains.com/help/resharper/InspectCode.html and https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-json.
 
 ## Version-specific notes
 - The installed tool identifies itself as 2026.3.1; the package targets .NET 10.
@@ -22,7 +23,7 @@ responsibility:
 - Verify solution and analyzer compatibility following the target-framework change.
 
 ## Project conventions
-- Follow configured cleanup and inspection commands and inspect reported warning and error severities.
+- Follow configured cleanup and inspection commands; inspection must return a nonzero exit for reported warning or error severities.
 
 ## Known issues and workarounds
 - Cleanup modifies files: protect shipped versioned output and inspect the resulting diff.
