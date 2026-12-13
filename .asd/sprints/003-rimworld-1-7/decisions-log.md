@@ -127,3 +127,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — impl-review DoD met: wave-1/iter-05 combined APPROVE; full suite 187/187 and lint/build reused from e1e584b, with no executable, test or stub changes since that run. Preserve final release DLL BDE46394487E06D04FAD6F6E6D50143D833D42E7FA213F3FDFB0A9147498A48C. Advance to design-promote.
 
 - 2026-12-13 — design-promote: migrated the project concept and requirements into docs/product, reconciling superseded fallback behavior; wrote current stack and historical ADR links to docs/architecture/stack.html. Preserved historical source documents and 1.6 references. No new subsystem or mockup publication. Prepared, bound and checked shared HTML assets; local links resolve.
+
+- 2026-12-13 — cleanup checkpoint 24bae5e6e19dcca7d27685f91efa1db307135de1
+- 2026-12-13 — cleanup: removed none; reverted none; verified n/a: no removals. Scanned changed production code and scripts for debugging output, scratch paths, unfinished markers and obsolete residue; no verified removable candidate.

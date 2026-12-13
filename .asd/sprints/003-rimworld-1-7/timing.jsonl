@@ -302,3 +302,4 @@
 {"op":"open","id":"design-promote#1","kind":"phase","parent":null,"start":"2026-12-13T06:42:49.861Z","attrs":{}}
 {"op":"close","id":"design-promote#1","kind":"phase","parent":null,"start":"2026-12-13T06:42:49.861Z","end":"2026-12-13T06:43:11.402Z","outcome":"done","attrs":{}}
 {"op":"open","id":"cleanup#1","kind":"phase","parent":null,"start":"2026-12-13T06:43:16.933Z","attrs":{}}
+{"op":"close","id":"cleanup#1","kind":"phase","parent":null,"start":"2026-12-13T06:43:16.933Z","end":"2026-12-13T06:43:31.057Z","outcome":"done","attrs":{}}

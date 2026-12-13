@@ -1,7 +1,7 @@
 {
   "sprint_id": "003-rimworld-1-7",
   "branch": "sprint/003-rimworld-1-7",
-  "phase": "cleanup",
+  "phase": "retro",
   "workflow": "lite",
   "documents": {
     "audit": true,
