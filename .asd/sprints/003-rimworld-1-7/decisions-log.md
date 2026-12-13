@@ -94,3 +94,4 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — impl fix for wave-1/iter-01: findings resolved. Orchestrator build and lint exited 0 with no build warnings; cold-cache inspection and artifact preservation verified by tester in 583107b. Packaged candidate B3A7C9BB is the identical isolated startup artifact.
 
 - 2026-12-13 — route impl-test entry 2: standard, dispatch HEAD 2d3166c46bceb377d57ae8d6b3b0246337d401a1.
+- 2026-12-13 — impl-test: impacted set green (166 passed), 1 added/0 removed tests
