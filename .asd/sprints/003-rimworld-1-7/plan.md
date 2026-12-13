@@ -49,7 +49,7 @@ Material risk: change: broad-reasoning
 
 ### Task 6: Investigate unassigned pawns
 Material risk: change: broad-reasoning
-- [ ] For AC-9, investigate the original report with available evidence and reproduce the unmanaged-candidate slot hypothesis in both dedicated modes. Fix confirmed WorkManager defects without attributing the original incident to an unverified cause; preserve legitimate manual coverage.
+- [x] For AC-9, investigate the original report with available evidence and reproduce the unmanaged-candidate slot hypothesis in both dedicated modes. Fix confirmed WorkManager defects without attributing the original incident to an unverified cause; preserve legitimate manual coverage.
 
 ### Task 7: Integrate Schedule Everything
 Material risk: change: cross-domain
