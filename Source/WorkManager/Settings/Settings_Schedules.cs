@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using LordKuper.WorkManager.Compatibility;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -287,13 +288,21 @@ public partial class Settings
 
     private static void DoTimeAssignmentSelector(Rect rect)
     {
-        var defCount = DefDatabase<TimeAssignmentDef>.AllDefsListForReading.Count;
+        var allAssignments = DefDatabase<TimeAssignmentDef>.AllDefsListForReading;
+        var assignments = ScheduleEverything.GetVisibleAssignments(allAssignments);
+        var defCount = assignments.Count;
+        if (defCount == 0) return;
+        var selected = TimeAssignmentSelector.selectedAssignment;
+        if (defCount < allAssignments.Count && !assignments.Contains(selected) &&
+            allAssignments.Contains(selected))
+            TimeAssignmentSelector.selectedAssignment = TimeAssignmentDefOf.Work;
+
         var buttonWidth = rect.width / defCount;
         var selectorRect = rect;
         selectorRect.xMax = selectorRect.x + buttonWidth;
         for (var i = 0; i < defCount; i++)
         {
-            var def = DefDatabase<TimeAssignmentDef>.AllDefsListForReading[i];
+            var def = assignments[i];
             var buttonRect = selectorRect.ContractedBy(2f);
             GUI.DrawTexture(buttonRect, def.ColorTexture);
             if (Widgets.ButtonInvisible(buttonRect))
