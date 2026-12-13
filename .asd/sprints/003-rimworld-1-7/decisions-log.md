@@ -112,3 +112,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — impl-review wave-1/iter-03: CONCERNS, route finding 1 to impl review-fix. Re-read the active backend priority limit after a runtime change.
 
 - 2026-12-13 — route review-fix wave-1/iter-03: escalated, dispatch HEAD 057fb147f56d7f6c5ef9f83a2ea271fc48310db3; risk change: cross-domain.
+
+- 2026-12-13 — route review-fix tester wave-1/iter-03: standard, dispatch HEAD 71f6a28b8154b03f733005600def38a11120a988.
