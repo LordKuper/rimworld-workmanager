@@ -1,7 +1,7 @@
 {
   "sprint_id": "003-rimworld-1-7",
   "branch": "sprint/003-rimworld-1-7",
-  "phase": "impl",
+  "phase": "impl-test",
   "workflow": "lite",
   "documents": {
     "audit": true,
@@ -164,7 +164,7 @@
   },
   "created_at": "2026-12-12T20:34:44Z",
   "updated_at": "2026-12-12T21:05:05Z",
-  "review_fixes_pending": "wave-1/iter-01",
+  "review_fixes_pending": null,
   "test_defects_pending": null,
   "pr": null,
   "archived_at": null
