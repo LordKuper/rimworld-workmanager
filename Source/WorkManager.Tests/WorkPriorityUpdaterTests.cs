@@ -402,7 +402,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         var harmony = new Harmony("workmanager.tests.settings-initialization");
         try
         {
-            _ = harmony.Patch(target, prefix: new HarmonyMethod(hook));
+            _ = harmony.Patch(target, new HarmonyMethod(hook));
             Action open = () => _settings.DoWindowContents(default);
             open.Should().ThrowExactly<DrawBoundaryReachedException>();
         }
