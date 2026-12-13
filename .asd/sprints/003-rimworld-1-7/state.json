@@ -135,6 +135,13 @@
       "reason": "risk:broad-reasoning",
       "raise_effort": false,
       "resolved_model": "gpt-6.2-sol"
+    },
+    "review-fix wave-1/iter-02": {
+      "execution": "agent",
+      "tier": "escalated",
+      "reason": "risk:cross-domain",
+      "raise_effort": false,
+      "resolved_model": "gpt-6.2-sol"
     }
   },
   "skipped_phases": [],
