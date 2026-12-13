@@ -63,8 +63,7 @@ public partial class Settings : ModSettings
     /// <param name="rect">The rectangle area to draw the window contents.</param>
     internal void DoWindowContents(Rect rect)
     {
-        Initialize();
-        if (RefreshWorkPriorityLimit() && WorkManagerGameComponent.IsInitialized)
+        if (Initialize() && WorkManagerGameComponent.IsInitialized)
             WorkManagerGameComponent.Instance!.UpdateSettingsCache();
         var activeTabRect = Tabs.DoTabs(rect, _tabs);
         DoTab(activeTabRect, _currentTab);
@@ -83,15 +82,18 @@ public partial class Settings : ModSettings
     }
 
     /// <summary>
-    ///     Initializes the settings if not already initialized.
+    ///     Initializes settings using the active priority limit or refreshes the limit for initialized settings.
     /// </summary>
-    internal void Initialize()
+    /// <returns>Whether cached assignment rules need to be rebuilt.</returns>
+    internal bool Initialize()
     {
-        if (_isInitialized) return;
+        if (_isInitialized) return RefreshWorkPriorityLimit();
+        var priorityLimitChanged = UpdateWorkPriorityLimit();
         _isInitialized = true;
         InitializeTabs();
         InitializeSchedules();
         Validate();
+        return priorityLimitChanged;
     }
 
     /// <summary>

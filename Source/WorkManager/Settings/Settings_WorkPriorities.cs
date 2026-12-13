@@ -308,11 +308,17 @@ public partial class Settings
     /// <returns>Whether cached assignment rules need to be rebuilt.</returns>
     internal bool RefreshWorkPriorityLimit()
     {
+        if (!UpdateWorkPriorityLimit()) return false;
+        ValidateWorkPriorities();
+        ValidateWorkTypes();
+        return true;
+    }
+
+    private bool UpdateWorkPriorityLimit()
+    {
         if (_readWorkPriorityLimit?.Invoke() is not { } limit || limit <= 0 || limit == MaxWorkTypePriority)
             return false;
         MaxWorkTypePriority = limit;
-        ValidateWorkPriorities();
-        ValidateWorkTypes();
         return true;
     }
 
