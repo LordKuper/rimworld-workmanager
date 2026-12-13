@@ -25,7 +25,7 @@ Require Debug and Release validation, localization parity and preservation check
 
 ### Task 1: Prepare a safe shared build target
 Material risk: change: broad-reasoning
-- [ ] For AC-1 and AC-2, move the production target framework into `Source/Directory.Build.props` with initial value `net472` and make production consume it. Redirect the interim production output away from `1.6/Assemblies`; verify the solution build and lint with available 1.6 references in an isolated copy. Preserve the existing test project target until Task 2.
+- [x] For AC-1 and AC-2, move the production target framework into `Source/Directory.Build.props` with initial value `net472` and make production consume it. Redirect the interim production output away from `1.6/Assemblies`; verify the solution build and lint with available 1.6 references in an isolated copy. Preserve the existing test project target until Task 2.
 
 ### Task 2: Prepare test project for the target switch
 Material risk: change: cross-domain
@@ -62,7 +62,7 @@ Test-only: Source/WorkManager.Tests/**
 
 ### Task 9: Resolve existing production inspection findings
 Material risk: change: broad-reasoning
-- [ ] For AC-11, investigate and resolve remaining warning-level ReSharper findings in production files after Task 8, preserving behavior and avoiding unjustified suppressions. Diagnose the dotnet format project-reference warning. Run configured build, lint and ReSharper inspection with the verified 1.6 references and reach the project's zero-warning gate.
+- [x] For AC-11, investigate and resolve remaining warning-level ReSharper findings in production files after Task 8, preserving behavior and avoiding unjustified suppressions. Diagnose the dotnet format project-reference warning. Run configured build, lint and ReSharper inspection with the verified 1.6 references and reach the project's zero-warning gate.
 
 Orchestrator action before Task 3: copy versioned resources and localizations to `1.7/` and update `About/About.xml` for 1.7 and dependency ordering. After Task 5 add the new keys to the three 1.7 locales. Validate XML parsing, key coverage and placeholder parity, and compare `1.1/` through `1.6/` with the base commit. Commit only these authorized product-resource paths, preserving existing contents.
 
