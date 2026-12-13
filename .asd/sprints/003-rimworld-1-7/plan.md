@@ -30,7 +30,7 @@ Material risk: change: broad-reasoning
 ### Task 2: Prepare test project for the target switch
 Material risk: change: cross-domain
 Test-only: Source/WorkManager.Tests/**
-- [ ] For AC-2 through AC-4, make the test project inherit the shared target and prepare framework-conditional test dependencies and assembly discovery/resolution for 1.7, while retaining a buildable net472 intermediate. Resolve the demonstrated `IsInitializedTests.cs:62` `SYSLIB0050` warning with a framework-appropriate equivalent; preserve assertions. Select compatible current versions with license evidence. Verify the net472 intermediate and identify any additional test caller requiring preparation before Task 3.
+- [x] For AC-2 through AC-4, make the test project inherit the shared target and prepare framework-conditional test dependencies and assembly discovery/resolution for 1.7, while retaining a buildable net472 intermediate. Resolve the demonstrated `IsInitializedTests.cs:62` `SYSLIB0050` warning with a framework-appropriate equivalent; preserve assertions. Select compatible current versions with license evidence. Verify the net472 intermediate and identify any additional test caller requiring preparation before Task 3.
 
 ### Task 3: Migrate the active build and package
 Material risk: change: cross-domain
