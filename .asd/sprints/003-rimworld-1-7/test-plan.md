@@ -12,17 +12,15 @@ responsibility:
 |---|---|---|
 | 1 | 1a5d140b | full change surface |
 | 2 | 5c1bce82 | delta since entry 1 |
+| 3 | | delta since entry 2 |
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| AC-2, AC-4, AC-11: single .NET 10 test path and cold analysis | Removing the intermediate resolver might break discovery. An incorrect dependency annotation might hide real null warnings. | Full suite, configured lint/build and cold SARIF with a real-null control | keep | Every fixture shares the runner and assertion contracts. The review-fix exit-status control confirms that actual nullable game input still fails inspection. |
-| AC-1, AC-6: package metadata and Work Tab compatibility | The fork can start without WorkManager's patches or hourly integration | Compare metadata, keep the hourly-input fixture and use the accepted isolated game evidence | keep | Startup and priority writes depend on the actual optional mod; reflection doubles would omit that interface. |
-| AC-7, AC-8: assignment-specific waiver | An asleep or unsuitable high-skilled worker suppresses a waiver, or the current sleep state contaminates future assignments | Keep the five fail-first cases added during review | keep | Existing review-fix tests cover both dedicated modes, the future shift and both non-dedicated filters. |
-| AC-4: missing game/API data | Guard placement changes a valid assignment, crashes on absent game state or makes absent arguments silently succeed | Keep the PawnCount boundary case, both suites' original assertions, and the isolated startup/in-game results | keep | PawnCount checks the exact new failure contract; other modes check that null is still accepted. The UI, asset resolution and runtime patches require the actual game. |
-| AC-10: Schedule Everything missing definition name | A provider-owned entry without a name causes the dictionary lookup to throw and disables filtering for the whole selector | Extend the existing provider-boundary matrix | add | Hide only provider entries named and explicitly disabled by its settings. Keep the unnamed entry visible without interrupting filtering of the other entries. The prior matrix covers only named entries. |
-| AC-6: PriorityMaster and Work Tab priority limits | PriorityMaster may advertise values that an unpatched Work Tab converts to zero, including values saved with a different backend | Test compatibility initialization against Harmony's actual patch registry, forwarded priorities and saved-rule validation. Check the installed mods together with different limits. | add | Existing hourly coverage fixtures read manually assigned priorities. They do not select a limit, forward a priority write, or validate a saved rule against the active limit. |
+| AC-6: PriorityMaster limit selection | A Work Tab fork, unpatched legacy backend or unrelated transpiler can be mistaken for an active PriorityMaster patch | Keep the six initialization cases and the isolated mismatch scenario | keep | The matrix uses Harmony's actual patch registry and covers absence, matching owner and method, wrong owner, wrong method and the vanilla path. The game evidence exercises the installed packages with different limits. |
+| AC-6: forwarded and saved work priorities | An old saved priority or calculated write can exceed the current backend's limit and be discarded | Keep the seven priority-write and saved-rule cases | keep | The fixtures check 8 → 4, valid and disabled values, and preserving 8 when the backend supports it. The failure proofs are in the preceding segment. |
+| AC-3, AC-4, AC-11: Harmony test dependency and release integrity | A native patch fixture could leak registration into later tests or add a runtime library to the mod payload | Full suite with shared runner, Release output inspection and cold analysis | keep | The fixture removes its method-specific patch in a finally block. The test runner loads Harmony 3.0.0-rc.11. Production keeps its compile-only reference, and cold inspection must preserve the tested package. |
 
 ## Removed tests
 
@@ -33,25 +31,21 @@ responsibility:
 
 | Test | Gap proof | Regression proof |
 |---|---|---|
-| `Source/WorkManager.Tests/ScheduleEverythingTests.cs:ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments` (extended) | The matrix at `72815bc` covers named provider, unlisted and foreign options only. Removing the null-name guard left the five existing cases green. | Mutation remove the null-name guard before the provider dictionary lookup. `dotnet test Source/WorkManager.slnx --filter FullyQualifiedName~ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments --logger "console;verbosity=normal"` → exit 1 for `ProviderChoices_HideOnlyExplicitlyDisabledProviderAssignments(null,"Mazo.Schedules",True)` with `ArgumentNullException` for `key`. The same run passed the five existing cases; runs: 1. |
-| `Source/WorkManager.Tests/PriorityMasterCompatibilityTests.cs:InitializingPriorityMaster_UsesLimitForActiveBackend` | `git grep -n -E 'PriorityMaster\|MaxWorkTypePriority' da0dc48^ -- Source/WorkManager.Tests` finds no backend-limit selection test. | Pre-fix source from `da0dc48^`: `dotnet test Source/WorkManager.slnx --filter "FullyQualifiedName~PriorityMasterCompatibilityTests\|FullyQualifiedName~ApplyingWorkTabPriority_RespectsBackendLimit\|FullyQualifiedName~ValidatingSavedAssignEveryonePriority_UsesSelectedBackendLimit" --logger "console;verbosity=normal"` → exit 1. `InitializingPriorityMaster_UsesLimitForActiveBackend` failed for the fork without a patch, legacy without a patch, legacy with a different patch owner, and legacy with a different patch method. Vanilla and legacy with the expected registered Harmony patch stayed green; runs: 1. |
-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ApplyingWorkTabPriority_RespectsBackendLimit` | The existing hourly cases supply a Work Tab getter and never invoke its setter. | The same pre-fix run exited 1 for `ApplyingWorkTabPriority_RespectsBackendLimit(8,4)` because the forwarded value was 8. Priorities 0 and 3 passed as controls; runs: 1 (shared). |
-| `Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs:ValidatingSavedAssignEveryonePriority_UsesSelectedBackendLimit` | Existing rule tests check inheritance and merge results. They do not validate saved priorities after selecting a backend. | The same pre-fix run exited 1 for `ValidatingSavedAssignEveryonePriority_UsesSelectedBackendLimit(4,8,4)` because the saved value remained 8. In-range and disabled values passed as controls; runs: 1 (shared). |
 
 ## Suite run
 
-- Command: `dotnet test Source/WorkManager.slnx`
+- Command: `dotnet test Source/WorkManager.slnx --logger "console;verbosity=normal"`
 - Scope: full
-- Scope evidence: The Harmony test runtime changes the test project's shared dependencies. The full suite ran without a filter in an archive of the checked commit so Debug output was isolated from the shipped assembly. Harmony was copied to the test output only.
-- Result: pass — exit 0, 179 passed, 0 failed, 0 skipped.
+- Scope evidence: The Harmony test runtime changes the test project's shared dependencies. The pre-strategy impacted set therefore includes every fixture. The full run from the checked commit's archive is reused for this gate because entry 3 made no test changes. Harmony was copied to the test output only.
+- Result: pass — exit 0, 179 passed, 0 failed, 0 skipped. The runner listed all 13 priority backend cases as passing.
 - Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` and `dotnet build Source/WorkManager.slnx -c Release` exited 0 in the same source copy. The build reported 0 warnings and 0 errors.
 - ReSharper InspectCode: pass — `powershell -NoProfile -File scripts\run-resharper.ps1 -Command inspectcode` exited 0 with a fresh cache, shared settings, and SDK MSBuild 18.9 (.NET SDK 10.0.405). SARIF contained 0 warnings, 0 errors and 14 notes.
-- Artifact preservation: the isolated Release DLL and XML had identical SHA-256 values before and after cold InspectCode. The shared packaged DLL hash was unchanged during the run.
+- Artifact preservation: the checked commit's exact packaged DLL and XML retained their SHA-256 values after cold InspectCode. DLL: `8DC958F31CAABACFDFA0857156020222DF4F7264D2E3D027DF3634455994C254`; XML: `269EC942810A1B530C52F9FA86B62C37AF0C523A2DBAEA7E769933FE70F3A51E`. The workspace's packaged DLL hash also remained unchanged.
 - Actual priority backends: RimWorld 1.7.5028, candidate DLL SHA-256 `8DC958F31CAABACFDFA0857156020222DF4F7264D2E3D027DF3634455994C254`, all available optional mods active. Work Tab had a limit of 4 and PriorityMaster a limit of 9. Work Manager's dedicated and idle settings stopped at 4. In the loaded colony, setting Unay's Cook priority manually from 4 to 3 and selecting Update automatic work assignments restored 4. The isolated log `.asd/tmp/003-game-profile-conflict/final.log` contained no ERROR. Loading the copied save with added mods produced missing think-node warnings.
 - ReSharper seeded violation: in scratch, removed the explicit guards for `lower.Pawn.jobs.curDriver` in `AwakeDedication_UsesCurrentStateOnEachAssignment`. The same configured command exited 1 with two `PossibleNullReferenceException` warnings on that access while the FluentAssertions return annotations were active. The source change was restored. The earlier capture-warning seed also exited 1 with `AccessToModifiedClosure`.
 - Regression rerun: the five skill-waiver cases added during review still failed against the two scratch variants recorded above.
-- HEAD: 33360776b907688f3b526e4b300e0a487213b9ff
-- Test project line delta: +777/−145 (net +632), measured with `git diff --numstat f579e13...3336077 -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
+- HEAD: 8f3f8989a4a35ab5efe9aeaea7aa71acec506e3a
+- Test project line delta: +777/−145 (net +632), measured with `git diff --numstat f579e13...8f3f898 -- Source/WorkManager.Tests`. The default classifier excludes this repository's `Source/WorkManager.Tests` path and reports zero test lines.
 - Pre-strategy, entry 2: `dotnet test Source/WorkManager.slnx` at `72815bc11d4b82799066825e3d6f1c138f222bcd` exited 0 with 165 passed, 0 failed, 0 skipped. The shared .NET 10 runner and assertion contracts put every existing fixture in the impacted set.
 - Defect triage: the checks found no new code defect or acceptance deviation.
 
