@@ -123,3 +123,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 
 - 2026-12-13 — impl fix for wave-1/iter-04: read live priority limits before validation; UI and game-entry regression proofs and 187 tests pass. Release, format and cold InspectCode clean; final DLL BDE46394487E06D04FAD6F6E6D50143D833D42E7FA213F3FDFB0A9147498A48C initialized in isolated 1.7.5028 with available optional mods. Steam Fossilize independently logged a shader-cache ApplicationInfoFilter error. Advance to impl-test entry 5.
 - 2026-12-13 — impl-test: impacted set green (187 passed), 0 added/0 removed tests
+
+- 2026-12-13 — impl-review DoD met: wave-1/iter-05 combined APPROVE; full suite 187/187 and lint/build reused from e1e584b, with no executable, test or stub changes since that run. Preserve final release DLL BDE46394487E06D04FAD6F6E6D50143D833D42E7FA213F3FDFB0A9147498A48C. Advance to design-promote.

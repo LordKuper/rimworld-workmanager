@@ -1,7 +1,7 @@
 {
   "sprint_id": "003-rimworld-1-7",
   "branch": "sprint/003-rimworld-1-7",
-  "phase": "impl-review",
+  "phase": "design-promote",
   "workflow": "lite",
   "documents": {
     "audit": true,
@@ -169,7 +169,7 @@
       "wave": 1,
       "waves": [
         {
-          "iteration": 4,
+          "iteration": 5,
           "verdicts": {
             "iter-01": {
               "combined": "CONCERNS"
@@ -182,15 +182,21 @@
             },
             "iter-04": {
               "combined": "CONCERNS"
+            },
+            "iter-05": {
+              "combined": "APPROVE"
             }
           },
           "iteration_heads": {
             "iter-01": "f4f998c876202f2ad6393eccbeb27b6d7b7548cf",
             "iter-02": "90d82bee7164b49e0b2f3791096f7e85f6366c4e",
             "iter-03": "b880b36a774e6a3d2a8687ab3cffdec3d805350e",
-            "iter-04": "fa704ea9efa07980a950d88508f5df3c561d7561"
+            "iter-04": "fa704ea9efa07980a950d88508f5df3c561d7561",
+            "iter-05": "c56d21cbd87505167fee0ee9a882a3dfe9e9268c"
           },
-          "latched": {}
+          "latched": {
+            "combined": 5
+          }
         }
       ]
     }
