@@ -114,3 +114,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — route review-fix wave-1/iter-03: escalated, dispatch HEAD 057fb147f56d7f6c5ef9f83a2ea271fc48310db3; risk change: cross-domain.
 
 - 2026-12-13 — route review-fix tester wave-1/iter-03: standard, dispatch HEAD 71f6a28b8154b03f733005600def38a11120a988.
+
+- 2026-12-13 — impl fix for wave-1/iter-03: dynamic backend limits refresh before use; six regression cases passed, Release and format green, cold InspectCode clean. Advance to impl-test entry 4.
