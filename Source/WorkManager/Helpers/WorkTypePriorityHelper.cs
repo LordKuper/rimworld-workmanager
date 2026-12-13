@@ -1,4 +1,5 @@
-﻿using LordKuper.WorkManager.Compatibility;
+﻿using System;
+using LordKuper.WorkManager.Compatibility;
 using Verse;
 
 namespace LordKuper.WorkManager.Helpers;
@@ -29,6 +30,7 @@ internal static class WorkTypePriorityHelper
     /// <summary>
     ///     Sets the priority of the specified work type for the given pawn.
     ///     Uses WorkTab if it is active; otherwise, sets the priority in the pawn's work settings.
+    ///     Limits the value to the maximum accepted by the active priority backend.
     /// </summary>
     /// <param name="pawn">The pawn whose work priority is being set.</param>
     /// <param name="workType">The work type definition.</param>
@@ -37,6 +39,7 @@ internal static class WorkTypePriorityHelper
     {
         if (pawn.workSettings is not { EverWork: true })
             return;
+        priority = Math.Min(priority, WorkManagerMod.Settings.MaxWorkTypePriority);
         if (WorkTab.WorkTabActive)
         {
             WorkTab.SetPriority!(pawn, workType, priority, null);

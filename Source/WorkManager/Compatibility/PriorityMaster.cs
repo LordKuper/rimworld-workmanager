@@ -1,5 +1,8 @@
 using System;
+using System.Linq;
+using System.Reflection;
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace LordKuper.WorkManager.Compatibility;
@@ -9,6 +12,8 @@ namespace LordKuper.WorkManager.Compatibility;
 /// </summary>
 internal static class PriorityMaster
 {
+    private const string ModId = "Lauriichan.PriorityMaster";
+
     /// <summary>
     ///     Indicates whether the PriorityMaster mod is active.
     /// </summary>
@@ -23,21 +28,22 @@ internal static class PriorityMaster
     ///     Initializes PriorityMaster compatibility by reading the mod's configured maximum work priority.
     /// </summary>
     /// <remarks>
-    ///     PriorityMaster only widens the vanilla priority range; it keeps the vanilla pawn work settings priority
-    ///     API, so no custom get/set delegates are required. Only the maximum priority value needs to be imported.
+    ///     PriorityMaster's maximum applies to vanilla priorities and to Work Tab only if PriorityMaster patched
+    ///     the work giver priority setter used by that Work Tab assembly.
     /// </remarks>
     internal static void Initialize()
     {
         if (_isInitialized) return;
         _isInitialized = true;
         _priorityMasterActive = LoadedModManager.RunningModsListForReading?.Any(m =>
-            "Lauriichan.PriorityMaster".Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
+            ModId.Equals(m?.PackageId, StringComparison.OrdinalIgnoreCase)) == true;
         if (!_priorityMasterActive) return;
 #if DEBUG
         Logger.LogMessage("PriorityMaster detected.");
 #endif
         try
         {
+            if (!CanUsePriorityMasterLimit(WorkTab.WorkTabActive, WorkTab.SetPriority?.Method)) return;
             var modType = AccessTools.TypeByName("PriorityMod.Core.PriorityMaster") ??
                           throw new InvalidOperationException(
                               "Could not find 'PriorityMod.Core.PriorityMaster' type.");
@@ -57,5 +63,17 @@ internal static class PriorityMaster
 #if DEBUG
         Logger.LogMessage($"Max priority is {WorkManagerMod.Settings.MaxWorkTypePriority}.");
 #endif
+    }
+
+    private static bool CanUsePriorityMasterLimit(bool workTabActive, MethodInfo? workTabSetPriority)
+    {
+        if (!workTabActive) return true;
+        var tracker = workTabSetPriority?.DeclaringType?.Assembly.GetType("WorkTab.PriorityTracker");
+        if (tracker == null) return false;
+        var target = AccessTools.Method(tracker, "SetPriority",
+            [typeof(WorkGiverDef), typeof(int), typeof(int), typeof(bool)]);
+        if (target == null) return false;
+        return Harmony.GetPatchInfo(target)?.Transpilers?.Any(patch =>
+            patch is { owner: ModId, PatchMethod.Name: "PriorityRedirectTranspiler" }) == true;
     }
 }

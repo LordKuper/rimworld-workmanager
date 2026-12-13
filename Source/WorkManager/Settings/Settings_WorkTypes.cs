@@ -744,5 +744,9 @@ public partial class Settings
     private void ValidateWorkTypes()
     {
         _workTypeRules ??= [.. WorkTypeAssignmentRule.DefaultRules];
+        foreach (var rule in _workTypeRules)
+        {
+            rule.ClampAssignEveryonePriority(MaxWorkTypePriority);
+        }
     }
 }

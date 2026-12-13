@@ -655,6 +655,11 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
         }
     }
 
+    internal void ClampAssignEveryonePriority(int maxPriority)
+    {
+        AssignEveryonePriority = Mathf.Clamp(AssignEveryonePriority, 0, maxPriority);
+    }
+
     /// <summary>
     ///     Validates and normalizes the rule's settings, ensuring all values are within allowed ranges.
     /// </summary>
@@ -674,8 +679,7 @@ internal class WorkTypeAssignmentRule : DefCache<WorkTypeDef>, IExposable
             AllowedWorkers.AllowedPawnPrimaryWeaponTypes.Count == 0)
             AllowedWorkers.AllowedPawnPrimaryWeaponTypes =
                 [.. defaultRule.AllowedWorkers!.AllowedPawnPrimaryWeaponTypes];
-        AssignEveryonePriority = Mathf.Clamp(AssignEveryonePriority, 0,
-            WorkManagerMod.Settings.MaxWorkTypePriority);
+        ClampAssignEveryonePriority(WorkManagerMod.Settings.MaxWorkTypePriority);
         if (DefName == null)
         {
             AllowedWorkers.TriStateMode = false;
