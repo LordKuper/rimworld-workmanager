@@ -305,3 +305,5 @@
 {"op":"close","id":"cleanup#1","kind":"phase","parent":null,"start":"2026-12-13T06:43:16.933Z","end":"2026-12-13T06:43:31.057Z","outcome":"done","attrs":{}}
 {"op":"open","id":"retro#1","kind":"phase","parent":null,"start":"2026-12-13T06:43:31.314Z","attrs":{}}
 {"op":"close","id":"retro#1","kind":"phase","parent":null,"start":"2026-12-13T06:43:31.314Z","end":"2026-12-13T06:44:39.655Z","outcome":"done","attrs":{}}
+{"op":"open","id":"pr#1","kind":"phase","parent":null,"start":"2026-12-13T06:44:44.970Z","attrs":{}}
+{"op":"close","id":"pr#1","kind":"phase","parent":null,"start":"2026-12-13T06:44:44.970Z","end":"2026-12-13T06:44:54.878Z","outcome":"done","attrs":{}}
