@@ -101,8 +101,10 @@ public class WorkManagerMod : Mod
         Settings.RefreshWorkPriorityLimit();
         base.WriteSettings();
         Settings.Validate();
-        WorkManagerGameComponent.Instance?.UpdateSettingsCache();
-        if (WorkManagerGameComponent.Instance?.PriorityManagementEnabled == true)
+        if (!WorkManagerGameComponent.IsInitialized) return;
+        var component = WorkManagerGameComponent.Instance!;
+        component.UpdateSettingsCache();
+        if (component.PriorityManagementEnabled)
             WorkManagerGameComponent.ForceUpdateAssignments();
         WorkManagerGameComponent.ForceUpdateSchedules();
     }
