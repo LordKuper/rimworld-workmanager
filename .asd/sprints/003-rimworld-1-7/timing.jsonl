@@ -118,3 +118,4 @@
 {"op":"close","id":"wait issue-11-scope","kind":"user-wait","parent":"impl-test#1","start":"2026-12-13T01:17:52.549Z","end":"2026-12-13T04:45:01.972Z","outcome":"done","attrs":{"gate":"issue-11-scope"}}
 {"op":"close","id":"wait manual-verification","kind":"user-wait","parent":"impl-test#1","start":"2026-12-13T01:37:19.434Z","end":"2026-12-13T04:47:13.328Z","outcome":"done","attrs":{"gate":"manual-verification"}}
 {"op":"close","id":"impl-test#1","kind":"phase","parent":null,"start":"2026-12-13T01:11:48.051Z","end":"2026-12-13T04:47:40.419Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-13T04:47:48.105Z","attrs":{}}
