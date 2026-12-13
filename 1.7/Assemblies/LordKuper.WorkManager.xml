@@ -1401,6 +1401,12 @@
             </summary>
             <param name="rect">The rectangle area to draw the content in.</param>
         </member>
+        <member name="M:LordKuper.WorkManager.Settings.RefreshWorkPriorityLimit">
+            <summary>
+                Normalizes configured priorities when the active provider changes its limit.
+            </summary>
+            <returns>Whether cached assignment rules need to be rebuilt.</returns>
+        </member>
         <member name="M:LordKuper.WorkManager.Settings.ExposeWorkPrioritiesData">
             <summary>
                 Exposes (saves/loads) the work priorities settings data using the Scribe system.
