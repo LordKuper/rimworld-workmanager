@@ -40,7 +40,8 @@ internal static class WorkTab
         if (_isInitialized) return;
         _isInitialized = true;
         WorkTabActive = LoadedModManager.RunningModsListForReading.Any(m =>
-            "fluffy.worktab".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase));
+            "fluffy.worktab".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase) ||
+            "mbesh.WorkTab".Equals(m.PackageId, StringComparison.OrdinalIgnoreCase));
         if (!WorkTabActive) return;
 #if DEBUG
         Logger.LogMessage("WorkTab detected.");
