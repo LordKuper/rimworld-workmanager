@@ -13,6 +13,7 @@ responsibility:
 
 ## API surface used in project
 - Harmony patching changes target methods in the running process; targets are explicit patch declarations. Compile against the matching 1.7 runtime and do not bundle it.
+- `Harmony.GetPatchInfo(MethodBase)` reads registered patches for an explicitly supplied method and can return null. The resulting `Patches.Transpilers` collection exposes each `Patch.owner` and `Patch.PatchMethod`; inspecting these does not register or remove a patch. Verified against the installed 1.7 `0Harmony.dll` and https://github.com/pardeike/Harmony/blob/master/Documentation/examples/basics.cs.
 
 ## Version-specific notes
 - Workshop wrapper 3.0.5.0 and 0Harmony assembly version 3.0.0.0 are distinct; verify actual loaded path, hash and informational version against the compile-time reference.

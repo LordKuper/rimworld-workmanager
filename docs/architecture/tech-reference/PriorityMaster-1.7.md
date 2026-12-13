@@ -12,7 +12,7 @@ responsibility:
 - Last verified: 2026-12-13.
 
 ## API surface used in project
-- Package ID `Lauriichan.PriorityMaster`. `PriorityMod.Core.PriorityMaster.settings` and its `GetMaxPriority()` report the maximum for PriorityMaster's priority backend; reading them does not mutate settings. Reflection is conditional on the optional package being loaded.
+- Package ID `Lauriichan.PriorityMaster`. `PriorityMod.Core.PriorityMaster.settings` and its `GetMaxPriority()` report the maximum for PriorityMaster's priority backend. Outside multiplayer the getter can synchronize the UI buffer and the stored maximum; call it only when the optional package is loaded.
 - The inspected `PriorityMod.PatchesV7.Compat.FluffyWorkTabPatches.Apply` recognizes `Fluffy.WorkTab`, `arof.fluffy.worktab`, and `arof.fluffy.worktab.continued`, but not `mbesh.WorkTab`. The inspected Work Tab continuation clamps out-of-range values to zero. Consequently, its separate backend limit must govern writes to that continuation.
 
 ## Version-specific notes
