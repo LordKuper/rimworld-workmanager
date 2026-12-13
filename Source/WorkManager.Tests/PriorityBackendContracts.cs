@@ -16,9 +16,11 @@ namespace PriorityMod.Core
 
         internal sealed class BackendSettings
         {
+            public int MaxPriority { get; set; } = PriorityMasterCompatibilityTests.PriorityMasterLimit;
+
             public int GetMaxPriority()
             {
-                return PriorityMasterCompatibilityTests.PriorityMasterLimit;
+                return MaxPriority;
             }
         }
     }

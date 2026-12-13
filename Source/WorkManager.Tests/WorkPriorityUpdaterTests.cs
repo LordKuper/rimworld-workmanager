@@ -19,6 +19,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     private const int MinimumSkill = 10;
     private const int WorkTabLimit = 4;
     private const int PriorityMasterLimit = 8;
+    private const int RaisedBackendLimit = 9;
     private const int ValidPriority = 3;
     private const BindingFlags InstanceField = BindingFlags.Instance | BindingFlags.NonPublic;
     private static readonly PropertyInfo SettingsProperty = typeof(WorkManagerMod)
@@ -36,6 +37,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     private WorkTypeAssignmentRule _rule = null!;
     private WorkPriorityUpdater _updater = null!;
     private WorkManagerGameComponent _game = null!;
+    private List<WorkTypeDef>? _liveDefinitions;
     private int _pawnId;
 
     [SetUp]
@@ -74,6 +76,8 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     [TearDown]
     public void TearDown()
     {
+        _liveDefinitions?.Remove(_workType);
+        _liveDefinitions = null;
         SettingsProperty.SetValue(null, _originalSettings);
         DefProvider.Current = _originalDefProvider;
         WorkTabCompatibility.GetPriority = _originalWorkTabGetter;
@@ -344,6 +348,85 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         _settings.Validate();
 
         _rule.AssignEveryonePriority.Should().Be(expected);
+    }
+
+    [TestCase(PriorityMasterLimit, WorkTabLimit)]
+    [TestCase(0, 0)]
+    public void UpdatingPriorities_RefreshesBackendLimitAndCachedAssignments(int savedPriority, int expected)
+    {
+        SetAssignEveryoneRule(savedPriority);
+        var currentLimit = new PriorityLimit { Value = RaisedBackendLimit };
+        _settings.SetWorkPriorityLimitProvider(() => currentLimit.Value, currentLimit.Value);
+        _game.UpdateSettingsCache();
+        _game.AssignEveryoneWorkTypes[_workType].Should().Be(savedPriority);
+        var loadedGame = (Game)RuntimeHelpers.GetUninitializedObject(typeof(Game));
+        loadedGame.playSettings = new PlaySettings { useWorkPriorities = true };
+        var originalGame = Current.Game;
+
+        try
+        {
+            Current.Game = loadedGame;
+            currentLimit.Value = WorkTabLimit;
+            _updater.Update();
+
+            _settings.MaxWorkTypePriority.Should().Be(WorkTabLimit);
+            _rule.AssignEveryonePriority.Should().Be(expected);
+            _game.AssignEveryoneWorkTypes[_workType].Should().Be(expected);
+
+            currentLimit.Value = RaisedBackendLimit;
+            _updater.Update();
+
+            _settings.MaxWorkTypePriority.Should().Be(RaisedBackendLimit);
+            _rule.AssignEveryonePriority.Should().Be(expected);
+            _game.AssignEveryoneWorkTypes[_workType].Should().Be(expected);
+        }
+        finally
+        {
+            RequiredTestValue.Get(typeof(Current).GetProperty(nameof(Current.Game))).SetValue(null, originalGame);
+        }
+    }
+
+    [Test]
+    public void RefreshingPriorityLimit_WithoutUsableProvider_KeepsVanillaMaximum()
+    {
+        _settings.RefreshWorkPriorityLimit().Should().BeFalse();
+        _settings.MaxWorkTypePriority.Should().Be(WorkTabLimit);
+
+        _settings.SetWorkPriorityLimitProvider(() => 0, WorkTabLimit);
+
+        _settings.RefreshWorkPriorityLimit().Should().BeFalse();
+        _settings.MaxWorkTypePriority.Should().Be(WorkTabLimit);
+    }
+
+    [Test]
+    public void WritingSettings_WithoutActiveGame_DoesNotRebuildStaleAssignmentCache()
+    {
+        if (Current.Game != null) throw new AssertionException("Expected a game-less test context.");
+        SetAssignEveryoneRule(PriorityMasterLimit);
+        _settings.SetWorkPriorityLimitProvider(() => WorkTabLimit, RaisedBackendLimit);
+        _game.UpdateSettingsCache();
+        var mod = (WorkManagerMod)RuntimeHelpers.GetUninitializedObject(typeof(WorkManagerMod));
+
+        mod.WriteSettings();
+
+        _rule.AssignEveryonePriority.Should().Be(WorkTabLimit);
+        _game.AssignEveryoneWorkTypes[_workType].Should().Be(PriorityMasterLimit);
+    }
+
+    private void SetAssignEveryoneRule(int savedPriority)
+    {
+        _settings.Version = 1;
+        _rule.AssignEveryone = true;
+        _rule.AssignEveryonePriority = savedPriority;
+        RequiredTestValue.Get(typeof(Settings).GetField("_workTypeRules", InstanceField))
+            .SetValue(_settings, new List<WorkTypeAssignmentRule> { WorkTypeAssignmentRule.CreateRule(null), _rule });
+        _liveDefinitions = RequiredTestValue.Get(DefDatabase<WorkTypeDef>.AllDefsListForReading);
+        _liveDefinitions.Add(_workType);
+    }
+
+    private sealed class PriorityLimit
+    {
+        internal int Value { get; set; }
     }
 
     private void AssignDedicated(bool byHour)
