@@ -51,10 +51,14 @@ internal static class PriorityMaster
             var settings = AccessTools.Field(modType, "settings")?.GetValue(null) ??
                            throw new InvalidOperationException(
                                "PriorityMaster settings are not loaded.");
-            var maxPriority = Traverse.Create(settings)?.Method("GetMaxPriority")?.GetValue<int>() ?? 0;
+            var getMaxPriority = AccessTools.Method(settings.GetType(), "GetMaxPriority", Type.EmptyTypes) ??
+                                 throw new InvalidOperationException("Could not find the 'GetMaxPriority' method.");
+            var readMaxPriority = AccessTools.MethodDelegate<Func<int>>(getMaxPriority, settings) ??
+                                  throw new InvalidOperationException("Could not read the PriorityMaster priority limit.");
+            var maxPriority = readMaxPriority();
             if (maxPriority <= 0)
                 throw new InvalidOperationException("Invalid max priority.");
-            WorkManagerMod.Settings.MaxWorkTypePriority = maxPriority;
+            WorkManagerMod.Settings.SetWorkPriorityLimitProvider(readMaxPriority, maxPriority);
         }
         catch (Exception e)
         {

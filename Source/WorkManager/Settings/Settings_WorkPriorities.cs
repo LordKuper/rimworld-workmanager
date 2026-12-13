@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using LordKuper.Common;
 using LordKuper.Common.Compatibility;
 using LordKuper.Common.Helpers;
@@ -161,6 +162,7 @@ public partial class Settings
 
     /// <summary>Cached height of the work priorities content for UI layout.</summary>
     private float _workPrioritiesContentHeight;
+    private Func<int>? _readWorkPriorityLimit;
 
     /// <summary>
     ///     Gets the default dictionary of passion priorities, depending on mod compatibility.
@@ -294,6 +296,26 @@ public partial class Settings
         if (Event.current?.type == EventType.Layout) _workPrioritiesContentHeight = y;
     }
 
+    internal void SetWorkPriorityLimitProvider(Func<int> readLimit, int initialLimit)
+    {
+        _readWorkPriorityLimit = readLimit;
+        MaxWorkTypePriority = initialLimit;
+    }
+
+    /// <summary>
+    ///     Normalizes configured priorities when the active provider changes its limit.
+    /// </summary>
+    /// <returns>Whether cached assignment rules need to be rebuilt.</returns>
+    internal bool RefreshWorkPriorityLimit()
+    {
+        if (_readWorkPriorityLimit?.Invoke() is not { } limit || limit <= 0 || limit == MaxWorkTypePriority)
+            return false;
+        MaxWorkTypePriority = limit;
+        ValidateWorkPriorities();
+        ValidateWorkTypes();
+        return true;
+    }
+
     /// <summary>
     ///     Exposes (saves/loads) the work priorities settings data using the Scribe system.
     /// </summary>
@@ -390,24 +412,16 @@ public partial class Settings
             ? WorkPrioritiesUpdateFrequencyDefault
             : Mathf.Clamp(WorkPrioritiesUpdateFrequency, WorkPrioritiesUpdateFrequencyMin,
                 WorkPrioritiesUpdateFrequencyMax);
-        DedicatedWorkerPriority = DedicatedWorkerPriority == 0
-            ? DedicatedWorkerPriorityDefault
-            : Mathf.Clamp(DedicatedWorkerPriority, 1, MaxWorkTypePriority);
+        DedicatedWorkerPriority = ClampRequiredPriority(DedicatedWorkerPriority, DedicatedWorkerPriorityDefault);
         DedicatedWorkerSkillScoreFactor = Mathf.Clamp(DedicatedWorkerSkillScoreFactor,
             ScoreFactorMin, ScoreFactorMax);
         DedicatedWorkerPassionScoreFactor = Mathf.Clamp(DedicatedWorkerPassionScoreFactor,
             ScoreFactorMin, ScoreFactorMax);
         DedicatedWorkerLearningRateScoreFactor = Mathf.Clamp(DedicatedWorkerLearningRateScoreFactor,
             ScoreFactorMin, ScoreFactorMax);
-        HighestSkillPriority = HighestSkillPriority == 0
-            ? HighestSkillPriorityDefault
-            : Mathf.Clamp(HighestSkillPriority, 1, MaxWorkTypePriority);
-        LeftoverPriority = LeftoverPriority == 0
-            ? LeftoverPriorityDefault
-            : Mathf.Clamp(LeftoverPriority, 1, MaxWorkTypePriority);
-        IdlePriority = IdlePriority == 0
-            ? IdlePriorityDefault
-            : Mathf.Clamp(IdlePriority, 1, MaxWorkTypePriority);
+        HighestSkillPriority = ClampRequiredPriority(HighestSkillPriority, HighestSkillPriorityDefault);
+        LeftoverPriority = ClampRequiredPriority(LeftoverPriority, LeftoverPriorityDefault);
+        IdlePriority = ClampRequiredPriority(IdlePriority, IdlePriorityDefault);
         if (PassionPriorities == null || PassionPriorities!.Count == 0)
             PassionPriorities = PassionPrioritiesDefault;
         foreach (var passion in PassionHelper.Passions)
@@ -421,14 +435,15 @@ public partial class Settings
             ? MajorLearningRateThresholdDefault
             : Mathf.Clamp(MajorLearningRateThreshold, MinorLearningRateThreshold + 0.1f,
                 MajorLearningRateThresholdMax);
-        MajorLearningRatePriority = MajorLearningRatePriority == 0
-            ? MajorLearningRatePriorityDefault
-            : Mathf.Clamp(MajorLearningRatePriority, 1, MaxWorkTypePriority);
+        MajorLearningRatePriority = ClampRequiredPriority(MajorLearningRatePriority, MajorLearningRatePriorityDefault);
         MinorLearningRateThreshold = MinorLearningRateThreshold == 0
             ? MinorLearningRateThresholdDefault
             : Mathf.Clamp(MinorLearningRateThreshold, 0.1f, MajorLearningRateThreshold - 0.1f);
-        MinorLearningRatePriority = MinorLearningRatePriority == 0
-            ? MinorLearningRatePriorityDefault
-            : Mathf.Clamp(MinorLearningRatePriority, 1, MaxWorkTypePriority);
+        MinorLearningRatePriority = ClampRequiredPriority(MinorLearningRatePriority, MinorLearningRatePriorityDefault);
+    }
+
+    private int ClampRequiredPriority(int priority, int defaultPriority)
+    {
+        return Mathf.Clamp(priority == 0 ? defaultPriority : priority, 1, MaxWorkTypePriority);
     }
 }

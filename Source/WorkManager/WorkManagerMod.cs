@@ -98,6 +98,7 @@ public class WorkManagerMod : Mod
     /// </summary>
     public override void WriteSettings()
     {
+        Settings.RefreshWorkPriorityLimit();
         base.WriteSettings();
         Settings.Validate();
         WorkManagerGameComponent.Instance?.UpdateSettingsCache();

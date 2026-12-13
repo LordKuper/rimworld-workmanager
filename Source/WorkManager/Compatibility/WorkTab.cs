@@ -65,14 +65,18 @@ internal static class WorkTab
             if (SetPriority == null)
                 throw new InvalidOperationException(
                     "Could not create 'SetPriority' method delegate.");
-            var settingsType = AccessTools.TypeByName("WorkTab.Settings") ??
+            var settingsType = pawnExtensions.Assembly.GetType("WorkTab.Settings") ??
                                throw new InvalidOperationException(
                                    "Could not find 'WorkTab.Settings' type.");
-            var maxPriority = Traverse.Create(settingsType)?.Field<int>("maxPriority")?.Value ?? 0;
+            var maxPriorityField = AccessTools.Field(settingsType, "maxPriority") ??
+                                   throw new InvalidOperationException("Could not find the 'maxPriority' field.");
+            var readMaxPriority = AccessTools.StaticFieldRefAccess<int>(maxPriorityField) ??
+                                  throw new InvalidOperationException("Could not read the Work Tab priority limit.");
+            var maxPriority = readMaxPriority();
             if (maxPriority <= 0)
                 throw new InvalidOperationException("Invalid max priority.");
             WorkTabPatch.Apply(harmony);
-            WorkManagerMod.Settings.MaxWorkTypePriority = maxPriority;
+            WorkManagerMod.Settings.SetWorkPriorityLimitProvider(() => readMaxPriority(), maxPriority);
         }
         catch (Exception e)
         {

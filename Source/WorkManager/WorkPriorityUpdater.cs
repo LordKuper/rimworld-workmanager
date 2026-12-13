@@ -949,6 +949,8 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
 #if DEBUG
             Logger.LogMessage("Updating work priorities...");
 #endif
+            if (WorkManagerMod.Settings.RefreshWorkPriorityLimit())
+                WorkManagerGameComponent.Instance?.UpdateSettingsCache();
             UpdateCache();
             UpdateWorkPriorities();
             ApplyWorkPriorities();

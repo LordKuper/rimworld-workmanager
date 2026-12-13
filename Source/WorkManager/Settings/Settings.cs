@@ -64,6 +64,7 @@ public partial class Settings : ModSettings
     internal void DoWindowContents(Rect rect)
     {
         Initialize();
+        if (RefreshWorkPriorityLimit()) WorkManagerGameComponent.Instance?.UpdateSettingsCache();
         var activeTabRect = Tabs.DoTabs(rect, _tabs);
         DoTab(activeTabRect, _currentTab);
     }
