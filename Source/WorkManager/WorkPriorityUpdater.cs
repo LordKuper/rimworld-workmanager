@@ -976,8 +976,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
     ///         </item>
     ///         <item>
     ///             <description>
-    ///                 All free colonists currently spawned on the map are included in
-    ///                 the pawn list.
+    ///                 Work table pawns with editable priorities are cached only while spawned on this map.
     ///             </description>
     ///         </item>
     ///         <item>
@@ -1001,12 +1000,10 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
                 _managedWorkTypeRules.Add(rule.Def!, rule);
         }
         _allPawns.Clear();
-        foreach (var pawn in map?.mapPawns?.AllPawnsSpawned ?? [])
+        foreach (var pawn in map?.mapPawns?.FreeColonists ?? [])
         {
-            if (pawn is not { workSettings.EverWork: true, skills: not null, RaceProps.IsMechanoid: false } ||
-                pawn.Faction != Faction.OfPlayer)
-                continue;
-            _allPawns.Add(pawn);
+            if (pawn.Spawned && WorkTypePriorityHelper.CanManagePriorities(pawn))
+                _allPawns.Add(pawn);
         }
         var pawnCacheToRemove = new List<Pawn>();
         foreach (var pawn in _pawnCache.Keys)

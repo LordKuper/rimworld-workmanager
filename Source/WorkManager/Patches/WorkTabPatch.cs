@@ -4,6 +4,7 @@ using System.Reflection;
 using HarmonyLib;
 using JetBrains.Annotations;
 using LordKuper.Common.UI;
+using LordKuper.WorkManager.Helpers;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -131,7 +132,8 @@ public static class WorkTabPatch
     {
         if (!WorkManagerGameComponent.IsInitialized) return;
         var component = WorkManagerGameComponent.Instance!;
-        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
+        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true ||
+            !WorkTypePriorityHelper.CanManagePriorities(pawn, worktype)) return;
         var enabled = component.GetPawnWorkTypeEnabled(pawn, worktype);
         if (!enabled)
         {
@@ -171,7 +173,8 @@ public static class WorkTabPatch
         if (!WorkManagerGameComponent.IsInitialized) return;
         var component = WorkManagerGameComponent.Instance!;
         if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true ||
-            __instance.def?.workType is not { } workType) return;
+            __instance.def?.workType is not { } workType ||
+            !WorkTypePriorityHelper.CanManagePriorities(pawn, workType)) return;
         var enabled = component.GetPawnWorkTypeEnabled(pawn, workType);
         if (Event.current is { type: EventType.MouseDown, button: 2 } && Mouse.IsOver(rect))
             component.SetPawnWorkTypeEnabled(pawn, workType, !enabled);
