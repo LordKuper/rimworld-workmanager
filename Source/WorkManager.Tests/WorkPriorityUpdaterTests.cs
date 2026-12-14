@@ -335,7 +335,7 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
     }
 
     [Test]
-    public void PawnPriorityAutomation_RequiresAtLeastOneEditableWorkType_AC2()
+    public void PawnPriorityAutomation_RespectsDisabledWorkTypes()
     {
         var pawn = AddPawn(MinimumSkill).Pawn;
         pawn.health = new Pawn_HealthTracker(pawn);
@@ -345,15 +345,20 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         WorkTabCompatibility.WorkTabActive = false;
         _liveDefinitions = RequiredTestValue.Get(DefDatabase<WorkTypeDef>.AllDefsListForReading);
         _liveDefinitions.Add(_workType);
-        var disabledWork = new List<WorkTypeDef>(_liveDefinitions);
+        var disabledWorkType = new WorkTypeDef { defName = "DisabledTestWork" };
+        var disabledWork = new List<WorkTypeDef>(_liveDefinitions) { disabledWorkType };
         typeof(Pawn).GetField("cachedDisabledWorkTypes", InstanceField)!.SetValue(pawn, disabledWork);
 
         var eligibleWithAllWorkDisabled = WorkTypePriorityHelper.CanManagePriorities(pawn);
         disabledWork.Remove(_workType);
         var eligibleWithOneEditableWorkType = WorkTypePriorityHelper.CanManagePriorities(pawn);
+        var editableWorkTypeIsEligible = WorkTypePriorityHelper.CanManagePriorities(pawn, _workType);
+        var disabledWorkTypeIsEligible = WorkTypePriorityHelper.CanManagePriorities(pawn, disabledWorkType);
 
         eligibleWithAllWorkDisabled.Should().BeFalse();
         eligibleWithOneEditableWorkType.Should().BeTrue();
+        editableWorkTypeIsEligible.Should().BeTrue();
+        disabledWorkTypeIsEligible.Should().BeFalse();
     }
 
     [TestCase(WorkTabLimit, PriorityMasterLimit, WorkTabLimit)]

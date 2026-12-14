@@ -8,7 +8,7 @@ namespace LordKuper.WorkManager.Tests;
 public class ScheduleEligibilityTests
 {
     [Test]
-    public void ScheduleAutomation_RejectsSubhumanWithTimetable_AC3()
+    public void ScheduleAutomation_RejectsSubhumanWithTimetable()
     {
         var pawn = new Pawn { def = new ThingDef { race = new RaceProperties() } };
         pawn.health = new Pawn_HealthTracker(pawn);
