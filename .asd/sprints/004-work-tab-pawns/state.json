@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-work-tab-pawns",
   "branch": "sprint/004-work-tab-pawns",
-  "phase": "impl",
+  "phase": "impl-test",
   "workflow": "lite",
   "documents": { "audit": true, "prd": true, "ux_spec": false, "design_system": false, "adr": true, "c4": false },
   "mockup_format": "none",
@@ -12,7 +12,8 @@
     {"gate":"approach choice","decision_actor":"user","reason":"Match verified tab eligibility and fix proven discrepancies","evidence":"chat: option 1","artifact_revision":"research.md"},
     {"gate":"scope","decision_actor":"user","reason":"User accepted scope and deferred all six retro proposals","evidence":"chat: accepted; AC-1–AC-5 review iterations 0, fix rounds 0; P-1–P-6 deferred","artifact_revision":"sprint.md"},
     {"gate":"audit","decision_actor":"orchestrator","reason":"Evidence and risks documented within accepted scope","evidence":"audit.md; installed game assembly, code, tests, docs and stubs scan","artifact_revision":"audit.md"},
-    {"gate":"plan","decision_actor":"user","reason":"User explicitly accepted implementation plan","evidence":"chat: accepted; Release build 0 warnings, 0 errors","artifact_revision":"plan.md"}
+    {"gate":"plan","decision_actor":"user","reason":"User explicitly accepted implementation plan","evidence":"chat: accepted; Release build 0 warnings, 0 errors","artifact_revision":"plan.md"},
+    {"gate":"impl assessment","decision_actor":"orchestrator","reason":"Tasks completed within accepted plan; testing and runtime evidence remain required","evidence":"plan.md; Release build, format and ReSharper 0 warnings/errors; no new stubs","artifact_revision":"plan.md"}
   ],
   "task_routing": {
     "Task 1":{"execution":"agent","tier":"escalated","reason":"risk:broad-reasoning","raise_effort":false,"resolved_model":"gpt-6.2-sol"},

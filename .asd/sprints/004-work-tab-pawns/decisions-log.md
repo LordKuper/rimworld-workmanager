@@ -40,3 +40,7 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 
 - 2026-12-14 — route Task 1: escalated, dispatch HEAD c1286a627179024d5de6becf442f039e7ebe4b1c; risk change: broad-reasoning
 - 2026-12-14 — route Task 2: escalated, dispatch HEAD 0805172ccd83b70fccaf8bda2b0fc54ab5ce7e14; risk change: broad-reasoning
+- 2026-12-14 — impl assessment: both tasks completed, no flagged decisions or sprint stubs. Combined Release build and format passed; ReSharper inspection reported zero warnings or errors. Regression and runtime verification remain required in impl-test.
+- 2026-12-14 — route impl-test entry 1: standard, dispatch HEAD a73eb281bd2250530057f08cc9644fa0c93c9cd7
+- 2026-12-14 — route impl-test entry 1 authoring: standard, dispatch HEAD 0faa8be
+- 2026-12-14 — impl-test: impacted suite passed 83/83 at 26864ee; two new tests have isolated mutation proof. Three runtime verification rows remain pending in test-plan.md. Computer-use initialization failed with a host kernel-assets path error, so the isolated vanilla and Work Tab launchers and copies of an existing save were prepared for user verification; their mod DLL matches the tested Release DLL (SHA-256 1fc995f948ce6ba4f5abdf3490e4af566f5fa77417816e046008d7d64733d484).
