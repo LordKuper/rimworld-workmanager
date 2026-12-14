@@ -52,3 +52,4 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-14 — user reported the launched Work Tab test build works. Awaiting clarification whether schedule, held/released pawn and cross-map cases were exercised before recording results for those manual rows.
 - 2026-12-14 — manual verification: user reported the vanilla and Work Tab builds work, and explicitly confirmed schedule, held/released pawns with retained preferences and another-map behavior all passed. Pawn categories and individual filter configurations were not enumerated.
 - 2026-12-14 — impl-test: impacted set green (83 passed), 2/0 tests
+- 2026-12-14 — impl-review wave-1/iter-01: combined CONCERNS, findings 1–3 routed to review-fix. Preserve user-confirmed runtime observations and identify any remaining unverified matrix cases; extend specific-work-type regression and remove forbidden AC suffixes from test method names.

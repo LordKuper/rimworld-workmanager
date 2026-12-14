@@ -1,0 +1,367 @@
+diff --git a/.asd/sprints/004-work-tab-pawns/test-plan.md b/.asd/sprints/004-work-tab-pawns/test-plan.md
+new file mode 100644
+index 0000000..7e9b62c
+--- /dev/null
++++ b/.asd/sprints/004-work-tab-pawns/test-plan.md
+@@ -0,0 +1,73 @@
++---
++responsibility:
++  owns: test approach, gap and regression proof, suite results, defects and manual verification
++  excludes: requirements, implementation and review verdicts
++  delegates_to: plan.md (tasks), sprint.md (acceptance), reviews/ (verdicts)
++---
++
++# Test plan — sprint 004-work-tab-pawns
++
++## Entry log
++
++| Entry | HEAD analysed | Scope |
++|---|---|---|
++| 1 | 247bc623 | full change surface |
++
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| AC-2 work eligibility | An otherwise work-capable pawn blocked from all work shows an automation control and can enter the worker pool | Component/contract | add | Exercise the live pawn eligibility used by the updater and controls with one editable work type and no editable work types. Check a concrete work type where its editability differs from the row. Existing tests inject their roster and skip selection. |
++| AC-3 timetable eligibility | A visible subhuman or pawn missing a usable timetable shows an automation toggle or enters shift planning | Component/contract | add | Exercise the production schedule eligibility with a timetable-capable pawn and a visible subhuman with trackers populated, or document the real game dependency if a faithful isolated fixture cannot be constructed. Existing schedule tests exercise provider assignments and shift data. |
++| AC-4 temporary and cross-map availability | A held pawn fills coverage, inflates a shift threshold, or loses the opt-out when it returns | Isolated in-game verification | add | Real holder and map transitions need the live game's pawn registry and assignment trackers. The existing NUnit fixtures can inject a cache but cannot verify that selection path. Exercise actual writes and observable coverage after holding, release and transfer. |
++| AC-2/AC-4 priority provider and fallback | A roster change regresses hourly coverage or existing provider limits | Existing component/contract | keep | `WorkPriorityUpdaterTests` covers dedicated-worker availability, manual Work Tab hourly coverage and allowed-work fallback. `PriorityMasterCompatibilityTests` covers backend ownership and limits. |
++| AC-1/AC-5 native and provider tab behavior | Game GUI and the active Work Tab provider render or handle rows differently from the inferred predicates | Isolated in-game verification | add | Exercise the actual game tables, menu configuration and provider with observed pawn rows and controls. The NUnit harness does not host the game GUI or the actual Work Tab plugin. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++
++No removals proposed. No `temporary(` tests found in `Source/WorkManager.Tests`.
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
++| `WorkPriorityUpdaterTests.PawnPriorityAutomation_RequiresAtLeastOneEditableWorkType_AC2` | Search `CanManagePriorities`, `AllPawnsSpawned`, and `FreeColonists` in `Source/WorkManager.Tests` before authoring: no test covered this selection or control predicate. Existing updater tests inject populated caches. | Mutation in a temporary source archive: return `true` for the whole-row editable-work check. The mutation command below exited **1** and reported `PawnPriorityAutomation_RequiresAtLeastOneEditableWorkType_AC2` failing because the fully work-disabled pawn was eligible. Runs: 1. |
++| `ScheduleEligibilityTests.ScheduleAutomation_RejectsSubhumanWithTimetable_AC3` | Search `CanManageSchedule`, `ScheduleUpdater`, and `AutoWorkSchedule` in `Source/WorkManager.Tests` before authoring: no test of schedule eligibility. Existing schedule tests cover provider assignments or shift data. | Mutation in the same temporary source archive: omit the subhuman guard. The mutation command below exited **1** and reported `ScheduleAutomation_RejectsSubhumanWithTimetable_AC3` failing because a subhuman with trackers was eligible. Runs: 1 (shared invocation). |
++
++Mutation command from the temporary archive's root, with the same game references and the sibling Common project: `dotnet test Source/WorkManager.slnx --filter "FullyQualifiedName~PawnPriorityAutomation_RequiresAtLeastOneEditableWorkType_AC2|FullyQualifiedName~ScheduleAutomation_RejectsSubhumanWithTimetable_AC3"`. Both targeted tests executed and failed on their corresponding assertions. Both files were restored in the temporary copy before it was removed.
++
++## Suite run
++
++Pre-strategy only, at `a73eb281bd2250530057f08cc9644fa0c93c9cd7`. The test command selected `WorkPriorityUpdaterTests`, `GetTargetWorkersCountTests`, `WorkShiftTests`, `ScheduleEverythingTests` and `PriorityMasterCompatibilityTests` via `FullyQualifiedName`. `dotnet test Source/WorkManager.slnx` ran with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and isolated `OutDir=.asd/tmp/004-test-build`. Exit 0: 81 passed, 0 failed, 0 skipped. The suite gate records its own run after authoring.
++
++- Command: `dotnet test Source/WorkManager.slnx -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-test-build/ --filter "FullyQualifiedName~WorkPriorityUpdaterTests|FullyQualifiedName~ScheduleEligibilityTests|FullyQualifiedName~ScheduleEverythingTests|FullyQualifiedName~PriorityMasterCompatibilityTests|FullyQualifiedName~GetTargetWorkersCountTests|FullyQualifiedName~WorkShiftTests"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld`.
++- Scope: impacted
++- Scope evidence: the changed paths are the priority and schedule updaters, tab controls, and priority helper. Search confirms their test consumers and related schedule/provider paths are covered by the six fixtures. Shared runner setup, adapter, dependencies, and test fixtures used outside those areas are unchanged. The safety valve retains scoped coverage. Build output was isolated from the tracked package.
++- Result: pass — exit 0, 83 passed, 0 failed, 0 skipped
++- Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` exit 0. `dotnet build Source/WorkManager.slnx -c Release -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-test-release/` exit 0, 0 warnings, 0 errors.
++- HEAD: 26864eeef53f8fde5c5c5d869d9f1370f4b19a7b
++- Line delta: tests +0/−0 (net 0); other +118/−27 (net 91)
++
++## Defects
++
++| ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
++|---|---|---|---|---|---|---|
++
++## Manual verification
++
++Guest selection was traced in the installed RimWorld 1.7 `Assembly-CSharp.dll`, Royalty quest definitions, and the supported Work Tab DLL. Refugee Hospitality assigns an extra MiniFaction and arrives with `joinPlayer = true`. Royalty Hospitality assigns non-prisoner lodgers and temporary helpers to the player through `QuestNode_JoinPlayer` and can retain an extra HomeFaction. `Pawn.SetFaction` clears the native guest host before changing current faction. The `FreeColonists` test uses current `Faction` and `HostFaction`, so the originating faction does not exclude eligible, spawned temporary helpers or lodgers from the Work and Work Tab rosters or from WorkManager. `QuestPart_WorkDisabled` restrictions enter the game's `WorkTypeIsDisabled` check, which both provider UI and WorkManager use. Installed quest sources: `Script_Hospitality_Worker.xml`, `Script_EndGame_RoyalAscent.xml`, and `Scripts_Utility_Helpers.xml`. The [quest descriptions](https://rimworldwiki.com/wiki/Quests#Hospitality) distinguish working refugees and temporary soldiers. No guest-specific roster defect is established by this trace. The actual row, control and write observations for active quests in both providers remain open below.
++
++Worker filters use a separate classification. The installed Common 1.7 `PawnHelper.GetPawnType` returns `Colonist` for `IsFreeNonSlaveColonist` before checking quest affiliation. A humanlike, non-subhuman, non-slave lodger with current `Faction.OfPlayer` and null `HostFaction` therefore matches `Colonist`, including when the game marks it as a quest guest. The default WorkManager filter allows both categories. A rule selecting only `Guest` can exclude this lodger from work assignments even though the row remains eligible for automation. Confirm the applied filter configuration before treating a missed assignment as a roster defect.
++
++| AC | Steps | Expected observation |
++|---|---|---|
++| AC-1, AC-2, AC-5 | In an isolated RimWorld 1.7 profile, record the game build and play once with vanilla Work and once with the supported Work Tab integration (record provider version). Inspect an adult, working child, hosted slave, and visible unsupported rows. During actual quests also inspect a temporarily player-controlled working refugee or other non-prisoner lodger and a temporarily controlled quest helper or royal lodger whose work is disabled. Record the quest and, if observable, the pawn's `HomeFaction`, current `Faction`, `HostFaction` and `FreeColonists` membership. Compare row visibility, native editability, pawn toggle, middle-click, and a forced priority update with default worker filters. Check filter classification with a rule allowing only `Guest` and then only `Colonist`. If practical, check roster removal after the guest departs or loses player control. | Eligible working quest guests behave like other editable pawns with default filters. A free quest guest matches the Common `Colonist` category. A visible guest with all work disabled has no actionable automation toggle, and a disabled type has no actionable work cell. Disabling automation preserves a manual priority on editable work after an update. Report any quest where an editable visible row receives no updates with a rule permitting that pawn, or remains available after departure. |
++| AC-1, AC-3, AC-5 | In the Schedule tab inspect a working pawn, a visually present controllable subhuman without a native timetable editor, and the same eligible pawn with each global scheduling switch disabled in turn. | Eligible editable rows expose the schedule toggle. The subhuman row shows no automation toggle. A global disable makes the control inactive, with no schedule writes. |
++| AC-2, AC-3, AC-4, AC-5 | In an isolated profile, compare actual writes and staffing with one available worker and one higher-skilled eligible pawn held in a game container, then on release. Set the held pawn's opt-outs while its row remains editable, release and refresh. Re-enable, refresh, then transfer a supported pawn to a second loaded map or send it off-map. Use a shift threshold of two and a one-worker dedicated work rule. Run only the runtime cases still outside automated coverage. | The held pawn can keep or change its preference where editable, receives no writes while held, supplies no dedicated coverage and does not activate the second-worker threshold. On release the saved opt-outs still apply. Once enabled and available, the pawn can receive assignments. Updates use the appropriate loaded map and do not write to an off-map pawn. |
++
++- AC-1, AC-2, AC-5 row result: pass — user reported that the vanilla and Work Tab launches work; individual pawn categories and filter settings were not enumerated. The guest-faction and filter semantics were additionally traced in the installed game and Common assemblies, as above.
++- AC-1, AC-3, AC-5 row result: pass — user confirmed the schedule checks passed; individual pawn categories and switches were not enumerated.
++- AC-2, AC-3, AC-4, AC-5 row result: pass — user explicitly confirmed held and released pawns with retained preferences and work on another map passed; detailed staffing observations were not enumerated.
+diff --git a/Source/WorkManager.Tests/ScheduleEligibilityTests.cs b/Source/WorkManager.Tests/ScheduleEligibilityTests.cs
+new file mode 100644
+index 0000000..d20198c
+--- /dev/null
++++ b/Source/WorkManager.Tests/ScheduleEligibilityTests.cs
+@@ -0,0 +1,29 @@
++using System.Reflection;
++using RimWorld;
++using Verse;
++
++namespace LordKuper.WorkManager.Tests;
++
++[TestFixture]
++public class ScheduleEligibilityTests
++{
++    [Test]
++    public void ScheduleAutomation_RejectsSubhumanWithTimetable_AC3()
++    {
++        var pawn = new Pawn { def = new ThingDef { race = new RaceProperties() } };
++        pawn.health = new Pawn_HealthTracker(pawn);
++        pawn.skills = new Pawn_SkillTracker(pawn);
++        pawn.story = new Pawn_StoryTracker(pawn);
++        pawn.timetable = new Pawn_TimetableTracker(pawn);
++        var mutant = new Pawn_MutantTracker(pawn);
++        RequiredTestValue.Get(typeof(Pawn_MutantTracker).GetField("def", BindingFlags.Instance | BindingFlags.NonPublic))
++            .SetValue(mutant, new MutantDef { consideredSubhuman = true });
++
++        var eligibleAsColonist = ScheduleUpdater.CanManageSchedule(pawn);
++        pawn.mutant = mutant;
++        var eligibleAsSubhuman = ScheduleUpdater.CanManageSchedule(pawn);
++
++        eligibleAsColonist.Should().BeTrue();
++        eligibleAsSubhuman.Should().BeFalse();
++    }
++}
+diff --git a/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs b/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
+index ac03b80..f71bcde 100644
+--- a/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
++++ b/Source/WorkManager.Tests/WorkPriorityUpdaterTests.cs
+@@ -334,6 +334,28 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
+         delivered.Should().Be(expected);
+     }
+ 
++    [Test]
++    public void PawnPriorityAutomation_RequiresAtLeastOneEditableWorkType_AC2()
++    {
++        var pawn = AddPawn(MinimumSkill).Pawn;
++        pawn.health = new Pawn_HealthTracker(pawn);
++        RequiredTestValue.Get(typeof(RaceProperties).GetField("fleshType", InstanceField))
++            .SetValue(pawn.RaceProps, new FleshTypeDef());
++        MakeWorkSettingsAvailable(pawn);
++        WorkTabCompatibility.WorkTabActive = false;
++        _liveDefinitions = RequiredTestValue.Get(DefDatabase<WorkTypeDef>.AllDefsListForReading);
++        _liveDefinitions.Add(_workType);
++        var disabledWork = new List<WorkTypeDef>(_liveDefinitions);
++        typeof(Pawn).GetField("cachedDisabledWorkTypes", InstanceField)!.SetValue(pawn, disabledWork);
++
++        var eligibleWithAllWorkDisabled = WorkTypePriorityHelper.CanManagePriorities(pawn);
++        disabledWork.Remove(_workType);
++        var eligibleWithOneEditableWorkType = WorkTypePriorityHelper.CanManagePriorities(pawn);
++
++        eligibleWithAllWorkDisabled.Should().BeFalse();
++        eligibleWithOneEditableWorkType.Should().BeTrue();
++    }
++
+     [TestCase(WorkTabLimit, PriorityMasterLimit, WorkTabLimit)]
+     [TestCase(WorkTabLimit, ValidPriority, ValidPriority)]
+     [TestCase(WorkTabLimit, 0, 0)]
+diff --git a/Source/WorkManager/Helpers/WorkTypePriorityHelper.cs b/Source/WorkManager/Helpers/WorkTypePriorityHelper.cs
+index 785a1ab..c71a0d7 100644
+--- a/Source/WorkManager/Helpers/WorkTypePriorityHelper.cs
++++ b/Source/WorkManager/Helpers/WorkTypePriorityHelper.cs
+@@ -10,6 +10,18 @@ namespace LordKuper.WorkManager.Helpers;
+ /// </summary>
+ internal static class WorkTypePriorityHelper
+ {
++    /// <summary>
++    ///     Checks whether a pawn shown in the Work table supports automatic priority management.
++    /// </summary>
++    internal static bool CanManagePriorities(Pawn pawn, WorkTypeDef? workType = null)
++    {
++        if (pawn is not { Dead: false, workSettings.EverWork: true, skills: not null, RaceProps.IsMechanoid: false } ||
++            pawn.DevelopmentalStage.Baby() || (WorkTab.WorkTabActive && pawn.story == null)) return false;
++        return workType != null
++            ? !pawn.WorkTypeIsDisabled(workType)
++            : DefDatabase<WorkTypeDef>.AllDefsListForReading?.Any(type => !pawn.WorkTypeIsDisabled(type)) == true;
++    }
++
+     /// <summary>
+     ///     Gets the priority of the specified work type for the given pawn.
+     ///     Uses WorkTab if it is active; otherwise, uses the pawn's work settings.
+diff --git a/Source/WorkManager/Patches/WidgetsWorkPatch.cs b/Source/WorkManager/Patches/WidgetsWorkPatch.cs
+index 793ec3c..4c0d6aa 100644
+--- a/Source/WorkManager/Patches/WidgetsWorkPatch.cs
++++ b/Source/WorkManager/Patches/WidgetsWorkPatch.cs
+@@ -1,5 +1,6 @@
+ ﻿using HarmonyLib;
+ using JetBrains.Annotations;
++using LordKuper.WorkManager.Helpers;
+ using RimWorld;
+ using UnityEngine;
+ using Verse;
+@@ -28,7 +29,8 @@ public static class WidgetsWorkPatch
+     {
+         if (!WorkManagerGameComponent.IsInitialized) return;
+         var component = WorkManagerGameComponent.Instance!;
+-        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
++        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true ||
++            !WorkTypePriorityHelper.CanManagePriorities(p, wType)) return;
+         Rect rect = new(x, y, 25f, 25f);
+         var enabled = component.GetPawnWorkTypeEnabled(p, wType);
+         if (!enabled)
+@@ -58,7 +60,8 @@ public static class WidgetsWorkPatch
+         if (p == null || wType == null) return;
+         if (!WorkManagerGameComponent.IsInitialized) return;
+         var component = WorkManagerGameComponent.Instance!;
+-        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
++        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true ||
++            !WorkTypePriorityHelper.CanManagePriorities(p, wType)) return;
+         Rect rect = new(x, y, 25f, 25f);
+         var enabled = component.GetPawnWorkTypeEnabled(p, wType);
+         if (Event.current is { type: EventType.MouseDown, button: 2 } && Mouse.IsOver(rect))
+diff --git a/Source/WorkManager/Patches/WorkTabPatch.cs b/Source/WorkManager/Patches/WorkTabPatch.cs
+index 4339a8f..67d81f5 100644
+--- a/Source/WorkManager/Patches/WorkTabPatch.cs
++++ b/Source/WorkManager/Patches/WorkTabPatch.cs
+@@ -4,6 +4,7 @@ using System.Reflection;
+ using HarmonyLib;
+ using JetBrains.Annotations;
+ using LordKuper.Common.UI;
++using LordKuper.WorkManager.Helpers;
+ using RimWorld;
+ using UnityEngine;
+ using Verse;
+@@ -131,7 +132,8 @@ public static class WorkTabPatch
+     {
+         if (!WorkManagerGameComponent.IsInitialized) return;
+         var component = WorkManagerGameComponent.Instance!;
+-        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true) return;
++        if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true ||
++            !WorkTypePriorityHelper.CanManagePriorities(pawn, worktype)) return;
+         var enabled = component.GetPawnWorkTypeEnabled(pawn, worktype);
+         if (!enabled)
+         {
+@@ -171,7 +173,8 @@ public static class WorkTabPatch
+         if (!WorkManagerGameComponent.IsInitialized) return;
+         var component = WorkManagerGameComponent.Instance!;
+         if (!component.PriorityManagementEnabled || Find.PlaySettings?.useWorkPriorities != true ||
+-            __instance.def?.workType is not { } workType) return;
++            __instance.def?.workType is not { } workType ||
++            !WorkTypePriorityHelper.CanManagePriorities(pawn, workType)) return;
+         var enabled = component.GetPawnWorkTypeEnabled(pawn, workType);
+         if (Event.current is { type: EventType.MouseDown, button: 2 } && Mouse.IsOver(rect))
+             component.SetPawnWorkTypeEnabled(pawn, workType, !enabled);
+diff --git a/Source/WorkManager/PawnColumnWorkers/AutoWorkPriorities.cs b/Source/WorkManager/PawnColumnWorkers/AutoWorkPriorities.cs
+index 1bfa2df..e69f906 100644
+--- a/Source/WorkManager/PawnColumnWorkers/AutoWorkPriorities.cs
++++ b/Source/WorkManager/PawnColumnWorkers/AutoWorkPriorities.cs
+@@ -1,5 +1,6 @@
+ ﻿using JetBrains.Annotations;
+ using LordKuper.Common.UI;
++using LordKuper.WorkManager.Helpers;
+ using RimWorld;
+ using UnityEngine;
+ using Verse;
+@@ -20,8 +21,7 @@ public class AutoWorkPriorities : PawnColumnWorker
+     /// <param name="table">The owning pawn table.</param>
+     public override void DoCell(Rect rect, Pawn pawn, PawnTable table)
+     {
+-        if (pawn.Dead || pawn.workSettings is not { EverWork: true }) return;
+-        if (!WorkManagerGameComponent.IsInitialized) return;
++        if (!WorkManagerGameComponent.IsInitialized || !WorkTypePriorityHelper.CanManagePriorities(pawn)) return;
+         var component = WorkManagerGameComponent.Instance!;
+         Buttons.DoIconButtonToggle(new Rect(rect.center.x - 8, rect.center.y - 8, 16, 16),
+             () => component.GetPawnEnabled(pawn),
+@@ -39,4 +39,4 @@ public class AutoWorkPriorities : PawnColumnWorker
+     {
+         return 20;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/WorkManager/PawnColumnWorkers/AutoWorkSchedule.cs b/Source/WorkManager/PawnColumnWorkers/AutoWorkSchedule.cs
+index de08337..c32b838 100644
+--- a/Source/WorkManager/PawnColumnWorkers/AutoWorkSchedule.cs
++++ b/Source/WorkManager/PawnColumnWorkers/AutoWorkSchedule.cs
+@@ -20,11 +20,11 @@ public class AutoWorkSchedule : PawnColumnWorker
+     /// <param name="table">The owning pawn table.</param>
+     public override void DoCell(Rect rect, Pawn pawn, PawnTable table)
+     {
+-        if (pawn.Dead) return;
+-        if (!WorkManagerGameComponent.IsInitialized) return;
++        if (!WorkManagerGameComponent.IsInitialized ||
++            !ScheduleUpdater.CanManageSchedule(pawn)) return;
+         var component = WorkManagerGameComponent.Instance!;
+         var buttonRect = new Rect(rect.center.x - 8, rect.center.y - 8, 16, 16);
+-        if (component.ScheduleManagementEnabled)
++        if (WorkManagerMod.Settings.ManageWorkSchedule && component.ScheduleManagementEnabled)
+         {
+             Buttons.DoIconButtonToggle(buttonRect, () => component.GetPawnScheduleEnabled(pawn),
+                 newValue => component.SetPawnScheduleEnabled(pawn, newValue),
+diff --git a/Source/WorkManager/ScheduleUpdater.cs b/Source/WorkManager/ScheduleUpdater.cs
+index 1ec5c56..81d0084 100644
+--- a/Source/WorkManager/ScheduleUpdater.cs
++++ b/Source/WorkManager/ScheduleUpdater.cs
+@@ -166,6 +166,14 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+         }
+     }
+ 
++    internal static bool CanManageSchedule(Pawn pawn)
++    {
++        return pawn is
++        {
++            Dead: false, IsSubhuman: false, story: not null, timetable: not null, skills: not null
++        } && !pawn.DevelopmentalStage.Baby();
++    }
++
+     /// <summary>
+     ///     Gets the lovers/partners of a pawn (for clustering them into the same shift).
+     /// </summary>
+@@ -235,10 +243,9 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+         try
+         {
+             _workers.Clear();
+-            if (map?.mapPawns?.AllPawnsSpawned is not { } spawnedPawns) return;
+-            var allPawns = spawnedPawns.Where(pawn =>
+-                pawn is { story: not null, timetable: not null, skills: not null, RaceProps.IsMechanoid: false } &&
+-                pawn.Faction == Faction.OfPlayer).ToList();
++            if (map?.mapPawns?.FreeColonists is not { } colonists) return;
++            var availablePawns = colonists.Where(pawn => pawn.Spawned && CanManageSchedule(pawn))
++                .ToList();
+ 
+             // Skills relevant to active (visible) work types.
+             var relevantSkills = GetRelevantSkills();
+@@ -248,18 +255,17 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
+             foreach (var skill in relevantSkills)
+             {
+                 var max = 0;
+-                foreach (var pawn in allPawns)
++                foreach (var pawn in availablePawns)
+                 {
+                     var level = pawn.skills?.GetSkill(skill)?.Level ?? 0;
+                     if (level > max) max = level;
+                 }
+                 maxLevels[skill] = max;
+             }
+-            var colonistCount = allPawns.Count(pawn => !IsNightOwl(pawn));
+-            var nightOwlCount = allPawns.Count - colonistCount;
+-            var scheduled = allPawns
+-                .Where(pawn => WorkManagerGameComponent.Instance!.GetPawnScheduleEnabled(pawn))
+-                .ToList();
++            var colonistCount = availablePawns.Count(pawn => !IsNightOwl(pawn));
++            var nightOwlCount = availablePawns.Count - colonistCount;
++            var scheduled = availablePawns.Where(pawn =>
++                WorkManagerGameComponent.Instance!.GetPawnScheduleEnabled(pawn)).ToList();
+ 
+             // Two independent groups: regular colonists and night owls.
+             AssignGroup(
+diff --git a/Source/WorkManager/WorkPriorityUpdater.cs b/Source/WorkManager/WorkPriorityUpdater.cs
+index 9562391..96725fb 100644
+--- a/Source/WorkManager/WorkPriorityUpdater.cs
++++ b/Source/WorkManager/WorkPriorityUpdater.cs
+@@ -976,8 +976,7 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+     ///         </item>
+     ///         <item>
+     ///             <description>
+-    ///                 All free colonists currently spawned on the map are included in
+-    ///                 the pawn list.
++    ///                 Work table pawns with editable priorities are cached only while spawned on this map.
+     ///             </description>
+     ///         </item>
+     ///         <item>
+@@ -1001,12 +1000,10 @@ public class WorkPriorityUpdater(Map map) : MapComponent(map)
+                 _managedWorkTypeRules.Add(rule.Def!, rule);
+         }
+         _allPawns.Clear();
+-        foreach (var pawn in map?.mapPawns?.AllPawnsSpawned ?? [])
++        foreach (var pawn in map?.mapPawns?.FreeColonists ?? [])
+         {
+-            if (pawn is not { workSettings.EverWork: true, skills: not null, RaceProps.IsMechanoid: false } ||
+-                pawn.Faction != Faction.OfPlayer)
+-                continue;
+-            _allPawns.Add(pawn);
++            if (pawn.Spawned && WorkTypePriorityHelper.CanManagePriorities(pawn))
++                _allPawns.Add(pawn);
+         }
+         var pawnCacheToRemove = new List<Pawn>();
+         foreach (var pawn in _pawnCache.Keys)
