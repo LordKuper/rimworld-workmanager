@@ -11,7 +11,7 @@ responsibility:
 
 | Entry | HEAD analysed | Scope |
 |---|---|---|
-| 1 | | full change surface |
+| 1 | 247bc623 | full change surface |
 
 ## Risk → check decisions
 
@@ -49,6 +49,7 @@ Pre-strategy only, at `a73eb281bd2250530057f08cc9644fa0c93c9cd7`. The test comma
 - Result: pass — exit 0, 83 passed, 0 failed, 0 skipped
 - Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` exit 0. `dotnet build Source/WorkManager.slnx -c Release -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-test-release/` exit 0, 0 warnings, 0 errors.
 - HEAD: 26864eeef53f8fde5c5c5d869d9f1370f4b19a7b
+- Line delta: tests +0/−0 (net 0); other +118/−27 (net 91)
 
 ## Defects
 
@@ -66,3 +67,7 @@ Worker filters use a separate classification. The installed Common 1.7 `PawnHelp
 | AC-1, AC-2, AC-5 | In an isolated RimWorld 1.7 profile, record the game build and play once with vanilla Work and once with the supported Work Tab integration (record provider version). Inspect an adult, working child, hosted slave, and visible unsupported rows. During actual quests also inspect a temporarily player-controlled working refugee or other non-prisoner lodger and a temporarily controlled quest helper or royal lodger whose work is disabled. Record the quest and, if observable, the pawn's `HomeFaction`, current `Faction`, `HostFaction` and `FreeColonists` membership. Compare row visibility, native editability, pawn toggle, middle-click, and a forced priority update with default worker filters. Check filter classification with a rule allowing only `Guest` and then only `Colonist`. If practical, check roster removal after the guest departs or loses player control. | Eligible working quest guests behave like other editable pawns with default filters. A free quest guest matches the Common `Colonist` category. A visible guest with all work disabled has no actionable automation toggle, and a disabled type has no actionable work cell. Disabling automation preserves a manual priority on editable work after an update. Report any quest where an editable visible row receives no updates with a rule permitting that pawn, or remains available after departure. |
 | AC-1, AC-3, AC-5 | In the Schedule tab inspect a working pawn, a visually present controllable subhuman without a native timetable editor, and the same eligible pawn with each global scheduling switch disabled in turn. | Eligible editable rows expose the schedule toggle. The subhuman row shows no automation toggle. A global disable makes the control inactive, with no schedule writes. |
 | AC-2, AC-3, AC-4, AC-5 | In an isolated profile, compare actual writes and staffing with one available worker and one higher-skilled eligible pawn held in a game container, then on release. Set the held pawn's opt-outs while its row remains editable, release and refresh. Re-enable, refresh, then transfer a supported pawn to a second loaded map or send it off-map. Use a shift threshold of two and a one-worker dedicated work rule. Run only the runtime cases still outside automated coverage. | The held pawn can keep or change its preference where editable, receives no writes while held, supplies no dedicated coverage and does not activate the second-worker threshold. On release the saved opt-outs still apply. Once enabled and available, the pawn can receive assignments. Updates use the appropriate loaded map and do not write to an off-map pawn. |
+
+- AC-1, AC-2, AC-5 row result: pass — user reported that the vanilla and Work Tab launches work; individual pawn categories and filter settings were not enumerated. The guest-faction and filter semantics were additionally traced in the installed game and Common assemblies, as above.
+- AC-1, AC-3, AC-5 row result: pass — user confirmed the schedule checks passed; individual pawn categories and switches were not enumerated.
+- AC-2, AC-3, AC-4, AC-5 row result: pass — user explicitly confirmed held and released pawns with retained preferences and work on another map passed; detailed staffing observations were not enumerated.
