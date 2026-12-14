@@ -62,3 +62,12 @@
 {"op":"close","id":"suite review-fix impacted#1","kind":"suite","parent":"asd-tester review-fix#1","start":"2026-12-14T11:22:18.155Z","end":"2026-12-14T11:22:50.293Z","outcome":"done","attrs":{"scope":"impacted"}}
 {"op":"close","id":"asd-tester review-fix#1","kind":"dispatch","parent":"impl#2","start":"2026-12-14T11:18:05.325Z","end":"2026-12-14T11:23:55.576Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":69561}}
 {"op":"open","id":"wait review verification#1","kind":"user-wait","parent":"impl#2","start":"2026-12-14T11:26:12.779Z","attrs":{"gate":"review verification"}}
+{"op":"close","id":"wait review verification#1","kind":"user-wait","parent":"impl#2","start":"2026-12-14T11:26:12.779Z","end":"2026-12-14T11:40:41.572Z","outcome":"done","attrs":{"gate":"review verification"}}
+{"op":"close","id":"impl#2","kind":"phase","parent":null,"start":"2026-12-14T11:17:25.110Z","end":"2026-12-14T11:41:07.918Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-test#2","kind":"phase","parent":null,"start":"2026-12-14T11:41:07.918Z","attrs":{}}
+{"op":"open","id":"asd-tester impl-test#4","kind":"dispatch","parent":"impl-test#2","start":"2026-12-14T11:41:29.810Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":68626}}
+{"op":"open","id":"suite entry 2 pre-strategy#1","kind":"suite","parent":"asd-tester impl-test#4","start":"2026-12-14T11:42:07.155Z","attrs":{"scope":"impacted"}}
+{"op":"close","id":"suite entry 2 pre-strategy#1","kind":"suite","parent":"asd-tester impl-test#4","start":"2026-12-14T11:42:07.155Z","end":"2026-12-14T11:42:27.473Z","outcome":"done","attrs":{"scope":"impacted"}}
+{"op":"close","id":"asd-tester impl-test#4","kind":"dispatch","parent":"impl-test#2","start":"2026-12-14T11:41:29.810Z","end":"2026-12-14T11:43:29.086Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":68626}}
+{"op":"close","id":"impl-test#2","kind":"phase","parent":null,"start":"2026-12-14T11:41:07.918Z","end":"2026-12-14T11:43:58.899Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-review#2","kind":"phase","parent":null,"start":"2026-12-14T11:43:58.899Z","attrs":{}}
