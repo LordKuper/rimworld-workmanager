@@ -134,3 +134,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — retrospective.html written: 2 friction entries, 2 covered actions and 6 systemic proposals; nonempty-log branch. Upstream publication skipped: both ASD-side actions are covered by existing rules and no uncovered ASD proposal remains. HTML snapshot bound and checked.
 
 - 2026-12-13 — PR publication: user explicitly requested creation and merge; full suite, review and isolated runtime evidence passed. Opened https://github.com/LordKuper/rimworld-workmanager/pull/25 as ready for review.
+
+- 2026-12-14 — sprint closure: PR #25 merged at c4a1d233b85d2d773e2827451c6ace5e62a13e43; archived in the next sprint branch.
