@@ -39,3 +39,4 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 <!-- entries appended below this line -->
 
 - 2026-12-14 — PR publication: adaptive authority from accepted scope and user request to continue the sprint; combined review approved, full suite 189/189, build/lint/inspection clean, user confirmed game checks. Packaged DLL matches the build exercised in the isolated game (SHA-256 1fc995f948ce6ba4f5abdf3490e4af566f5fa77417816e046008d7d64733d484).
+- 2026-12-14 — opened https://github.com/LordKuper/rimworld-workmanager/pull/26 for review.

@@ -30,6 +30,6 @@
   "updated_at": "2026-12-14T08:12:51Z",
   "review_fixes_pending": null,
   "test_defects_pending": null,
-  "pr": null,
+  "pr": {"number":26,"state":"open","target":"upstream","repo":"LordKuper/rimworld-workmanager","base":"master","head":"sprint/004-work-tab-pawns","url":"https://github.com/LordKuper/rimworld-workmanager/pull/26"},
   "archived_at": null
 }
