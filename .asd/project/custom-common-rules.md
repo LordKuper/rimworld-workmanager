@@ -21,3 +21,8 @@ WorkManager is a RimWorld mod that automatically assigns pawn work priorities an
 
 - `LordKuper.Common` is an upstream integration contract, not editable from here. Consume its public surface; do not fork or reimplement what it already provides. Common is resolved at compile time from `$(LordKuperCommonDir)\1.7\Assemblies` (defaults to `..\..\rimworld-common`, overridable via `LORDKUPER_COMMON_DIR`).
 - RimWorld build requires `RIMWORLD_DIR` pointing at the RimWorld 1.7 installation root; `RimWorldManagedDir` resolves to that root.
+
+## Mod versioning
+
+- The mod version uses `<X.Y>.<A>.<B>`. `<X.Y>` always matches the current supported RimWorld version (for example, `1.7` for RimWorld 1.7); `<A>` is the mod's major version and `<B>` its minor version.
+- Every sprint changes the mod version. Increment the mod's major version when the sprint adds or removes user-facing features. If the sprint only fixes bugs or makes small changes without changing the feature set, increment the mod's minor version.
