@@ -334,6 +334,28 @@ public class WorkPriorityUpdaterTests : StateIsolationTestBase
         delivered.Should().Be(expected);
     }
 
+    [Test]
+    public void PawnPriorityAutomation_RequiresAtLeastOneEditableWorkType_AC2()
+    {
+        var pawn = AddPawn(MinimumSkill).Pawn;
+        pawn.health = new Pawn_HealthTracker(pawn);
+        RequiredTestValue.Get(typeof(RaceProperties).GetField("fleshType", InstanceField))
+            .SetValue(pawn.RaceProps, new FleshTypeDef());
+        MakeWorkSettingsAvailable(pawn);
+        WorkTabCompatibility.WorkTabActive = false;
+        _liveDefinitions = RequiredTestValue.Get(DefDatabase<WorkTypeDef>.AllDefsListForReading);
+        _liveDefinitions.Add(_workType);
+        var disabledWork = new List<WorkTypeDef>(_liveDefinitions);
+        typeof(Pawn).GetField("cachedDisabledWorkTypes", InstanceField)!.SetValue(pawn, disabledWork);
+
+        var eligibleWithAllWorkDisabled = WorkTypePriorityHelper.CanManagePriorities(pawn);
+        disabledWork.Remove(_workType);
+        var eligibleWithOneEditableWorkType = WorkTypePriorityHelper.CanManagePriorities(pawn);
+
+        eligibleWithAllWorkDisabled.Should().BeFalse();
+        eligibleWithOneEditableWorkType.Should().BeTrue();
+    }
+
     [TestCase(WorkTabLimit, PriorityMasterLimit, WorkTabLimit)]
     [TestCase(WorkTabLimit, ValidPriority, ValidPriority)]
     [TestCase(WorkTabLimit, 0, 0)]
