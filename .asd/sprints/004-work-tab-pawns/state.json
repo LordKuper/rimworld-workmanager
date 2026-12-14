@@ -22,7 +22,7 @@
   "skipped_phases": [],
   "reviews": {
     "design": { "iteration": 0, "verdicts": {}, "latched": {} },
-    "impl": { "wave": 1, "waves": [ { "iteration": 2, "verdicts": { "iter-01": { "combined": "CONCERNS", "external": "APPROVE (skipped: disabled)" }, "iter-02": { "combined": "CONCERNS", "external": "APPROVE (skipped: disabled)" } }, "iteration_heads": { "iter-01": "156463060189d20e57b89e40283cb73dd531ef38", "iter-02": "4f5702c45f87f38f964880170bd284a8c84f486c" }, "latched": {} } ] }
+    "impl": { "wave": 1, "waves": [ { "iteration": 3, "verdicts": { "iter-01": { "combined": "CONCERNS", "external": "APPROVE (skipped: disabled)" }, "iter-02": { "combined": "CONCERNS", "external": "APPROVE (skipped: disabled)" }, "iter-03": { "combined": "APPROVE", "external": "APPROVE (skipped: disabled)" } }, "iteration_heads": { "iter-01": "156463060189d20e57b89e40283cb73dd531ef38", "iter-02": "4f5702c45f87f38f964880170bd284a8c84f486c", "iter-03": "49a7bb211aed0bf2244e89289e741bd2a610ca0f" }, "latched": { "combined": 3 } } ] }
   },
   "created_at": "2026-12-14T08:12:51Z",
   "updated_at": "2026-12-14T08:12:51Z",
