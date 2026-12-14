@@ -42,3 +42,7 @@
 {"op":"close","id":"suite impl-test#5","kind":"suite","parent":"asd-tester impl-test#2","start":"2026-12-14T10:05:30.694Z","end":"2026-12-14T10:05:41.959Z","outcome":"done","attrs":{"scope":"impacted"}}
 {"op":"close","id":"asd-tester impl-test#2","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T10:01:49.973Z","end":"2026-12-14T10:06:16.959Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":68626}}
 {"op":"open","id":"wait manual verification","kind":"user-wait","parent":"impl-test#1","start":"2026-12-14T10:07:54.211Z","attrs":{"gate":"manual verification"}}
+{"op":"close","id":"wait manual verification","kind":"user-wait","parent":"impl-test#1","start":"2026-12-14T10:07:54.211Z","end":"2026-12-14T10:39:21.635Z","outcome":"continued","attrs":{"gate":"manual verification"}}
+{"op":"open","id":"asd-tester impl-test#3","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T10:39:55.719Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":68626}}
+{"op":"close","id":"asd-tester impl-test#3","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T10:39:55.719Z","end":"2026-12-14T10:43:46.113Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":68626}}
+{"op":"open","id":"wait manual verification#2","kind":"user-wait","parent":"impl-test#1","start":"2026-12-14T10:43:49.378Z","attrs":{"gate":"manual verification"}}
