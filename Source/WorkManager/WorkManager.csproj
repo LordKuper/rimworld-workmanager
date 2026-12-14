@@ -7,7 +7,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <OutputPath>..\..\1.7\Assemblies\</OutputPath>
-    <Version>1.7.0.0</Version>
+    <Version>1.7.0.1</Version>
     <Company>LordKuper</Company>
     <Product>WorkManager</Product>
     <Copyright>Copyright ©LordKuper</Copyright>
