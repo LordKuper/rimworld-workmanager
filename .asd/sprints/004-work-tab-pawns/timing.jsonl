@@ -46,3 +46,6 @@
 {"op":"open","id":"asd-tester impl-test#3","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T10:39:55.719Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":68626}}
 {"op":"close","id":"asd-tester impl-test#3","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T10:39:55.719Z","end":"2026-12-14T10:43:46.113Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":68626}}
 {"op":"open","id":"wait manual verification#2","kind":"user-wait","parent":"impl-test#1","start":"2026-12-14T10:43:49.378Z","attrs":{"gate":"manual verification"}}
+{"op":"close","id":"wait manual verification#2","kind":"user-wait","parent":"impl-test#1","start":"2026-12-14T10:43:49.378Z","end":"2026-12-14T11:10:03.735Z","outcome":"done","attrs":{"gate":"manual verification"}}
+{"op":"close","id":"impl-test#1","kind":"phase","parent":null,"start":"2026-12-14T09:59:31.248Z","end":"2026-12-14T11:10:56.987Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-14T11:10:56.987Z","attrs":{}}
