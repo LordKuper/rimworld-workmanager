@@ -37,3 +37,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 ## Entries
 
 <!-- entries appended below this line -->
+
+- 2026-12-14 — route Task 1: escalated, dispatch HEAD c1286a627179024d5de6becf442f039e7ebe4b1c; risk change: broad-reasoning
+- 2026-12-14 — route Task 2: escalated, dispatch HEAD 0805172ccd83b70fccaf8bda2b0fc54ab5ce7e14; risk change: broad-reasoning
