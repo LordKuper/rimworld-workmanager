@@ -14,7 +14,8 @@
     {"gate":"audit","decision_actor":"orchestrator","reason":"Evidence and risks documented within accepted scope","evidence":"audit.md; installed game assembly, code, tests, docs and stubs scan","artifact_revision":"audit.md"},
     {"gate":"plan","decision_actor":"user","reason":"User explicitly accepted implementation plan","evidence":"chat: accepted; Release build 0 warnings, 0 errors","artifact_revision":"plan.md"},
     {"gate":"impl assessment","decision_actor":"orchestrator","reason":"Tasks completed within accepted plan; testing and runtime evidence remain required","evidence":"plan.md; Release build, format and ReSharper 0 warnings/errors; no new stubs","artifact_revision":"plan.md"},
-    {"gate":"impl-review green handoff","decision_actor":"orchestrator","reason":"Required review approved and full suite passed","evidence":"combined wave-1/iter-03 APPROVE; full suite 189/189 at 1f75993","artifact_revision":"test-plan.md"}
+    {"gate":"impl-review green handoff","decision_actor":"orchestrator","reason":"Required review approved and full suite passed","evidence":"combined wave-1/iter-03 APPROVE; full suite 189/189 at 1f75993","artifact_revision":"test-plan.md"},
+    {"gate":"PR publication","decision_actor":"orchestrator","reason":"User accepted scope and requested sprint continuation; review and verification passed","evidence":"sprint.md; test-plan.md; combined APPROVE; user game confirmations","artifact_revision":"PR draft"}
   ],
   "task_routing": {
     "Task 1":{"execution":"agent","tier":"escalated","reason":"risk:broad-reasoning","raise_effort":false,"resolved_model":"gpt-6.2-sol"},
