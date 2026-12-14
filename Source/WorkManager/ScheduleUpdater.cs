@@ -166,6 +166,14 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
         }
     }
 
+    internal static bool CanManageSchedule(Pawn pawn)
+    {
+        return pawn is
+        {
+            Dead: false, IsSubhuman: false, story: not null, timetable: not null, skills: not null
+        } && !pawn.DevelopmentalStage.Baby();
+    }
+
     /// <summary>
     ///     Gets the lovers/partners of a pawn (for clustering them into the same shift).
     /// </summary>
@@ -235,10 +243,9 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
         try
         {
             _workers.Clear();
-            if (map?.mapPawns?.AllPawnsSpawned is not { } spawnedPawns) return;
-            var allPawns = spawnedPawns.Where(pawn =>
-                pawn is { story: not null, timetable: not null, skills: not null, RaceProps.IsMechanoid: false } &&
-                pawn.Faction == Faction.OfPlayer).ToList();
+            if (map?.mapPawns?.FreeColonists is not { } colonists) return;
+            var availablePawns = colonists.Where(pawn => pawn.Spawned && CanManageSchedule(pawn))
+                .ToList();
 
             // Skills relevant to active (visible) work types.
             var relevantSkills = GetRelevantSkills();
@@ -248,18 +255,17 @@ public class ScheduleUpdater(Map map) : MapComponent(map)
             foreach (var skill in relevantSkills)
             {
                 var max = 0;
-                foreach (var pawn in allPawns)
+                foreach (var pawn in availablePawns)
                 {
                     var level = pawn.skills?.GetSkill(skill)?.Level ?? 0;
                     if (level > max) max = level;
                 }
                 maxLevels[skill] = max;
             }
-            var colonistCount = allPawns.Count(pawn => !IsNightOwl(pawn));
-            var nightOwlCount = allPawns.Count - colonistCount;
-            var scheduled = allPawns
-                .Where(pawn => WorkManagerGameComponent.Instance!.GetPawnScheduleEnabled(pawn))
-                .ToList();
+            var colonistCount = availablePawns.Count(pawn => !IsNightOwl(pawn));
+            var nightOwlCount = availablePawns.Count - colonistCount;
+            var scheduled = availablePawns.Where(pawn =>
+                WorkManagerGameComponent.Instance!.GetPawnScheduleEnabled(pawn)).ToList();
 
             // Two independent groups: regular colonists and night owls.
             AssignGroup(
