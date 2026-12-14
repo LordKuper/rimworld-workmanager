@@ -46,6 +46,12 @@ Pre-strategy only, at `a73eb281bd2250530057f08cc9644fa0c93c9cd7`. The test comma
 - Scope decision: the review-fix changed only ordinary explanatory prose in `test-plan.md`; all six named impacted fixtures were rerun, with no executable, test, runner or stub changes.
 - Line delta: tests +0/−0 (net 0); other +123/−27 (net 96)
 
+Terminal full suite at `1f75993ea340b7f7bc08ad7307419974ac943532`:
+- Command: `dotnet test Source/WorkManager.slnx -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-full-suite/` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld`.
+- Scope: full (unfiltered)
+- Result: pass — exit 0, 189 passed, 0 failed, 0 skipped
+- HEAD: `1f75993ea340b7f7bc08ad7307419974ac943532` (matched before and after the run; `suite-git-check` passed before and after)
+
 ## Defects
 
 | ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
