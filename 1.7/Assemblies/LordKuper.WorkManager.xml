@@ -531,6 +531,11 @@
                 supporting compatibility with WorkTab if active.
             </summary>
         </member>
+        <member name="M:LordKuper.WorkManager.Helpers.WorkTypePriorityHelper.CanManagePriorities(Verse.Pawn,Verse.WorkTypeDef)">
+            <summary>
+                Checks whether a pawn shown in the Work table supports automatic priority management.
+            </summary>
+        </member>
         <member name="M:LordKuper.WorkManager.Helpers.WorkTypePriorityHelper.GetPriority(Verse.Pawn,Verse.WorkTypeDef,System.Int32)">
             <summary>
                 Gets the priority of the specified work type for the given pawn.
@@ -2547,8 +2552,7 @@
                     </item>
                     <item>
                         <description>
-                            All free colonists currently spawned on the map are included in
-                            the pawn list.
+                            Work table pawns with editable priorities are cached only while spawned on this map.
                         </description>
                     </item>
                     <item>
