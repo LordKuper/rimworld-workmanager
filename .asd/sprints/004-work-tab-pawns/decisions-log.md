@@ -58,3 +58,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-14 — review-fix wave-1/iter-01: findings 2 and 3 fixed in 4572cf1; targeted mutation failed as expected, impacted suite 83/83 at 4572cf1, combined Release build, format and ReSharper clean. Finding 1 remains pending confirmation of the Guest-only/Colonist-only filter checks and off-map behavior; prior user observations are retained in test-plan.md.
 - 2026-12-14 — user confirmed the Guest-only and Colonist-only quest-guest filters and absence of assignments after a pawn leaves the map both work. Review finding 1's outstanding user-confirmed cases are recorded in test-plan.md.
 - 2026-12-14 — impl fix for wave-1/iter-01: findings resolved
+- 2026-12-14 — route impl-test entry 2: standard, dispatch HEAD e3f5d242bcb0218804afff4f226eb94bf844812b
+- 2026-12-14 — impl-test entry 2: reused impacted suite pass at 4572cf10a8e9a8e33f9eff2f4b2d64e606f5b78b; no code, test, runner or stub changes since that run. Pre-strategy rerun also passed 83/83 at e3f5d242bcb0218804afff4f226eb94bf844812b.
+- 2026-12-14 — impl-test: impacted set green (83 passed), 0/0 tests

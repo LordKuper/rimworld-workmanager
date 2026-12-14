@@ -12,7 +12,7 @@ responsibility:
 | Entry | HEAD analysed | Scope |
 |---|---|---|
 | 1 | 247bc623 | full change surface |
-| 2 | | delta since entry 1 |
+| 2 | 6e3d87e4 | delta since entry 1 |
 
 ## Risk → check decisions
 
@@ -42,7 +42,8 @@ Pre-strategy only, at `a73eb281bd2250530057f08cc9644fa0c93c9cd7`. The test comma
 - Result: pass — exit 0, 83 passed, 0 failed, 0 skipped
 - Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` exit 0. `dotnet build Source/WorkManager.slnx -c Release -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-reviewfix-release/` exit 0, 0 warnings, 0 errors.
 - HEAD: 4572cf10a8e9a8e33f9eff2f4b2d64e606f5b78b
-- Line delta: tests +0/−0 (net 0); other +118/−27 (net 91)
+- Reuse: entry 2 impacted gate reuses this green run; no code, test, runner or stub path changed since that HEAD.
+- Line delta: tests +0/−0 (net 0); other +123/−27 (net 96)
 
 ## Defects
 
