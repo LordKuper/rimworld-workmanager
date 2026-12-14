@@ -43,12 +43,12 @@ Mutation command from the temporary archive's root, with the same game reference
 
 Pre-strategy only, at `a73eb281bd2250530057f08cc9644fa0c93c9cd7`. The test command selected `WorkPriorityUpdaterTests`, `GetTargetWorkersCountTests`, `WorkShiftTests`, `ScheduleEverythingTests` and `PriorityMasterCompatibilityTests` via `FullyQualifiedName`. `dotnet test Source/WorkManager.slnx` ran with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and isolated `OutDir=.asd/tmp/004-test-build`. Exit 0: 81 passed, 0 failed, 0 skipped. The suite gate records its own run after authoring.
 
-- Command: `dotnet test Source/WorkManager.slnx -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-test-build/ --filter "FullyQualifiedName~WorkPriorityUpdaterTests|FullyQualifiedName~ScheduleEligibilityTests|FullyQualifiedName~ScheduleEverythingTests|FullyQualifiedName~PriorityMasterCompatibilityTests|FullyQualifiedName~GetTargetWorkersCountTests|FullyQualifiedName~WorkShiftTests"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld`.
+- Command: `dotnet test Source/WorkManager.slnx -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-reviewfix-gate/ --filter "FullyQualifiedName~WorkPriorityUpdaterTests|FullyQualifiedName~ScheduleEligibilityTests|FullyQualifiedName~ScheduleEverythingTests|FullyQualifiedName~PriorityMasterCompatibilityTests|FullyQualifiedName~GetTargetWorkersCountTests|FullyQualifiedName~WorkShiftTests"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
 - Scope: impacted
 - Scope evidence: the changed paths are the priority and schedule updaters, tab controls, and priority helper. Search confirms their test consumers and related schedule/provider paths are covered by the six fixtures. Shared runner setup, adapter, dependencies, and test fixtures used outside those areas are unchanged. The safety valve retains scoped coverage. Build output was isolated from the tracked package.
 - Result: pass — exit 0, 83 passed, 0 failed, 0 skipped
-- Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` exit 0. `dotnet build Source/WorkManager.slnx -c Release -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-test-release/` exit 0, 0 warnings, 0 errors.
-- HEAD: 26864eeef53f8fde5c5c5d869d9f1370f4b19a7b
+- Lint / build: pass — `dotnet format Source/WorkManager.slnx --verify-no-changes` exit 0. `dotnet build Source/WorkManager.slnx -c Release -p:OutDir=D:/Projects/rimworld-workmanager/.asd/tmp/004-reviewfix-release/` exit 0, 0 warnings, 0 errors.
+- HEAD: 4572cf10a8e9a8e33f9eff2f4b2d64e606f5b78b
 - Line delta: tests +0/−0 (net 0); other +118/−27 (net 91)
 
 ## Defects
