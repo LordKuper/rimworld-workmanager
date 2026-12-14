@@ -1,0 +1,35 @@
+{
+  "sprint_id": "004-work-tab-pawns",
+  "branch": "sprint/004-work-tab-pawns",
+  "phase": "pr",
+  "workflow": "lite",
+  "documents": { "audit": true, "prd": true, "ux_spec": false, "design_system": false, "adr": true, "c4": false },
+  "mockup_format": "none",
+  "cleanup": true,
+  "user_gates": "adaptive",
+  "gate_decisions": [
+    {"gate":"workflow choice","decision_actor":"user","reason":"User explicitly chose Lite","evidence":"chat: lite","artifact_revision":"initial"},
+    {"gate":"approach choice","decision_actor":"user","reason":"Match verified tab eligibility and fix proven discrepancies","evidence":"chat: option 1","artifact_revision":"research.md"},
+    {"gate":"scope","decision_actor":"user","reason":"User accepted scope and deferred all six retro proposals","evidence":"chat: accepted; AC-1–AC-5 review iterations 0, fix rounds 0; P-1–P-6 deferred","artifact_revision":"sprint.md"},
+    {"gate":"audit","decision_actor":"orchestrator","reason":"Evidence and risks documented within accepted scope","evidence":"audit.md; installed game assembly, code, tests, docs and stubs scan","artifact_revision":"audit.md"},
+    {"gate":"plan","decision_actor":"user","reason":"User explicitly accepted implementation plan","evidence":"chat: accepted; Release build 0 warnings, 0 errors","artifact_revision":"plan.md"},
+    {"gate":"impl assessment","decision_actor":"orchestrator","reason":"Tasks completed within accepted plan; testing and runtime evidence remain required","evidence":"plan.md; Release build, format and ReSharper 0 warnings/errors; no new stubs","artifact_revision":"plan.md"},
+    {"gate":"impl-review green handoff","decision_actor":"orchestrator","reason":"Required review approved and full suite passed","evidence":"combined wave-1/iter-03 APPROVE; full suite 189/189 at 1f75993","artifact_revision":"test-plan.md"},
+    {"gate":"PR publication","decision_actor":"orchestrator","reason":"User accepted scope and requested sprint continuation; review and verification passed","evidence":"sprint.md; test-plan.md; combined APPROVE; user game confirmations","artifact_revision":"PR draft"}
+  ],
+  "task_routing": {
+    "Task 1":{"execution":"agent","tier":"escalated","reason":"risk:broad-reasoning","raise_effort":false,"resolved_model":"gpt-6.2-sol"},
+    "Task 2":{"execution":"agent","tier":"escalated","reason":"risk:broad-reasoning","raise_effort":false,"resolved_model":"gpt-6.2-sol"}
+  },
+  "skipped_phases": [],
+  "reviews": {
+    "design": { "iteration": 0, "verdicts": {}, "latched": {} },
+    "impl": { "wave": 1, "waves": [ { "iteration": 3, "verdicts": { "iter-01": { "combined": "CONCERNS", "external": "APPROVE (skipped: disabled)" }, "iter-02": { "combined": "CONCERNS", "external": "APPROVE (skipped: disabled)" }, "iter-03": { "combined": "APPROVE", "external": "APPROVE (skipped: disabled)" } }, "iteration_heads": { "iter-01": "156463060189d20e57b89e40283cb73dd531ef38", "iter-02": "4f5702c45f87f38f964880170bd284a8c84f486c", "iter-03": "49a7bb211aed0bf2244e89289e741bd2a610ca0f" }, "latched": { "combined": 3 } } ] }
+  },
+  "created_at": "2026-12-14T08:12:51Z",
+  "updated_at": "2026-12-14T08:12:51Z",
+  "review_fixes_pending": null,
+  "test_defects_pending": null,
+  "pr": {"number":26,"state":"open","target":"upstream","repo":"LordKuper/rimworld-workmanager","base":"master","head":"sprint/004-work-tab-pawns","url":"https://github.com/LordKuper/rimworld-workmanager/pull/26"},
+  "archived_at": null
+}

@@ -13,6 +13,8 @@ responsibility:
 
 ## API surface used in project
 - `Assembly-CSharp`, `UnityStubs`, and `Waylith` expose game and compatibility APIs; references alone mutate no game state. WorkManager's settings, scheduling and work-priority APIs operate on the active game.
+- `Map.mapPawns.FreeColonists` returns a map-local player-faction humanlike roster including eligible held pawns and hosted slaves. `FreeColonistsSpawned` is a distinct roster with different host filtering. Both enumerate state without changing pawn settings; callers must separately determine editability and availability. Verified in the installed 1.7 assembly 2026-12-14.
+- The vanilla Work table starts with the current map's `FreeColonists` and excludes babies; the Schedule table also includes controllable subhumans before excluding babies. Native work and timetable cells impose further editability checks. Table display is not an authorization to mutate a pawn.
 - `-mod=<package IDs>` selects those mods plus Core and installed DLC, without changing the normal ModsConfig. `-savedatafolder=<path>` isolates game data; both need explicit paths and IDs for smoke tests.
 
 ## Version-specific notes

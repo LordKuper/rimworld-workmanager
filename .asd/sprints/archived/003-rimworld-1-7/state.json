@@ -1,7 +1,7 @@
 {
   "sprint_id": "003-rimworld-1-7",
   "branch": "sprint/003-rimworld-1-7",
-  "phase": "pr",
+  "phase": "done",
   "workflow": "lite",
   "documents": {
     "audit": true,
@@ -15,6 +15,13 @@
   "cleanup": true,
   "user_gates": "adaptive",
   "gate_decisions": [
+    {
+      "gate": "sprint-closure",
+      "decision_actor": "orchestrator",
+      "reason": "Merged sprint archived by next scope",
+      "evidence": "PR #25 merge c4a1d233b85d2d773e2827451c6ace5e62a13e43",
+      "artifact_revision": "merged"
+    },
     {
       "gate": "workflow choice",
       "decision_actor": "user",
@@ -202,17 +209,18 @@
     }
   },
   "created_at": "2026-12-12T20:34:44Z",
-  "updated_at": "2026-12-12T21:05:05Z",
+  "updated_at": "2026-12-14T08:12:51Z",
   "review_fixes_pending": null,
   "test_defects_pending": null,
   "pr": {
     "number": 25,
-    "state": "open",
+    "state": "merged",
+    "merge_commit": "c4a1d233b85d2d773e2827451c6ace5e62a13e43",
     "target": "upstream",
     "repo": "LordKuper/rimworld-workmanager",
     "base": "master",
     "head": "sprint/003-rimworld-1-7",
     "url": "https://github.com/LordKuper/rimworld-workmanager/pull/25"
   },
-  "archived_at": null
+  "archived_at": "2026-12-14T08:12:51Z"
 }

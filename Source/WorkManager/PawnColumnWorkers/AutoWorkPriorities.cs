@@ -1,5 +1,6 @@
 ﻿using JetBrains.Annotations;
 using LordKuper.Common.UI;
+using LordKuper.WorkManager.Helpers;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -20,8 +21,7 @@ public class AutoWorkPriorities : PawnColumnWorker
     /// <param name="table">The owning pawn table.</param>
     public override void DoCell(Rect rect, Pawn pawn, PawnTable table)
     {
-        if (pawn.Dead || pawn.workSettings is not { EverWork: true }) return;
-        if (!WorkManagerGameComponent.IsInitialized) return;
+        if (!WorkManagerGameComponent.IsInitialized || !WorkTypePriorityHelper.CanManagePriorities(pawn)) return;
         var component = WorkManagerGameComponent.Instance!;
         Buttons.DoIconButtonToggle(new Rect(rect.center.x - 8, rect.center.y - 8, 16, 16),
             () => component.GetPawnEnabled(pawn),

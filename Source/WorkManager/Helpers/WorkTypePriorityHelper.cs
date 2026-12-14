@@ -11,6 +11,18 @@ namespace LordKuper.WorkManager.Helpers;
 internal static class WorkTypePriorityHelper
 {
     /// <summary>
+    ///     Checks whether a pawn shown in the Work table supports automatic priority management.
+    /// </summary>
+    internal static bool CanManagePriorities(Pawn pawn, WorkTypeDef? workType = null)
+    {
+        if (pawn is not { Dead: false, workSettings.EverWork: true, skills: not null, RaceProps.IsMechanoid: false } ||
+            pawn.DevelopmentalStage.Baby() || (WorkTab.WorkTabActive && pawn.story == null)) return false;
+        return workType != null
+            ? !pawn.WorkTypeIsDisabled(workType)
+            : DefDatabase<WorkTypeDef>.AllDefsListForReading?.Any(type => !pawn.WorkTypeIsDisabled(type)) == true;
+    }
+
+    /// <summary>
     ///     Gets the priority of the specified work type for the given pawn.
     ///     Uses WorkTab if it is active; otherwise, uses the pawn's work settings.
     /// </summary>
