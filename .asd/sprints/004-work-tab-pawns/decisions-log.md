@@ -53,3 +53,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-14 — manual verification: user reported the vanilla and Work Tab builds work, and explicitly confirmed schedule, held/released pawns with retained preferences and another-map behavior all passed. Pawn categories and individual filter configurations were not enumerated.
 - 2026-12-14 — impl-test: impacted set green (83 passed), 2/0 tests
 - 2026-12-14 — impl-review wave-1/iter-01: combined CONCERNS, findings 1–3 routed to review-fix. Preserve user-confirmed runtime observations and identify any remaining unverified matrix cases; extend specific-work-type regression and remove forbidden AC suffixes from test method names.
+- 2026-12-14 — route review-fix wave-1/iter-01: standard, dispatch HEAD 05fa7c87ca6cf75d3d19a6e2e6a65e1b58b32e22
+- 2026-12-14 — user explicitly confirmed passing checks of quest guests, a slave and child, and a held pawn excluded from worker count and the shift threshold.
+- 2026-12-14 — review-fix wave-1/iter-01: findings 2 and 3 fixed in 4572cf1; targeted mutation failed as expected, impacted suite 83/83 at 4572cf1, combined Release build, format and ReSharper clean. Finding 1 remains pending confirmation of the Guest-only/Colonist-only filter checks and off-map behavior; prior user observations are retained in test-plan.md.
