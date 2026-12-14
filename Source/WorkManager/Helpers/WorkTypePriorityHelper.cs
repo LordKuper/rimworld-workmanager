@@ -19,7 +19,7 @@ internal static class WorkTypePriorityHelper
             pawn.DevelopmentalStage.Baby() || (WorkTab.WorkTabActive && pawn.story == null)) return false;
         return workType != null
             ? !pawn.WorkTypeIsDisabled(workType)
-            : DefDatabase<WorkTypeDef>.AllDefsListForReading.Any(type => !pawn.WorkTypeIsDisabled(type));
+            : DefDatabase<WorkTypeDef>.AllDefsListForReading?.Any(type => !pawn.WorkTypeIsDisabled(type)) == true;
     }
 
     /// <summary>
