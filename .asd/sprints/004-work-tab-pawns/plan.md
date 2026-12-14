@@ -27,9 +27,9 @@ Material risk: change: broad-reasoning
 
 ### Task 2: Reconcile schedule eligibility
 Material risk: change: broad-reasoning
-- [ ] For AC-1, AC-3 and AC-4, compare the installed Schedule table and native timetable editability with `ScheduleUpdater.UpdateSchedule` and `PawnColumnWorkers/AutoWorkSchedule.cs`, including babies, controllable subhumans, held/released pawns, missing trackers and map transitions.
-- [ ] Correct confirmed discrepancies while keeping unavailable pawns out of shift thresholds, skill normalization and balancing. Preserve per-pawn and global opt-outs and existing available-pawn count semantics unless a confirmed defect requires otherwise. Use the updater's own map.
-- [ ] Register any runtime-only verification in `manual-steps.md` under the implementation workflow.
+- [x] For AC-1, AC-3 and AC-4, compare the installed Schedule table and native timetable editability with `ScheduleUpdater.UpdateSchedule` and `PawnColumnWorkers/AutoWorkSchedule.cs`, including babies, controllable subhumans, held/released pawns, missing trackers and map transitions.
+- [x] Correct confirmed discrepancies while keeping unavailable pawns out of shift thresholds, skill normalization and balancing. Preserve per-pawn and global opt-outs and existing available-pawn count semantics unless a confirmed defect requires otherwise. Use the updater's own map.
+- [x] Register any runtime-only verification in `manual-steps.md` under the implementation workflow. Runtime behavior verification routes to impl-test, not an operational setup step.
 
 The orchestrator records the runtime matrix and coordinates any human-only steps at the implementation manual-verification gate. `impl-test` owns behavior-based test strategy and tests for AC-5, including selection/update paths rather than only injected caches, held-versus-available staffing, toggles, opt-outs, map and lifecycle transitions. `design-promote` updates existing persistent documentation to match verified behavior.
 
