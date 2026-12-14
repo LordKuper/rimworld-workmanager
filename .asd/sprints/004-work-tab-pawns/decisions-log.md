@@ -61,3 +61,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-14 — route impl-test entry 2: standard, dispatch HEAD e3f5d242bcb0218804afff4f226eb94bf844812b
 - 2026-12-14 — impl-test entry 2: reused impacted suite pass at 4572cf10a8e9a8e33f9eff2f4b2d64e606f5b78b; no code, test, runner or stub changes since that run. Pre-strategy rerun also passed 83/83 at e3f5d242bcb0218804afff4f226eb94bf844812b.
 - 2026-12-14 — impl-test: impacted set green (83 passed), 0/0 tests
+- 2026-12-14 — route combined.md finding 1: standard, dispatch HEAD 4f5702c45f87f38f964880170bd284a8c84f486c
+- 2026-12-14 — impl-review wave-1/iter-02: combined CONCERNS, finding 1 remains outside the in-place tester's Manual verification write grant; route to orchestrator-owned review-fix.
