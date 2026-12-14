@@ -63,3 +63,4 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-14 — impl-test: impacted set green (83 passed), 0/0 tests
 - 2026-12-14 — route combined.md finding 1: standard, dispatch HEAD 4f5702c45f87f38f964880170bd284a8c84f486c
 - 2026-12-14 — impl-review wave-1/iter-02: combined CONCERNS, finding 1 remains outside the in-place tester's Manual verification write grant; route to orchestrator-owned review-fix.
+- 2026-12-14 — impl fix for wave-1/iter-02: findings resolved
